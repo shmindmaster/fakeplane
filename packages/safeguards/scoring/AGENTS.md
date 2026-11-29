@@ -9,3 +9,7 @@ fails.
 
 Run `docker compose run --build --rm score` after a generator change. The
 upstream cache stays on `safeguards-cache`.
+
+## Root contract
+
+This file narrows the root `AGENTS.md`; the root file still applies. Repository-wide commands, safety rules and the definition of done live there.

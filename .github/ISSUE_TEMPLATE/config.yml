@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question about running fakeplane
+    url: https://github.com/shmindmaster/fakeplane/blob/main/CONTRIBUTING.md
+    about: Setup, running scenarios and CI wiring are covered in the contributing guide.

@@ -1,0 +1,37 @@
+name: Feature request
+description: A failure mode fakeplane should be able to catch.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        fakeplane exists to catch a specific class of failure: an agent that did
+        the wrong thing to a system that remembered it. A request is easiest to
+        act on when it names the failure, not the feature.
+  - type: textarea
+    id: failure
+    attributes:
+      label: The failure you want to catch
+      description: Describe an agent doing the wrong thing that fakeplane could not catch today.
+      placeholder: A retry after a 500 double-charges the customer, and the current Stripe fake has no charge state to count.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do instead today
+      description: Canned responses, a hand-written mock, manual testing, or nothing.
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - A new system to fake (Jira, Stripe, HubSpot, …)
+        - A missing failure mode in a system already faked
+        - An adapter for another eval toolchain
+        - CLI or configuration
+        - Docs
+    validations:
+      required: true
