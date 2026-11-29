@@ -1,5 +1,9 @@
 # fakeplane
 
+[![CI](https://github.com/shmindmaster/fakeplane/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shmindmaster/fakeplane/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/fakeplane.svg)](https://www.npmjs.com/package/fakeplane)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
 **Know your agent works before your customers find out it doesn't.**
 
 ![A naive support agent fails all three fakeplane scenarios (a refund over the limit, a duplicate reply, a double refund) and a careful agent passes all three](docs/media/fakeplane-demo.gif)
@@ -226,6 +230,8 @@ await server.stop();
 ## Contributing, security, license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). Zendesk, Slack and Linear are trademarks of their owners. fakeplane is not affiliated with or endorsed by them; it imitates the public shape of their APIs for testing.
+
+Where the project is going is in [ROADMAP.md](ROADMAP.md); who decides is in [GOVERNANCE.md](GOVERNANCE.md); conduct is in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). New contributors are most useful on the scenario gallery — a small scenario that fails on purpose for one of the failure modes above.
 
 ## Related agent tooling (consolidated)
 

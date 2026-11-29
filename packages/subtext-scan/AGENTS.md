@@ -51,3 +51,7 @@ Codex leads security review and becomes the primary PR reviewer after the transi
 ## Cloud setup
 
 Use the Node 22 Docker Compose test and typecheck commands above. Use generated fixtures. Use CI for the complete suite if Docker is unavailable in the cloud task.
+
+## Root contract
+
+This file narrows the root `AGENTS.md`; the root file still applies. Repository-wide commands, safety rules and the definition of done live there.
