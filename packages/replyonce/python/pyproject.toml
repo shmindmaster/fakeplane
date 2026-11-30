@@ -31,6 +31,7 @@ redis = ["redis>=5.0"]
 Homepage = "https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce#readme"
 Source = "https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce/python"
 Issues = "https://github.com/shmindmaster/fakeplane/issues"
+Author = "https://saroshhussain.com"
 
 [project.scripts]
 replyonce = "replyonce.cli:main"
