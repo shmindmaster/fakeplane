@@ -7,6 +7,7 @@ All notable changes to this project are documented here. This project follows
 
 - Package metadata and README links on npm and PyPI point at `packages/replyonce` in the
   `shmindmaster/fakeplane` repository. The former standalone repository links returned 404.
+- Package metadata links the author to <https://saroshhussain.com>.
 - Removed a redundant bool check from Python key normalization; booleans remain JSON literals.
 - Python canonical keys now match ECMAScript `Number::toString` for every finite JSON number,
   including exponent-format and large values. Previously Python emitted `1e-07` where Node emits
