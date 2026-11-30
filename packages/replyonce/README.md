@@ -2,7 +2,6 @@
 
 **Stop your agent from replying, refunding or ticketing twice.**
 
-[![CI](https://github.com/shmindmaster/replyonce/actions/workflows/ci.yml/badge.svg)](https://github.com/shmindmaster/replyonce/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 ![80 duplicate customer replies without replyonce, 0 with it, across 100 simulated support conversations under injected faults](docs/media/replyonce-demo.gif)
