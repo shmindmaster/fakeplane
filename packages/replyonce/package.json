@@ -6,11 +6,12 @@
   "author": "Sarosh Hussain (https://github.com/shmindmaster)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shmindmaster/replyonce.git"
+    "url": "git+https://github.com/shmindmaster/fakeplane.git",
+    "directory": "packages/replyonce"
   },
-  "homepage": "https://github.com/shmindmaster/replyonce#readme",
+  "homepage": "https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce#readme",
   "bugs": {
-    "url": "https://github.com/shmindmaster/replyonce/issues"
+    "url": "https://github.com/shmindmaster/fakeplane/issues"
   },
   "keywords": [
     "idempotency",

@@ -2,10 +2,10 @@
 
 **Stop your agent from replying, refunding or ticketing twice.**
 
-The Python port of [replyonce](https://github.com/shmindmaster/replyonce). It uses the same
+The Python port of [replyonce](https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce). It uses the same
 state machine and stores the same JSON state as the TypeScript package, so Python and
 Node workers can share one Postgres table or Redis prefix. The full guide, design notes,
-guarantees and limits are in the [main README](https://github.com/shmindmaster/replyonce#readme).
+guarantees and limits are in the [main README](https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce#readme).
 
 ```sh
 pip install replyonce            # memory store
