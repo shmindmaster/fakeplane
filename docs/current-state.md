@@ -22,7 +22,7 @@ Last reviewed 2026-11-28.
 ## Partial
 
 - Linear fake covers issues and comments; projects and cycles are thin.
-- Slack fake covers messages and threads; reactions and files are not modelled.
+- Slack fake covers messages, threads and reactions; files are not modelled.
 - Failure output is good for one assertion; a long scenario failure needs the
   JSON report to read comfortably.
 
