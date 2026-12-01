@@ -7,23 +7,23 @@ production container to promote.
 flowchart LR
     PR[Pull request] --> CI["CI: Node and Python suites in Docker"]
     CI --> MAIN[main]
-    MAIN -- "tag vX.Y.Z" --> NPM["release.yml: typecheck, build, test, smoke, npm publish --provenance"]
-    MAIN -- "tag python-vX.Y.Z" --> PYPI["release-python.yml: pytest, uv build, PyPI publish"]
+    MAIN -- "by hand" --> NPM["npm publish"]
+    MAIN -- "by hand" --> PYPI["uv build, uv publish"]
 ```
 
-- **npm.** Push a `v*` tag that matches `package.json` `version`.
-  `.github/workflows/release.yml` checks the tag, runs typecheck, build,
-  tests (memory, Postgres, Redis) and smoke on Node 24, then publishes with
-  npm trusted publishing and a provenance attestation. `prepublishOnly` runs
-  the same checks for a manual publish.
-- **PyPI.** Push a `python-v*` tag that matches `python/pyproject.toml`
-  `version`. `.github/workflows/release-python.yml` runs pytest on Python
-  3.13, builds the sdist and wheel, and publishes with PyPI trusted
-  publishing.
+Releases are published by hand from a clean clone of `main`, after the version
+bump has merged. Registry credentials come from the environment and are never
+committed.
+
+- **npm.** In `packages/replyonce`: `npm ci`, then
+  `npm publish --access public`. `prepublishOnly` runs typecheck, build, tests
+  and smoke first. The Postgres and Redis tests run only when
+  `REPLYONCE_PG_URL` and `REPLYONCE_REDIS_URL` are set, so rely on CI for them.
+- **PyPI.** In `packages/replyonce/python`: `uv run pytest -q`, `uv build`,
+  then `uv publish` with `UV_PUBLISH_TOKEN` set.
 - The two packages are versioned separately. `CHANGELOG.md` says which
   package each entry is for.
-- Release jobs run on the runner, not in the compose images. Their Postgres
-  and Redis come from `.github/actions/backends`.
+- Do not push a `v*` tag: at the repository root it releases `fakeplane`.
 
-Neither workflow stores a registry token. Rollback of a published version is
-a new release. Rollback of `main` is `git revert`.
+Rollback of a published version is a new release. Rollback of `main` is
+`git revert`.

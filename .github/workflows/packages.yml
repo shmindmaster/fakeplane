@@ -1,0 +1,76 @@
+name: Packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/replyonce/**
+      - packages/subtext-scan/**
+      - .github/workflows/packages.yml
+  pull_request:
+    paths:
+      - packages/replyonce/**
+      - packages/subtext-scan/**
+      - .github/workflows/packages.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replyonce:
+    name: replyonce
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/replyonce
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - name: Node suite (memory, Postgres, Redis)
+        run: docker compose run --build --rm test
+      - run: docker compose run --rm typecheck
+      - name: Build, test the built CLI, smoke
+        run: docker compose run --rm test sh -c "npm run build && npm test && npm run smoke"
+      - name: Python suite (memory, Postgres, Redis)
+        run: docker compose run --build --rm python
+
+  subtext-scan:
+    name: subtext-scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/subtext-scan
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - run: docker compose run --build --rm test
+      - run: docker compose run --rm typecheck
+      - run: docker compose run --rm test npm audit --omit=dev --audit-level=high
+      - name: Malicious fixture fails the gate
+        run: |
+          set +e
+          docker compose run --rm test node bin/subtext-scan.mjs -q fixtures/pdf/supplier-certificate-hidden-note.pdf
+          code=$?
+          set -e
+          test "$code" -eq 1
+      - name: Package prose stays under the high gate
+        run: >-
+          docker compose run --rm --volume ${{ github.workspace }}/packages/subtext-scan:/work:ro -w /work
+          test node /app/bin/subtext-scan.mjs
+          CONTRIBUTING.md SECURITY.md NOTICE README.md
+          docs/AGENTS.md docs/API.md docs/ARCHITECTURE.md docs/DATA.md
+          docs/DEPLOYMENT.md docs/DEVELOPMENT.md docs/INTEGRATIONS.md
+          docs/OPERATIONS.md docs/PRODUCT.md docs/SECURITY.md docs/TESTING.md
+      - name: Fixtures match the generator
+        run: |
+          docker compose run --rm fixtures
+          test -z "$(git status --porcelain --untracked-files=all -- fixtures/)"
+      - run: docker compose run --rm test npm run smoke:package

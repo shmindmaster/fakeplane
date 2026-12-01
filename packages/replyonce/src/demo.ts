@@ -351,7 +351,7 @@ export function formatReport(r: DemoReport, options: FormatOptions = {}): string
       : red(
           r.faults.with.lateSettle
             ? '  Duplicates happened after this host stalled past pendingTtlMs (see lateSettle): the limit described in the README.'
-            : '  Duplicates remained with replyonce. Please report this: https://github.com/shmindmaster/replyonce/issues',
+            : '  Duplicates remained with replyonce. Please report this: https://github.com/shmindmaster/fakeplane/issues',
         ),
   ].join('\n');
 }

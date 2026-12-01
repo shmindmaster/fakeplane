@@ -27,7 +27,7 @@ the host, and do not create `node_modules` or `python/.venv` in the checkout.
 ## Done
 
 The three compose commands pass. Docs in `docs/` match the change. Commit.
-Publishing to npm or PyPI is a separate release workflow.
+Publishing to npm or PyPI is a separate manual step: `docs/DEPLOYMENT.md`.
 
 ## Code Review Rules
 
