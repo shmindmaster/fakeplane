@@ -27,7 +27,7 @@ the checkout.
 ## Done
 
 Both compose commands pass. The ten documents in `docs/` match the change.
-Commit. npm publish stays on `.github/workflows/release.yml`.
+Commit. npm publish is a manual step: `docs/DEPLOYMENT.md`.
 
 ## Code Review Rules
 

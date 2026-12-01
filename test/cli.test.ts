@@ -66,14 +66,20 @@ describe("cli", () => {
 
   it("serves fakes with `up` and reports and asserts with `report`", async () => {
     const { spawn } = await import("node:child_process");
-    const port = 40000 + Math.floor(Math.random() * 20000);
-    const up = spawn(process.execPath, [join(root, "dist", "cli.js"), "up", "--scenario", "demo/scenarios/refund-ambiguous-timeout.yaml", "--port", String(port)], { cwd: root, env: plainEnv() });
+    // Port 0 lets the OS pick a free port; the address is read back from the banner.
+    const up = spawn(process.execPath, [join(root, "dist", "cli.js"), "up", "--scenario", "demo/scenarios/refund-ambiguous-timeout.yaml", "--port", "0"], { cwd: root, env: plainEnv() });
     try {
-      await new Promise<void>((resolve, reject) => {
-        up.stdout.on("data", (d) => String(d).includes("Ctrl+C") && resolve());
-        up.on("exit", (code) => reject(new Error(`up exited ${code}`)));
+      const base = await new Promise<string>((resolve, reject) => {
+        let banner = "";
+        let errors = "";
+        up.stderr.on("data", (d) => (errors += String(d)));
+        up.stdout.on("data", (d) => {
+          banner += String(d);
+          const url = /HTTP\s+(http:\/\/127\.0\.0\.1:\d+)/.exec(banner)?.[1];
+          if (url && banner.includes("Ctrl+C")) resolve(url);
+        });
+        up.on("exit", (code) => reject(new Error(`up exited ${code}: ${errors}`)));
       });
-      const base = `http://127.0.0.1:${port}`;
       await fetch(`${base}/_fakeplane/turn`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: 1, from: "jordan.rivera@example.com", text: "refund ord_1001" }) });
       await fetch(`${base}/zendesk/api/v2/tickets/1`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: { comment: { body: "done" } } }) });
       const r = spawnSync(process.execPath, [join(root, "dist", "cli.js"), "report", "--url", base, "--assert", "demo/scenarios/refund-ambiguous-timeout.yaml"], { cwd: root, encoding: "utf8", env: plainEnv() });
