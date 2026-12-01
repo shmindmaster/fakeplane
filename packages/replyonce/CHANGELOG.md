@@ -5,6 +5,9 @@ All notable changes to this project are documented here. This project follows
 
 ## Unreleased
 
+- The demo failure message and the contributing and security guides link to the
+  `shmindmaster/fakeplane` repository.
+
 ## 0.2.0 - 2026-11-30
 
 Python package only. Changes ledger keys for some payloads; read the second entry before

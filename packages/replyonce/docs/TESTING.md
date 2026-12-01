@@ -23,18 +23,18 @@ memory, plus Postgres when `REPLYONCE_PG_URL` is set and Redis when
 Python tests live in `python/tests/` and use pytest. They cover the same
 once, race, run, adapter, key, migration, and demo behaviour.
 
-CI (`.github/workflows/ci.yml`) runs those three compose commands on Ubuntu
-on every push to `main` and every pull request. The image is the runtime
-under test. A change to store behaviour needs both suites.
+CI (`.github/workflows/packages.yml` at the repository root) runs those three
+compose commands, then the build, the tests against the built CLI and the smoke
+check, on Ubuntu for pushes to `main` and pull requests that touch the packages.
+The image is the runtime under test. A change to store behaviour needs both
+suites.
 
 ## Not in CI
 
-These run in the release workflows or by hand, not on pull requests:
+These run by hand, not on pull requests:
 
 | Check | How to run it |
 | --- | --- |
-| Build and `cli.test.ts` | `docker compose run --rm test sh -c "npm run build && npm test"` |
-| CJS and ESM smoke | `docker compose run --rm test sh -c "npm run build && npm run smoke"` (also in `release.yml`) |
 | Examples | `docker compose run --rm test sh -c "npm run build && npx tsx examples/quickstart.ts"` (examples import the built `replyonce`), and the other files in `examples/` |
 | Node and Python on one store | `scripts/interop.ts` phases 1 and 3 around `python/scripts/interop.py` |
 | Node 18 and 20 | The package declares Node 18+. No job checks the built output there now. |
