@@ -82,7 +82,7 @@ for (const f of result.findings) {
 
 ```json
 {
-  "scanner": { "name": "subtext-scan", "version": "0.1.0" },
+  "scanner": { "name": "subtext-scan", "version": "0.1.1" },
   "file": "upload.pdf", "format": "pdf", "sha256": "…", "bytes": 2430, "pages": 2,
   "findings": [{
     "rule": "hidden-text", "severity": "high",

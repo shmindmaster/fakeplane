@@ -1,6 +1,6 @@
 {
   "name": "subtext-scan",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Catch the instructions hidden in a document before your agent follows them. Finds text a model reads but a person cannot see in PDF, DOCX and HTML (white-on-white, tiny, off-page, invisible render mode, hidden layers, covered text, metadata and annotation payloads) and flags prompt-injection phrasing. CLI, library and MCP server.",
   "type": "module",
   "bin": {
