@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "replyonce"
-version = "0.1.3"
+version = "0.2.0"
 description = "Stop your agent from replying, refunding or ticketing twice. Idempotency keys, per-conversation write fencing and an effect ledger for tool-calling agents, webhooks and workers."
 readme = "README.md"
 license = "Apache-2.0"
@@ -28,9 +28,10 @@ postgres = ["psycopg[binary]>=3.1", "psycopg-pool>=3.2"]
 redis = ["redis>=5.0"]
 
 [project.urls]
-Homepage = "https://github.com/shmindmaster/replyonce"
-Source = "https://github.com/shmindmaster/replyonce/tree/main/python"
-Issues = "https://github.com/shmindmaster/replyonce/issues"
+Homepage = "https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce#readme"
+Source = "https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce/python"
+Issues = "https://github.com/shmindmaster/fakeplane/issues"
+Author = "https://saroshhussain.com"
 
 [project.scripts]
 replyonce = "replyonce.cli:main"
