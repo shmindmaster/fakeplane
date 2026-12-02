@@ -1,0 +1,60 @@
+name: Prompt safeguards
+description: Lint AI agent system prompts for 23 written safeguards (injection, human approval, safe stop, cost caps, audit). Offline, no model.
+author: Sarosh Hussain
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  files:
+    description: Prompt files, directories or globs, separated by spaces or newlines (e.g. "prompts/**/*.md AGENTS.md").
+    required: true
+  min-score:
+    description: Fail if any prompt scores below this (0-100). 0 never fails.
+    required: false
+    default: "0"
+  require:
+    description: Comma-separated safeguard keys every prompt must state (e.g. "human_gate.approval_required,injection.override_resistance"). Run `prompt-safeguards --list` for keys.
+    required: false
+    default: ""
+  snippets:
+    description: Echo the matched prompt text in the log ("true" or "false").
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Install prompt-safeguards
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        PY="$(command -v python3 || command -v python)"
+        "$PY" -m venv "$RUNNER_TEMP/prompt-safeguards"
+        if [ -x "$RUNNER_TEMP/prompt-safeguards/bin/python" ]; then
+          VPY="$RUNNER_TEMP/prompt-safeguards/bin/python"
+        else
+          VPY="$RUNNER_TEMP/prompt-safeguards/Scripts/python.exe"
+        fi
+        "$VPY" -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
+        echo "PROMPT_SAFEGUARDS_PY=$VPY" >> "$GITHUB_ENV"
+
+    - name: Score prompts
+      shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        MIN_SCORE: ${{ inputs.min-score }}
+        REQUIRE: ${{ inputs.require }}
+        SNIPPETS: ${{ inputs.snippets }}
+      run: |
+        set -euo pipefail
+        set -f
+        # Word-split without shell globbing; the scorer expands globs itself (including **).
+        read -r -d '' -a TARGETS < <(printf '%s\0' "$FILES" | tr '\n' ' ') || true
+        set +f
+        ARGS=(--min-score "$MIN_SCORE" --markdown-out "$GITHUB_STEP_SUMMARY")
+        if [ -n "$REQUIRE" ]; then ARGS+=(--require "$REQUIRE"); fi
+        if [ "$SNIPPETS" != "true" ]; then ARGS+=(--no-snippets); fi
+        "$PROMPT_SAFEGUARDS_PY" -m prompt_safeguards "${ARGS[@]}" "${TARGETS[@]}"
