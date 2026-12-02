@@ -42,7 +42,7 @@ configs:
 
 **Which safeguards do real AI system prompts write down?** This dataset scores 356 publicly collected system prompts against 23 written safeguards. 83 are prompts behind production agent products and 273 are GPT Store prompts.
 
-[**Score your own prompt in the browser →**](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer) · [Code and re-run script](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards) · [Write-up](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down)
+[**Score your own prompt in the browser →**](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer) · [Code and re-run script](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards) · Write-up: [4 Safeguards to Add to Your AI Agent's Instructions This Week, From 356 Real System Prompts](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down)
 
 ## Abstract
 
@@ -93,6 +93,8 @@ df.groupby("source_category")["score"].describe()
 ```
 
 ## Fields
+
+Two tables. The Hub's row count (379) adds them together: 356 prompt rows plus 23 safeguard rows. The study covers **356 prompts**.
 
 **`prompts`**: one row per prompt (356 rows).
 
