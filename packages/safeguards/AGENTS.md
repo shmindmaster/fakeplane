@@ -2,7 +2,7 @@
 
 Dataset of written-safeguard coverage for 356 public AI system prompts, plus
 the script that regenerates it. The checkout is
-`C:\Repos\shmindmaster\safeguards`. There is no `apps/` tree and no server.
+`C:\Repos\shmindmaster\fakeplane\packages\safeguards`. There is no `apps/` tree and no server.
 
 `scoring/` owns the rules and the generator. `data/` and `figures/` are the
 committed outputs. `docs/RESULTS.md` is generated. `docs/` has ten evergreen

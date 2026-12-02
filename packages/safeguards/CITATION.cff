@@ -8,7 +8,8 @@ authors:
   - family-names: Hussain
     given-names: Sarosh
 license: CC-BY-4.0
-repository-code: "https://github.com/shmindmaster/safeguards"
+repository-code: "https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards"
+repository-artifact: "https://huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026"
 url: "https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down"
 keywords:
   - AI agents

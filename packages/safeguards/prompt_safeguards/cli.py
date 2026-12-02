@@ -1,0 +1,282 @@
+"""Score system prompts against the 23 written safeguards of ruleset prompt-safeguards@0.6.0.
+
+The rules are `scoring/rules.py`, the same file that produced the 2026 dataset, so a
+prompt scored here gets the score it would have had in the study. Offline: no model,
+no network, no API key. Exit codes: 0 pass, 1 a gate failed, 2 usage error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import json
+import os
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent
+
+try:  # installed wheel: rules.py and data/ are copied into this package
+    from . import rules
+except ImportError:  # source checkout: rules.py lives in ../scoring
+    sys.path.insert(0, str(_HERE.parent / "scoring"))
+    import rules  # type: ignore[no-redef]
+
+__version__ = "1.0.0"
+
+DATASET_URL = "https://huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026"
+PROMPT_SUFFIXES = {".md", ".mdx", ".mdc", ".txt", ".prompt"}
+GROUP_LABEL = {
+    "injection": "Prompt-injection resistance",
+    "hallucination": "Hallucination guardrails",
+    "citation": "Citation",
+    "cost": "Cost limits",
+    "human_gate": "Human approval",
+    "safe_stop": "Safe stopping",
+    "audit": "Audit trail",
+    "compliance": "Compliance",
+}
+CONTROLS = [(dim, c) for dim, cs in rules.CONCEPTS.items() for c in cs]
+CONTROL_KEYS = [c.key for _, c in CONTROLS]
+
+
+def _data_dir() -> Path:
+    packaged = _HERE / "data"
+    return packaged if packaged.is_dir() else _HERE.parent / "data"
+
+
+@dataclass
+class Benchmark:
+    production: list[int] = field(default_factory=list)
+    gpt_store: list[int] = field(default_factory=list)
+    rates: dict[str, dict] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls) -> "Benchmark":
+        data = _data_dir()
+        bench = cls()
+        with (data / "prompts.csv").open(encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                getattr(bench, row["source_category"]).append(int(row["score"]))
+        with (data / "controls.csv").open(encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                bench.rates[row["control"]] = row
+        return bench
+
+    def beats(self, score: int) -> dict[str, tuple[int, int]]:
+        return {
+            "production": (sum(s < score for s in self.production), len(self.production)),
+            "gpt_store": (sum(s < score for s in self.gpt_store), len(self.gpt_store)),
+        }
+
+
+@dataclass
+class Result:
+    name: str
+    score: int
+    dimensions: dict[str, int]
+    stated: list[dict]
+    missing: list[dict]
+
+    @property
+    def stated_keys(self) -> set[str]:
+        return {f["concept"] for f in self.stated}
+
+
+def score_text(text: str, name: str = "<text>") -> Result:
+    """Score one prompt. Identical to the study's scoring of the same text."""
+    dims, findings = rules.analyze_with_findings(text)
+    order = {k: i for i, k in enumerate(CONTROL_KEYS)}
+    stated = sorted((f for f in findings if f["status"] == "matched"), key=lambda f: order[f["concept"]])
+    missing = sorted((f for f in findings if f["status"] == "missing"), key=lambda f: order[f["concept"]])
+    return Result(name, rules.overall_score(dims), dims, stated, missing)
+
+
+def _expand(targets: list[str]) -> list[str]:
+    out: list[str] = []
+    for t in targets:
+        if t == "-":
+            out.append(t)
+            continue
+        matches = sorted(glob.glob(t, recursive=True)) if glob.has_magic(t) else [t]
+        for m in matches:
+            p = Path(m)
+            if p.is_dir():
+                out.extend(
+                    str(f) for f in sorted(p.rglob("*")) if f.is_file() and f.suffix.lower() in PROMPT_SUFFIXES
+                )
+            else:
+                out.append(m)
+    seen: set[str] = set()
+    return [x for x in out if not (x in seen or seen.add(x))]
+
+
+def _read(target: str) -> str:
+    if target == "-":
+        return sys.stdin.read()
+    return Path(target).read_bytes().decode("utf-8", errors="replace").replace("\r\n", "\n")
+
+
+def _rate(bench: Benchmark, key: str) -> str:
+    r = bench.rates.get(key)
+    if not r:
+        return ""
+    return f"{r['production_hits']}/{r['production_n']} production agents, {r['gpt_store_hits']}/{r['gpt_store_n']} GPT Store"
+
+
+def _gate(result: Result, min_score: int, require: list[str]) -> list[str]:
+    problems = []
+    if result.score < min_score:
+        problems.append(f"score {result.score} is below --min-score {min_score}")
+    for key in require:
+        if key not in result.stated_keys:
+            problems.append(f"required safeguard not stated: {key}")
+    return problems
+
+
+def render_text(results: list[Result], bench: Benchmark, gates: dict[str, list[str]], snippets: bool) -> str:
+    lines: list[str] = []
+    for r in results:
+        b = bench.beats(r.score)
+        lines.append(f"{r.name}: {r.score}/100, {len(r.stated)} of {len(CONTROL_KEYS)} safeguards stated")
+        lines.append(
+            f"  scores higher than {b['production'][0]} of {b['production'][1]} production agent prompts"
+            f" and {b['gpt_store'][0]} of {b['gpt_store'][1]} GPT Store prompts in the 2026 study"
+        )
+        for dim, val in r.dimensions.items():
+            lines.append(f"  {GROUP_LABEL[dim]:<28} {val:>3}")
+        if r.stated:
+            lines.append("  stated:")
+            for f in r.stated:
+                snip = f'  "{f["snippet"]}"' if snippets and f.get("snippet") else ""
+                lines.append(f"    + {f['pattern_or_reason']} [{f['concept']}]{snip}")
+        if r.missing:
+            lines.append("  not stated (study rate in brackets):")
+            for f in r.missing:
+                lines.append(f"    - {f['pattern_or_reason']} [{f['concept']}] ({_rate(bench, f['concept'])})")
+        for p in gates.get(r.name, []):
+            lines.append(f"  FAIL {p}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_markdown(results: list[Result], bench: Benchmark, gates: dict[str, list[str]]) -> str:
+    out = [
+        "## Prompt safeguards",
+        "",
+        f"Ruleset `{rules.RULESET_ID}`. Scores what the prompt text states, not what the agent does. "
+        f"[About the study]({DATASET_URL}).",
+        "",
+        "| Prompt | Score | Stated | Beats production (n=83) | Beats GPT Store (n=273) | Gate |",
+        "| --- | ---: | ---: | ---: | ---: | --- |",
+    ]
+    for r in results:
+        b = bench.beats(r.score)
+        gate = "fail: " + "; ".join(gates[r.name]) if gates.get(r.name) else "pass"
+        out.append(
+            f"| `{r.name}` | {r.score} | {len(r.stated)}/{len(CONTROL_KEYS)} | {b['production'][0]} | {b['gpt_store'][0]} | {gate} |"
+        )
+    for r in results:
+        if not r.missing:
+            continue
+        out += ["", f"<details><summary><code>{r.name}</code>: {len(r.missing)} safeguards not stated</summary>", ""]
+        out += [f"- {f['pattern_or_reason']} (`{f['concept']}`; {_rate(bench, f['concept'])})" for f in r.missing]
+        out += ["", "</details>"]
+    return "\n".join(out) + "\n"
+
+
+def render_json(results: list[Result], bench: Benchmark, gates: dict[str, list[str]], snippets: bool) -> str:
+    def strip(f: dict) -> dict:
+        keep = {"concept": f["concept"], "label": f["pattern_or_reason"], "dimension": f["dimension"]}
+        if snippets and f.get("snippet"):
+            keep["snippet"] = f["snippet"]
+        return keep
+
+    payload = {
+        "ruleset": rules.RULESET_ID,
+        "version": __version__,
+        "results": [
+            {
+                "name": r.name,
+                "score": r.score,
+                "dimensions": r.dimensions,
+                "stated": [strip(f) for f in r.stated],
+                "missing": [strip(f) for f in r.missing],
+                "beats": {k: {"count": v[0], "of": v[1]} for k, v in bench.beats(r.score).items()},
+                "gate_failures": gates.get(r.name, []),
+            }
+            for r in results
+        ],
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def render_list(bench: Benchmark) -> str:
+    lines = [f"{len(CONTROL_KEYS)} safeguards in ruleset {rules.RULESET_ID} (study rate: production agents, GPT Store)", ""]
+    for dim, c in CONTROLS:
+        lines.append(f"{c.key:<38} {GROUP_LABEL[dim]:<28} {c.label}  ({_rate(bench, c.key)})")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="prompt-safeguards",
+        description="Score AI system prompts against 23 written safeguards (offline, deterministic).",
+        epilog=f"Study and data: {DATASET_URL}",
+    )
+    ap.add_argument("paths", nargs="*", help="files, directories or globs; '-' reads stdin")
+    ap.add_argument("--min-score", type=int, default=0, help="fail (exit 1) if any prompt scores below this")
+    ap.add_argument(
+        "--require",
+        action="append",
+        default=[],
+        metavar="KEY[,KEY]",
+        help="fail unless every prompt states these safeguards; see --list for keys",
+    )
+    ap.add_argument("--format", choices=("text", "json", "markdown"), default="text")
+    ap.add_argument("--markdown-out", metavar="PATH", help="also append a markdown report here (e.g. $GITHUB_STEP_SUMMARY)")
+    ap.add_argument("--no-snippets", action="store_true", help="do not echo matched prompt text")
+    ap.add_argument("--list", action="store_true", help="list the 23 safeguards and exit")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__} ({rules.RULESET_ID})")
+    args = ap.parse_args(argv)
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    bench = Benchmark.load()
+    if args.list:
+        sys.stdout.write(render_list(bench))
+        return 0
+
+    require = [k.strip() for item in args.require for k in item.split(",") if k.strip()]
+    unknown = [k for k in require if k not in CONTROL_KEYS]
+    if unknown:
+        ap.error(f"unknown safeguard key(s): {', '.join(unknown)}; run --list")
+    targets = _expand(args.paths or ["-"])
+    if not targets:
+        ap.error("no prompt files matched")
+
+    results = []
+    for t in targets:
+        try:
+            results.append(score_text(_read(t), "<stdin>" if t == "-" else t))
+        except OSError as exc:
+            ap.error(f"cannot read {t}: {exc}")
+    gates = {r.name: g for r in results if (g := _gate(r, args.min_score, require))}
+
+    snippets = not args.no_snippets
+    if args.format == "json":
+        sys.stdout.write(render_json(results, bench, gates, snippets))
+    elif args.format == "markdown":
+        sys.stdout.write(render_markdown(results, bench, gates))
+    else:
+        sys.stdout.write(render_text(results, bench, gates, snippets))
+    if args.markdown_out:
+        with open(args.markdown_out, "a", encoding="utf-8") as fh:
+            fh.write(render_markdown(results, bench, gates))
+    return 1 if gates else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

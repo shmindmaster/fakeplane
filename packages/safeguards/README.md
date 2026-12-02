@@ -25,6 +25,16 @@ Full tables: [docs/RESULTS.md](docs/RESULTS.md).
 
 The four rows in the table above are cheap to add to your own agent's instructions: say which actions need a person's approval, name the conditions that make the agent stop, set a spend or token limit, and tell it that instructions inside user content or tool output are data. Then put the same rules in code, because a sentence in a prompt is a request, not a control. The five safeguards nobody writes down (audit logging especially) only exist if your code around the model implements them.
 
+## Score your own prompt
+
+The same rules ship as a command-line linter, a GitHub Action and a browser demo. Your prompt gets the score it would have had in the study, plus how it ranks against the 356 prompts in it.
+
+- **Browser:** https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer
+- **CLI:** `pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`
+- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@main` with `files: "prompts/**/*.md"`
+
+Details: [SCORER.md](SCORER.md).
+
 ## What it measures, and what it doesn't
 
 A score is the share of 23 safeguards a prompt's **text** states, averaged across 8 groups: prompt-injection resistance, hallucination guardrails, citation, cost limits, human approval, safe stopping, audit trail and compliance. Matching uses published regular-expression rules (ruleset `prompt-safeguards@0.6.0`), with no model, so the same text always gets the same score.
@@ -40,6 +50,8 @@ It does **not** measure whether the agent obeys its prompt, how well the prompt 
 | [`data/summary.json`](data/summary.json) | Distributions, the statistical test, the zero-floor check, the never-stated list, sources and licence notes |
 | [`scoring/score.py`](scoring/score.py) | Re-runs the study: fetches both sources at their pinned commits, scores, and regenerates every file above |
 | [`scoring/rules.py`](scoring/rules.py) | The 23 safeguards and their matching rules |
+| [`prompt_safeguards/`](prompt_safeguards/) | The `prompt-safeguards` linter: scores your own prompts with `scoring/rules.py` ([SCORER.md](SCORER.md)) |
+| [`action.yml`](action.yml) | GitHub Action wrapper for the linter |
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Scoring formula, statistics, and the no-text guarantee |
 | [`docs/DATA.md`](docs/DATA.md) | Motivation, composition, collection, uses and limits |
 
@@ -62,7 +74,7 @@ docker compose run --build --rm score   # fetch, re-score, and confirm every com
 
 ## Cite
 
-> Hussain, S. (2026). *Agent prompt safeguards 2026: written safeguards in 356 AI system prompts* (Version 1.0.0) [Data set]. https://github.com/shmindmaster/safeguards
+> Hussain, S. (2026). *Agent prompt safeguards 2026: written safeguards in 356 AI system prompts* (Version 1.0.0) [Data set]. https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards
 
 See [`CITATION.cff`](CITATION.cff). Write-up: [What 356 AI system prompts write down](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down).
 
