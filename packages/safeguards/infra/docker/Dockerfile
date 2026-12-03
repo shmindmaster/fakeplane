@@ -16,6 +16,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY scoring ./scoring
+COPY prompt_safeguards ./prompt_safeguards
 COPY tests ./tests
 COPY data ./data
 COPY docs ./docs
@@ -26,4 +27,4 @@ RUN mkdir -p /app/.cache \
 
 USER app
 
-CMD ["python", "tests/test_dataset.py"]
+CMD ["sh", "-c", "python tests/test_dataset.py && python tests/test_cli.py"]

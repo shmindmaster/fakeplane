@@ -578,7 +578,7 @@ def render_chart(controls: list[dict]) -> str:
             out.append(f'<text x="{x0 + w + 4:.1f}" y="{by + 7.5}" font-size="9.5" fill="#334155">{r[key + "_hits"]}/{r[key + "_n"]}</text>')
     out.append(
         f'<text x="{left_pad}" y="{height - 12}" font-size="11" fill="#64748b">Ruleset {RULESET_ID} · '
-        "github.com/shmindmaster/agent-prompt-safeguards-2026 · CC BY 4.0</text>"
+        "huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026 · CC BY 4.0</text>"
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"

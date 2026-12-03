@@ -12,9 +12,10 @@ x-app: &app
 services:
   test:
     <<: *app
-    command: ["python", "tests/test_dataset.py"]
+    command: ["sh", "-c", "python tests/test_dataset.py && python tests/test_cli.py"]
     volumes:
       - ./scoring:/app/scoring:ro
+      - ./prompt_safeguards:/app/prompt_safeguards:ro
       - ./tests:/app/tests:ro
       - ./data:/app/data:ro
       - ./docs:/app/docs:ro
