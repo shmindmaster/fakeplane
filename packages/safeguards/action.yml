@@ -54,7 +54,17 @@ runs:
         # Word-split without shell globbing; the scorer expands globs itself (including **).
         read -r -d '' -a TARGETS < <(printf '%s\0' "$FILES" | tr '\n' ' ') || true
         set +f
+        if [ "${#TARGETS[@]}" -eq 0 ]; then
+          echo '::error::The files input must list at least one prompt file, directory, or glob.'
+          exit 2
+        fi
+        for target in "${TARGETS[@]}"; do
+          if [ "$target" = '-' ]; then
+            echo '::error::The files input cannot read a prompt from stdin.'
+            exit 2
+          fi
+        done
         ARGS=(--min-score "$MIN_SCORE" --markdown-out "$GITHUB_STEP_SUMMARY")
         if [ -n "$REQUIRE" ]; then ARGS+=(--require "$REQUIRE"); fi
         if [ "$SNIPPETS" != "true" ]; then ARGS+=(--no-snippets); fi
-        "$PROMPT_SAFEGUARDS_PY" -m prompt_safeguards "${ARGS[@]}" "${TARGETS[@]}"
+        "$PROMPT_SAFEGUARDS_PY" -m prompt_safeguards "${ARGS[@]}" -- "${TARGETS[@]}"

@@ -45,7 +45,7 @@ print(result.score, sorted(result.stated_keys))
     require: "human_gate.approval_required,injection.override_resistance"
 ```
 
-The action writes a table of results to the job summary. It fails the step if any gate fails.
+The action writes a table of results to the job summary. It fails if a gate fails or if any listed target contains no prompt files. The `files` input must contain at least one target. Use the CLI directly to score a prompt from stdin.
 
 ## Where to start
 
