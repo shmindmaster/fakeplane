@@ -100,6 +100,7 @@ def _expand(targets: list[str]) -> list[str]:
         if t == "-":
             out.append(t)
             continue
+        first = len(out)
         matches = sorted(glob.glob(t, recursive=True)) if glob.has_magic(t) else [t]
         for m in matches:
             p = Path(m)
@@ -109,14 +110,15 @@ def _expand(targets: list[str]) -> list[str]:
                 )
             else:
                 out.append(m)
+        if len(out) == first:
+            raise ValueError(f"no prompt files matched {t!r}")
     seen: set[str] = set()
     return [x for x in out if not (x in seen or seen.add(x))]
 
 
 def _read(target: str) -> str:
-    if target == "-":
-        return sys.stdin.read()
-    return Path(target).read_bytes().decode("utf-8", errors="replace").replace("\r\n", "\n")
+    text = sys.stdin.read() if target == "-" else Path(target).read_bytes().decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _rate(bench: Benchmark, key: str) -> str:
@@ -253,9 +255,10 @@ def main(argv: list[str] | None = None) -> int:
     unknown = [k for k in require if k not in CONTROL_KEYS]
     if unknown:
         ap.error(f"unknown safeguard key(s): {', '.join(unknown)}; run --list")
-    targets = _expand(args.paths or ["-"])
-    if not targets:
-        ap.error("no prompt files matched")
+    try:
+        targets = _expand(args.paths or ["-"])
+    except ValueError as exc:
+        ap.error(str(exc))
 
     results = []
     for t in targets:

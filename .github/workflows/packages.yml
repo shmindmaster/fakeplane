@@ -115,3 +115,18 @@ jobs:
       - name: The unmet gate must have failed
         if: steps.unmet.outcome != 'failure'
         run: exit 1
+      - name: Action rejects a blank file list
+        id: blank
+        continue-on-error: true
+        uses: ./packages/safeguards
+        with:
+          files: " "
+      - name: Action rejects stdin as a file target
+        id: stdin
+        continue-on-error: true
+        uses: ./packages/safeguards
+        with:
+          files: "-"
+      - name: Empty and stdin targets must have failed
+        if: steps.blank.outcome != 'failure' || steps.stdin.outcome != 'failure'
+        run: exit 1
