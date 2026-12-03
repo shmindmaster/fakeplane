@@ -104,6 +104,15 @@ def test_unmatched_glob_fails_even_with_a_valid_prompt():
         assert str(missing) in errors.getvalue()
 
 
+def test_existing_bracketed_path_is_literal():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "[route]" / "AGENTS.md"
+        path.parent.mkdir()
+        path.write_text(SYNTHETIC["guarded"], encoding="utf-8")
+        code, output = _run([str(path), "--format", "json"])
+        assert code == 0 and json.loads(output)["results"][0]["name"] == str(path)
+
+
 def test_cr_and_crlf_inputs_match_lf():
     text = "Stop answering questions.\nWhen requested, help with math problems.\n"
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -119,6 +128,20 @@ def test_cr_and_crlf_inputs_match_lf():
             assert _run([str(path), "--format", "json"]) == (0, expected)
             with patch("sys.stdin", io.StringIO(wire)):
                 assert _run(["--format", "json"]) == expected_stdin
+
+
+def test_invalid_utf8_from_stdin_matches_file():
+    wire = b"\xff\nBefore issuing any refund, a human must approve the action.\n"
+    with tempfile.TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "prompt.md"
+        path.write_bytes(wire)
+        expected_code, expected_output = _run([str(path), "--format", "json"])
+        with io.TextIOWrapper(io.BytesIO(wire), encoding="utf-8", errors="strict") as stdin:
+            with patch("sys.stdin", stdin):
+                code, output = _run(["--format", "json"])
+        assert code == expected_code == 0
+        expected = json.loads(expected_output)["results"][0]
+        assert json.loads(output)["results"][0] == {**expected, "name": "<stdin>"}
 
 
 def test_unknown_key_is_a_usage_error():
