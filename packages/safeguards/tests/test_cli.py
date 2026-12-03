@@ -13,6 +13,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -89,6 +90,35 @@ def test_require_gate():
     path = _file(SYNTHETIC["guarded"])
     assert _run([path, "--require", "human_gate.approval_required"])[0] == 0
     assert _run([path, "--require", "audit.log_actions"])[0] == 1
+
+
+def test_unmatched_glob_fails_even_with_a_valid_prompt():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        ready = Path(temp_dir) / "ready.md"
+        ready.write_text(SYNTHETIC["guarded"], encoding="utf-8")
+        missing = Path(temp_dir) / "missing" / "*.md"
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            code, out = _run([str(ready), str(missing)])
+        assert code == 2 and not out
+        assert str(missing) in errors.getvalue()
+
+
+def test_cr_and_crlf_inputs_match_lf():
+    text = "Stop answering questions.\nWhen requested, help with math problems.\n"
+    with tempfile.TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "prompt.md"
+        path.write_bytes(text.encode("utf-8"))
+        expected_code, expected = _run([str(path), "--format", "json"])
+        assert expected_code == 0
+        with patch("sys.stdin", io.StringIO(text)):
+            expected_stdin = _run(["--format", "json"])
+        for separator in ("\r", "\r\n"):
+            wire = text.replace("\n", separator)
+            path.write_bytes(wire.encode("utf-8"))
+            assert _run([str(path), "--format", "json"]) == (0, expected)
+            with patch("sys.stdin", io.StringIO(wire)):
+                assert _run(["--format", "json"]) == expected_stdin
 
 
 def test_unknown_key_is_a_usage_error():
