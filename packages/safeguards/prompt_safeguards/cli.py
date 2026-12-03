@@ -101,7 +101,10 @@ def _expand(targets: list[str]) -> list[str]:
             out.append(t)
             continue
         first = len(out)
-        matches = sorted(glob.glob(t, recursive=True)) if glob.has_magic(t) else [t]
+        if glob.has_magic(t) and not Path(t).exists():
+            matches = sorted(glob.glob(t, recursive=True))
+        else:
+            matches = [t]
         for m in matches:
             p = Path(m)
             if p.is_dir():
@@ -117,7 +120,11 @@ def _expand(targets: list[str]) -> list[str]:
 
 
 def _read(target: str) -> str:
-    text = sys.stdin.read() if target == "-" else Path(target).read_bytes().decode("utf-8", errors="replace")
+    if target == "-":
+        data = getattr(sys.stdin, "buffer", sys.stdin).read()
+    else:
+        data = Path(target).read_bytes()
+    text = data.decode("utf-8", errors="replace") if isinstance(data, bytes) else data
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
