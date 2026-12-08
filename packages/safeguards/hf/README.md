@@ -44,6 +44,8 @@ configs:
 
 [**Score your own prompt in the browser →**](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer) · [Code and re-run script](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards) · Write-up: [4 Safeguards to Add to Your AI Agent's Instructions This Week, From 356 Real System Prompts](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down)
 
+Built by **Sarosh Hussain**, CTO & Principal AI Architect: [saroshhussain.com](https://saroshhussain.com) · [GitHub](https://github.com/shmindmaster) · [LinkedIn](https://www.linkedin.com/in/saroshhussain)
+
 ## Abstract
 
 System prompts are where agent builders write down how a model should behave. We do not know how often those instructions include basic operational safeguards. We scored 356 public system prompts (83 from production agent products, 273 from the GPT Store) against 23 safeguards in eight groups: prompt-injection resistance, hallucination guardrails, citation, cost limits, human approval, safe stopping, audit trail and compliance. Matching uses published, deterministic regular-expression rules (`prompt-safeguards@0.6.0`), so the same text always gets the same score.
@@ -68,14 +70,6 @@ The dataset publishes per-prompt scores, pinned-commit identifiers and content h
 
 Never stated by any of the 356 prompts: grounding answers in provided sources, logging actions and decisions, keeping that log tamper-evident, recording who did what and when, and naming a data-protection technique. Full tables are in [RESULTS.md](RESULTS.md).
 
-## Score your own prompt
-
-The rules that built this dataset also ship as a linter. A prompt you score gets the score it would have had in the study, plus where that score ranks against these 356 prompts.
-
-- **Browser:** [shmindmaster/prompt-safeguards-scorer](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer). Paste a prompt and get a score, the safeguards it states and the ones it leaves out. Nothing is stored.
-- **CLI:** `pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`.
-- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@main` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
-
 ## Load it
 
 ```python
@@ -85,14 +79,28 @@ prompts = load_dataset("shmindmaster/agent-prompt-safeguards-2026", "prompts", s
 controls = load_dataset("shmindmaster/agent-prompt-safeguards-2026", "controls", split="train")
 ```
 
+Compare the two sources with pandas (needs `huggingface_hub` for `hf://` paths):
+
 ```python
 import pandas as pd
 
 df = pd.read_csv("hf://datasets/shmindmaster/agent-prompt-safeguards-2026/data/prompts.csv")
-df.groupby("source_category")["score"].describe()
+print(df.groupby("source_category").agg(
+    prompts=("prompt_id", "count"),
+    median_score=("score", "median"),
+    max_score=("score", "max"),
+    require_approval=("human_gate.approval_required", "sum"),
+))
 ```
 
-## Fields
+```text
+                 prompts  median_score  max_score  require_approval
+source_category
+gpt_store            273           0.0         16                 0
+production            83          10.0         34                18
+```
+
+## Schema
 
 Two tables. The Hub's row count (379) adds them together: 356 prompt rows plus 23 safeguard rows. The study covers **356 prompts**.
 
@@ -111,21 +119,66 @@ Two tables. The Hub's row count (379) adds them together: 356 prompt rows plus 2
 | `dim_injection` … `dim_compliance` | The 8 group scores, 0–100 |
 | `injection.override_resistance` … `compliance.data_protection` | 23 columns, 1 if the text states that safeguard |
 
-**`controls`**: one row per safeguard (23 rows). Columns: group, label, rule ids, and the count and percentage of prompts in each source that state it.
+**`controls`**: one row per safeguard (23 rows).
+
+| Column | Meaning |
+| --- | --- |
+| `control`, `dimension`, `label` | Safeguard id, its group and a plain-language name |
+| `rule_ids` | The rules in `rules.py` that count toward it |
+| `production_hits`, `production_n`, `production_pct` | Production prompts that state it |
+| `gpt_store_hits`, `gpt_store_n`, `gpt_store_pct` | GPT Store prompts that state it |
 
 **Prompt text is not included.** The prompts belong to the vendors and GPT authors who wrote them. Use `source_url` to read a prompt at its pinned commit, and `content_sha256` to check that the text matches.
 
+## How it was built
+
+1. **Collect.** Two public GitHub collections, each fetched at one pinned commit on 2026-07-28:
+
+   | `source_category` | Collection | Commit | Commit date | Prompts |
+   | --- | --- | --- | --- | ---: |
+   | `production` | [x1xhlol/system-prompts-and-models-of-ai-tools](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools) | `2054f58` | 2026-07-12 | 83 |
+   | `gpt_store` | [linexjlin/GPTs](https://github.com/linexjlin/GPTs) | `3adfb7b` | 2024-09-27 | 273 |
+
+2. **Filter.** Every `.txt` file in the production collection and every `.md` file under `prompts/` in the GPT Store collection. README and license files, and files under 20 words, are skipped. JSON tool schemas are not scored.
+3. **Score.** Case-insensitive regular expressions for 23 safeguards in 8 groups. A group's score is the share of its safeguards the text states (0–100). A prompt's score is the mean of the 8 group scores, rounded down. No model and no hand labels.
+4. **Test.** Cliff's δ with a permutation test and a bootstrap interval (10,000 iterations each, fixed seeds). For the five safeguards no prompt states, looser probe patterns find at most 2 of 356, so the gap is in the prompts more than in the rules.
+5. **Reproduce.** `docker compose run --build --rm score` in [the source folder](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards) refetches both collections, re-scores them and fails if any committed file differs. The run also fails if prompt text would leak into an output.
+
+[METHODOLOGY.md](METHODOLOGY.md) has the full scoring and statistics.
+
+## Intended use
+
+- Reviewing your own agent's instructions against a checklist of safeguards, and seeing which are common or rare.
+- Comparing written safeguards across the two kinds of prompt.
+- Re-scoring the pinned sources with your own ruleset.
+
+**Don't use it to:**
+
+- Rate or rank a product's safety. A score reflects one prompt file, not the product's code, other prompts or runtime behaviour.
+- Claim a control works. Asking a model to keep an audit log doesn't produce one.
+- Generalize to all agents. The collections lean toward coding assistants.
+
 ## Limits
 
-Scores measure what a prompt's text states, matched by regular expressions. They do not measure runtime behaviour, prompt quality, or controls implemented in code. A low score means the text says nothing about those safeguards, not that the product is unsafe. Both source collections are leaked or aggregated sets of unknown completeness, not random samples, and both lean toward coding assistants. [DATASHEET.md](DATASHEET.md) has the full list of limits. [METHODOLOGY.md](METHODOLOGY.md) has the scoring formula and statistics.
+- Scores measure what the text states, matched by regular expressions. Unusual phrasing is missed, and a matching sentence counts even if its context weakens it.
+- A low score means the text says nothing about those safeguards, not that the product is unsafe.
+- Both source collections are leaked or aggregated sets of unknown completeness, not random samples.
+- `production` means "taken from the production-agent collection", not "verified to be in production".
+- The GPT Store snapshot is from September 2024. Products and GPTs may have changed their prompts since.
 
-## Source and reproduction
+[DATASHEET.md](DATASHEET.md) has the full datasheet.
 
-The code, datasheet, methodology and the script that re-runs the whole study from the pinned sources are at **https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards**. Running `docker compose run --build --rm score` refetches both collections at their pinned commits, re-scores them, and fails if any committed file differs.
+## Score your own prompt
 
-## Licence and citation
+The rules that built this dataset also ship as a linter. A prompt you score gets the score it would have had in the study, plus where that score ranks against these 356 prompts.
 
-Data: CC BY 4.0. Code: Apache-2.0.
+- **Browser:** [shmindmaster/prompt-safeguards-scorer](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer). Paste a prompt and get a score, the safeguards it states and the ones it leaves out. Nothing is stored.
+- **CLI:** `pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`.
+- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@main` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
+
+## License and citation
+
+Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: Apache-2.0. Questions or corrections: open a Community discussion here or an issue on GitHub.
 
 ```bibtex
 @misc{hussain2026promptsafeguards,
