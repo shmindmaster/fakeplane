@@ -1,0 +1,58 @@
+name: Publish to PyPI
+
+# prompt-safeguards-v<version> publishes packages/safeguards.
+# crewscore-v<version> publishes the final retirement release built by retired/build.py.
+# PyPI trusted publishing (GitHub Actions OIDC, no stored token). Each PyPI project needs
+# this repository, this workflow file and the environment "pypi" as its publisher.
+
+on:
+  push:
+    tags: ['prompt-safeguards-v*', 'crewscore-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --disable-pip-version-check build twine
+      - name: Build the distribution the tag names
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF_NAME" in
+            prompt-safeguards-v*)
+              version="${GITHUB_REF_NAME#prompt-safeguards-v}"
+              grep -qx "version = \"$version\"" packages/safeguards/pyproject.toml
+              (cd packages/safeguards && python tests/test_dataset.py && python tests/test_cli.py)
+              python -m build --outdir dist packages/safeguards
+              ;;
+            crewscore-v*)
+              python retired/build.py crewscore --out dist
+              test -f "dist/crewscore-${GITHUB_REF_NAME#crewscore-v}-py3-none-any.whl"
+              ;;
+          esac
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

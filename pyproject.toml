@@ -1,0 +1,25 @@
+# Only for the prompt-safeguards pre-commit hook, which pip-installs the repository root.
+# The package published to PyPI is built from packages/safeguards.
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prompt-safeguards-hook"
+version = "1.0.0"
+requires-python = ">=3.9"
+classifiers = ["Private :: Do Not Upload"]
+
+[project.scripts]
+prompt-safeguards = "prompt_safeguards.cli:main"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"packages/safeguards/prompt_safeguards/__init__.py" = "prompt_safeguards/__init__.py"
+"packages/safeguards/prompt_safeguards/__main__.py" = "prompt_safeguards/__main__.py"
+"packages/safeguards/prompt_safeguards/cli.py" = "prompt_safeguards/cli.py"
+"packages/safeguards/scoring/rules.py" = "prompt_safeguards/rules.py"
+"packages/safeguards/data/prompts.csv" = "prompt_safeguards/data/prompts.csv"
+"packages/safeguards/data/controls.csv" = "prompt_safeguards/data/controls.csv"

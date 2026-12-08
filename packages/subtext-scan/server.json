@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.shmindmaster/subtext-scan",
+  "title": "subtext-scan",
+  "description": "Find hidden text and injected instructions in PDF, DOCX and HTML before an agent reads them.",
+  "repository": {
+    "url": "https://github.com/shmindmaster/fakeplane",
+    "source": "github",
+    "subfolder": "packages/subtext-scan"
+  },
+  "version": "0.1.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "subtext-scan",
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "SUBTEXT_SCAN_ROOT",
+          "description": "Refuse to scan paths outside this directory.",
+          "format": "filepath",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
