@@ -30,7 +30,7 @@ The four rows in the table above are cheap to add to your own agent's instructio
 The same rules ship as a command-line linter, a GitHub Action and a browser demo. Your prompt gets the score it would have had in the study, plus how it ranks against the 356 prompts in it.
 
 - **Browser:** https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer
-- **CLI:** `pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`
+- **CLI:** `pip install prompt-safeguards`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`
 - **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@main` with `files: "prompts/**/*.md"`
 
 Details: [SCORER.md](SCORER.md).

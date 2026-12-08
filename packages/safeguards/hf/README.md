@@ -173,7 +173,7 @@ Two tables. The Hub's row count (379) adds them together: 356 prompt rows plus 2
 The rules that built this dataset also ship as a linter. A prompt you score gets the score it would have had in the study, plus where that score ranks against these 356 prompts.
 
 - **Browser:** [shmindmaster/prompt-safeguards-scorer](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer). Paste a prompt and get a score, the safeguards it states and the ones it leaves out. Nothing is stored.
-- **CLI:** `pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`.
+- **CLI:** `pip install prompt-safeguards`, then `prompt-safeguards AGENTS.md --require human_gate.approval_required`.
 - **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@main` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
 
 ## License and citation

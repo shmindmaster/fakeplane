@@ -85,7 +85,7 @@
   <section class="card" style="margin-top:20px">
     <h2 style="margin-top:0">Lint prompts in CI</h2>
     <p>The same scorer ships as a CLI and a GitHub Action. <a href="https://github.com/shmindmaster/fakeplane/blob/main/packages/safeguards/SCORER.md">Docs</a>.</p>
-<pre>pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"
+<pre>pip install prompt-safeguards
 prompt-safeguards AGENTS.md prompts/ --require human_gate.approval_required --min-score 15
 
 # .github/workflows/prompts.yml
