@@ -82,7 +82,7 @@ for (const f of result.findings) {
 
 ```json
 {
-  "scanner": { "name": "subtext-scan", "version": "0.1.1" },
+  "scanner": { "name": "subtext-scan", "version": "0.1.2" },
   "file": "upload.pdf", "format": "pdf", "sha256": "…", "bytes": 2430, "pages": 2,
   "findings": [{
     "rule": "hidden-text", "severity": "high",
@@ -100,6 +100,20 @@ for (const f of result.findings) {
 `bbox` is `[x0, y0, x1, y1]` in PDF points with the origin at the bottom left of the page. DOCX, HTML and text have no fixed page, so their findings carry a `location` instead: `{ part, paragraph }` for DOCX, `{ line }` for HTML and text. Types ship in the package (`src/index.d.ts`). Options: `format`, `name`, `minContrast`, `minFontPt`, `minOpacity`, `maxPages`.
 
 Also exported: `findInstructionPhrases(text)`, `findUnicodeTricks(text)`, `showInvisible(text)`, `stripInvisible(text)`, `detectFormat(bytes, name)`, `PHRASE_RULES`.
+
+## pre-commit
+
+Check every document you commit. Add this to `.pre-commit-config.yaml`, using the newest commit SHA or tag of this repository as `rev`:
+
+```yaml
+repos:
+  - repo: https://github.com/shmindmaster/fakeplane
+    rev: <commit-sha-or-tag>
+    hooks:
+      - id: subtext-scan
+```
+
+The hook scans PDF, DOCX, HTML, Markdown and text files and fails the commit on a high finding. Change the threshold with `args: [--fail-on, medium]`, or the files with `files:`. It needs Node 22.13 or later.
 
 ## MCP server
 

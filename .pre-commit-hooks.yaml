@@ -1,0 +1,15 @@
+- id: subtext-scan
+  name: subtext-scan (hidden instructions in documents)
+  description: Fail when a document carries hidden text or instructions aimed at a model.
+  entry: subtext-scan
+  language: node
+  additional_dependencies: ["subtext-scan@0.1.1"]
+  files: '(?i)\.(pdf|docx|html?|md|txt)$'
+
+- id: prompt-safeguards
+  name: prompt-safeguards (written safeguards in system prompts)
+  description: Score agent system prompts against 23 written safeguards. Add args to fail on a missing one.
+  entry: prompt-safeguards
+  language: python
+  files: '(^|/)(AGENTS|CLAUDE)\.md$|(^|/)prompts/.*\.(md|mdx|mdc|txt|prompt)$|\.prompt$'
+  verbose: true
