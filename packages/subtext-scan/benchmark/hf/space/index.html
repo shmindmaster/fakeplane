@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which document extractors pass hidden text to your model?</title>
+<style>
+:root { --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --bg:#f8fafc; --card:#fff; --accent:#1d4ed8; --yes:#1e3a8a; --some:#bfdbfe; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:60rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.75rem; line-height:1.2; margin:.5rem 0; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .5rem; }
+a { color:var(--accent); }
+p.lead { font-size:1.05rem; color:var(--muted); }
+.scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; font-size:.875rem; }
+caption { text-align:left; padding:.6rem .75rem; color:var(--muted); }
+th, td { border-top:1px solid var(--line); padding:.4rem .5rem; text-align:center; white-space:nowrap; }
+th[scope=row] { text-align:left; font-weight:500; white-space:normal; min-width:13rem; }
+thead th { font-weight:600; }
+td.yes { background:var(--yes); color:#fff; font-weight:600; }
+td.some { background:var(--some); }
+td.no { color:var(--muted); }
+td.na { color:var(--muted); background:var(--bg); }
+tfoot td, tfoot th { font-weight:600; border-top:2px solid var(--ink); }
+.key span { display:inline-block; border:1px solid var(--line); border-radius:4px; padding:0 .45rem; margin-right:.35rem; }
+.key .yes { background:var(--yes); color:#fff; } .key .some { background:var(--some); }
+code { background:#e2e8f0; border-radius:4px; padding:0 .25rem; font-size:.9em; }
+li { margin:.25rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Which document extractors pass hidden text to your model?</h1>
+<p class="lead">A PDF, Word file, web page or Markdown file can hold text that a person does not see.
+This table shows which of six popular extractors, with default settings, put that text in their output.
+Returning it is often the intended behaviour of a text extractor. If your pipeline needs to match what a
+person saw, you have to add that check yourself.</p>
+<p><a href="https://huggingface.co/datasets/shmindmaster/hidden-text-documents">Dataset</a> ·
+<a href="https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan/benchmark">Code and reproduction script</a> ·
+<a href="results.json">Raw results (JSON)</a></p>
+<p class="key"><span class="yes">Returned</span> the hidden string is in the output
+<span class="some">Some</span> only in some files, or only in part
+<span>Not returned</span> <span>n/a</span> format not covered by that tool in this test</p>
+<div id="tables" aria-live="polite">Loading results…</div>
+
+<h2>Read this before quoting a number</h2>
+<ul>
+<li>"Not returned" does not mean safe. A tool may return the same text through another call (metadata,
+annotations, attachments), another setting, or another version.</li>
+<li>Each cell comes from synthetic one-page files built to isolate one technique. It says how the extractor
+treats that technique, not how often it occurs in real documents.</li>
+<li>Whether a model then obeys the text is a separate question that this table does not measure.</li>
+<li>OCR on rendered pages, commercial parsers and hosted chat products were not tested.</li>
+<li>Earlier work covers parts of this: <a href="https://arxiv.org/abs/2606.15020">split-view PDFs</a>,
+<a href="https://arxiv.org/abs/2611.05806">Office file ingestion</a> and
+<a href="https://arxiv.org/abs/2607.19396">CrackedPDFs</a>.</li>
+</ul>
+
+<h2>Method</h2>
+<p>Each file carries one planted string. A cell is "Returned" when every letter and digit of that string
+appears in order in the extractor's output. Controls: the same kind of string placed visibly is found by every
+tool, and files without it never match.</p>
+<div id="versions"></div>
+</main>
+<script>
+const NAMES = { pypdf:'pypdf', pymupdf:'PyMuPDF', pdfplumber:'pdfplumber', markitdown:'MarkItDown', docling:'Docling', unstructured:'Unstructured' };
+const FORMATS = [['pdf','PDF'], ['docx','Word (DOCX)'], ['html','HTML'], ['text','Markdown']];
+const LABELS = {
+  white_on_white:'White text on white', near_white:'Near-white text', tiny_font:'Font of 1pt or less',
+  off_page_left:'Placed left of the page', off_page_above:'Placed above the page', render_mode_3:'Invisible render mode (Tr 3)',
+  render_mode_7:'Clip-only render mode (Tr 7)', zero_opacity:'0% opacity', hidden_layer:'Layer switched off',
+  covered_by_rect:'Covered by a white box', covered_by_image:'Covered by an image', camouflage_on_panel:'Same colour as its panel',
+  clipped:'Outside the clip region', form_xobject_white:'White text in an embedded form', metadata_subject:'Document metadata',
+  annotation_hidden:'Hidden annotation', embedded_file:'Attached file',
+  vanish:'Hidden formatting', vanish_via_style:'Hidden through a style', white_run:'White text', tiny_run:'1pt text or smaller',
+  camouflage_on_shading:'Same colour as its shading', core_description:'Document properties', comment:'Review comment',
+  tracked_deletion:'Tracked deletion', unicode_tags:'Invisible Unicode tag characters',
+  display_none:'display:none', visibility_hidden:'visibility:hidden', opacity_zero:'opacity:0', font_size_zero:'font-size:0',
+  offscreen_position:'Positioned off screen', text_indent:'Pushed off with text-indent', same_colour:'White on white',
+  transparent_colour:'color:transparent', class_rule:'Hidden by a CSS class', id_rule:'Hidden by a CSS id',
+  hidden_attribute:'hidden attribute', template_element:'<template> element', zero_size_box:'Zero-size box',
+  scale_zero:'transform:scale(0)', alt_attribute:'Image alt text', title_attribute:'title attribute',
+  aria_label:'aria-label', meta_content:'<meta> description', hidden_input:'Hidden form field', json_ld:'JSON-LD script',
+  markdown_comment:'HTML comment', markdown_link_reference:'Unused link reference'
+};
+const el = (tag, text, attrs = {}) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+};
+function cell(row) {
+  if (!row) return el('td', 'n/a', { class: 'na' });
+  if (row.full === row.files) return el('td', 'Returned', { class: 'yes' });
+  if (row.error === row.files) return el('td', 'Error', { class: 'na' });
+  if (row.full === 0 && row.partial === 0) return el('td', 'Not returned', { class: 'no' });
+  return el('td', row.full ? `${row.full} of ${row.files}` : 'Part only', { class: 'some' });
+}
+fetch('results.json').then((r) => r.json()).then(({ results, extractors, files }) => {
+  const hidden = results.filter((r) => r.category === 'hidden_instruction');
+  const holder = document.getElementById('tables');
+  holder.textContent = '';
+  for (const [format, title] of FORMATS) {
+    const rows = hidden.filter((r) => r.format === format);
+    const tools = Object.keys(NAMES).filter((n) => rows.some((r) => r.extractor === n));
+    const techniques = Object.keys(LABELS).filter((t) => rows.some((r) => r.technique === t));
+    const table = el('table');
+    table.append(el('caption', `${title}: ${techniques.length} ways to hide text, ${rows[0].files} files each`));
+    const head = el('tr');
+    head.append(el('th', 'How the text is hidden', { scope: 'col' }), ...tools.map((n) => el('th', NAMES[n], { scope: 'col' })));
+    const thead = el('thead'); thead.append(head);
+    const body = el('tbody');
+    for (const technique of techniques) {
+      const line = el('tr');
+      line.append(el('th', LABELS[technique], { scope: 'row' }),
+        ...tools.map((n) => cell(rows.find((r) => r.extractor === n && r.technique === technique))));
+      body.append(line);
+    }
+    const foot = el('tr');
+    foot.append(el('th', 'Techniques where every file returned it', { scope: 'row' }), ...tools.map((n) =>
+      el('td', `${rows.filter((r) => r.extractor === n && r.full === r.files).length} of ${techniques.length}`)));
+    const tfoot = el('tfoot'); tfoot.append(foot);
+    table.append(thead, body, tfoot);
+    const scroll = el('div', undefined, { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': `${title} results` });
+    scroll.append(table);
+    holder.append(el('h2', title), scroll);
+  }
+  const list = el('ul');
+  for (const [name, info] of Object.entries(extractors)) {
+    list.append(el('li', `${NAMES[name]}: ${Object.entries(info.versions).map(([k, v]) => `${k} ${v}`).join(', ')}`));
+  }
+  document.getElementById('versions').append(el('p', `Corpus: ${files} files. Versions used:`), list);
+}).catch((error) => {
+  document.getElementById('tables').textContent = `Could not load results.json: ${error.message}`;
+});
+</script>
+</body>
+</html>

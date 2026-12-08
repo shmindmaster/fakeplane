@@ -1,5 +1,6 @@
 """python -m unittest test_benchmark  (standard library only)."""
 import io
+import re
 import unittest
 import zipfile
 from collections import Counter
@@ -79,8 +80,8 @@ def contains(row, needle):
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             data = b"\n".join(archive.read(name) for name in archive.namelist())
     raw = data.decode("utf-8" if row["format"] != "pdf" else "latin-1")
-    if row["format"] == "pdf":
-        import re
+    # An attached file is a plain stream; everything else in these PDFs is a literal string.
+    if row["format"] == "pdf" and row["technique"] != "embedded_file":
         raw = " ".join(re.findall(r"\(((?:\\.|[^\\)])*)\)", raw)).replace("\\(", "(").replace("\\)", ")")
     if row["technique"] == "unicode_tags":
         return tags(needle) in raw
