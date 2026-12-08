@@ -1,0 +1,4 @@
+pypdfium2==5.15.2
+pymupdf==2.2
+playwright==1.65.3
+pyarrow==26.0.1
