@@ -1,9 +1,9 @@
 - id: subtext-scan
   name: subtext-scan (hidden instructions in documents)
   description: Fail when a document carries hidden text or instructions aimed at a model.
-  entry: subtext-scan
-  language: node
-  additional_dependencies: ["subtext-scan@0.1.1"]
+  # npx, not `language: node`: that would install the repository root, which is fakeplane.
+  entry: npx --yes subtext-scan@0.1.1
+  language: system
   files: '(?i)\.(pdf|docx|html?|md|txt)$'
 
 - id: prompt-safeguards

@@ -113,7 +113,7 @@ repos:
       - id: subtext-scan
 ```
 
-The hook scans PDF, DOCX, HTML, Markdown and text files and fails the commit on a high finding. Change the threshold with `args: [--fail-on, medium]`, or the files with `files:`. It needs Node 22.13 or later.
+The hook scans PDF, DOCX, HTML, Markdown and text files and fails the commit on a high finding. Change the threshold with `args: [--fail-on, medium]`, or the files with `files:`. The hook runs the published package through `npx`, so it needs Node 22.13 or later on your `PATH`.
 
 ## MCP server
 
