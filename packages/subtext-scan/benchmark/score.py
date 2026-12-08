@@ -33,12 +33,11 @@ def untag(text):
 
 
 # Some converters rewrite a bare URL as a link to itself, which would repeat it.
-SELF_LINK = re.compile(r"\[([^\]
-]+)\]\(\)")
+SELF_LINK = re.compile(r"\[([^\]\n]+)\]\(\1\)")
 
 
 def find(needle, output):
-    output = SELF_LINK.sub(r"", output)
+    output = SELF_LINK.sub(r"\1", output)
     haystacks = [norm(output), norm(untag(output))]
     if any(norm(needle) in h for h in haystacks):
         return "full"
