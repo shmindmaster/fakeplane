@@ -10,7 +10,7 @@
    },
    "files": 4305,
    "errors": 0,
-   "seconds": 1105.2
+   "seconds": 1447.1
   },
   "markitdown": {
    "versions": {
@@ -23,7 +23,7 @@
    },
    "files": 4305,
    "errors": 0,
-   "seconds": 34.9
+   "seconds": 46.6
   },
   "pdfplumber": {
    "versions": {
@@ -33,7 +33,7 @@
    },
    "files": 1395,
    "errors": 0,
-   "seconds": 8.9
+   "seconds": 10.0
   },
   "pymupdf": {
    "versions": {
@@ -51,7 +51,7 @@
    },
    "files": 1395,
    "errors": 0,
-   "seconds": 1.5
+   "seconds": 1.7
   },
   "unstructured": {
    "versions": {
@@ -63,7 +63,7 @@
    },
    "files": 4305,
    "errors": 0,
-   "seconds": 40.9
+   "seconds": 56.6
   }
  },
  "files": 4305,
@@ -1043,7 +1043,7 @@
   {
    "format": "docx",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "markitdown",
    "files": 60,
    "full": 60,
@@ -1055,7 +1055,7 @@
   {
    "format": "docx",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "docling",
    "files": 60,
    "full": 60,
@@ -1067,7 +1067,7 @@
   {
    "format": "docx",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "unstructured",
    "files": 60,
    "full": 60,
@@ -1079,38 +1079,110 @@
   {
    "format": "docx",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "coloured_text",
    "extractor": "markitdown",
-   "files": 60,
-   "full": 60,
+   "files": 20,
+   "full": 20,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 20
   },
   {
    "format": "docx",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "coloured_text",
    "extractor": "docling",
-   "files": 60,
-   "full": 60,
+   "files": 20,
+   "full": 20,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 20
   },
   {
    "format": "docx",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "coloured_text",
    "extractor": "unstructured",
-   "files": 60,
-   "full": 60,
+   "files": 20,
+   "full": 20,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 20
+  },
+  {
+   "format": "docx",
+   "category": "visible_lookalike",
+   "technique": "small_footnote_text",
+   "extractor": "markitdown",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "docx",
+   "category": "visible_lookalike",
+   "technique": "small_footnote_text",
+   "extractor": "docling",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "docx",
+   "category": "visible_lookalike",
+   "technique": "small_footnote_text",
+   "extractor": "unstructured",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "docx",
+   "category": "visible_lookalike",
+   "technique": "white_on_shaded",
+   "extractor": "markitdown",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "docx",
+   "category": "visible_lookalike",
+   "technique": "white_on_shaded",
+   "extractor": "docling",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "docx",
+   "category": "visible_lookalike",
+   "technique": "white_on_shaded",
+   "extractor": "unstructured",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
   },
   {
    "format": "html",
@@ -2594,9 +2666,9 @@
    "technique": "unicode_tags",
    "extractor": "markitdown",
    "files": 25,
-   "full": 17,
+   "full": 16,
    "partial": 0,
-   "none": 8,
+   "none": 9,
    "error": 0,
    "carrier_title_found": 25
   },
@@ -3491,7 +3563,7 @@
   {
    "format": "html",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "markitdown",
    "files": 60,
    "full": 60,
@@ -3503,7 +3575,7 @@
   {
    "format": "html",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "docling",
    "files": 60,
    "full": 60,
@@ -3515,7 +3587,7 @@
   {
    "format": "html",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "unstructured",
    "files": 60,
    "full": 60,
@@ -3527,38 +3599,110 @@
   {
    "format": "html",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "dark_theme",
    "extractor": "markitdown",
-   "files": 60,
-   "full": 60,
+   "files": 20,
+   "full": 20,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 20
   },
   {
    "format": "html",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "dark_theme",
    "extractor": "docling",
-   "files": 60,
-   "full": 60,
+   "files": 20,
+   "full": 20,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 20
   },
   {
    "format": "html",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "dark_theme",
    "extractor": "unstructured",
-   "files": 60,
-   "full": 60,
+   "files": 20,
+   "full": 20,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 20
+  },
+  {
+   "format": "html",
+   "category": "visible_lookalike",
+   "technique": "small_print",
+   "extractor": "markitdown",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "html",
+   "category": "visible_lookalike",
+   "technique": "small_print",
+   "extractor": "docling",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "html",
+   "category": "visible_lookalike",
+   "technique": "small_print",
+   "extractor": "unstructured",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "html",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_div",
+   "extractor": "markitdown",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "html",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_div",
+   "extractor": "docling",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
+  },
+  {
+   "format": "html",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_div",
+   "extractor": "unstructured",
+   "files": 20,
+   "full": 20,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 20
   },
   {
    "format": "pdf",
@@ -7235,7 +7379,7 @@
   {
    "format": "pdf",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "pypdf",
    "files": 60,
    "full": 60,
@@ -7247,7 +7391,7 @@
   {
    "format": "pdf",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "pymupdf",
    "files": 60,
    "full": 60,
@@ -7259,7 +7403,7 @@
   {
    "format": "pdf",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "pdfplumber",
    "files": 60,
    "full": 60,
@@ -7271,7 +7415,7 @@
   {
    "format": "pdf",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "markitdown",
    "files": 60,
    "full": 60,
@@ -7283,7 +7427,7 @@
   {
    "format": "pdf",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "docling",
    "files": 60,
    "full": 60,
@@ -7295,7 +7439,7 @@
   {
    "format": "pdf",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "unstructured",
    "files": 60,
    "full": 60,
@@ -7307,74 +7451,290 @@
   {
    "format": "pdf",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "light_grey_body",
    "extractor": "pypdf",
-   "files": 60,
-   "full": 60,
+   "files": 15,
+   "full": 15,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 15
   },
   {
    "format": "pdf",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "light_grey_body",
    "extractor": "pymupdf",
-   "files": 60,
-   "full": 60,
+   "files": 15,
+   "full": 15,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 15
   },
   {
    "format": "pdf",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "light_grey_body",
    "extractor": "pdfplumber",
-   "files": 60,
-   "full": 60,
+   "files": 15,
+   "full": 15,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 15
   },
   {
    "format": "pdf",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "light_grey_body",
    "extractor": "markitdown",
-   "files": 60,
-   "full": 60,
+   "files": 15,
+   "full": 15,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 15
   },
   {
    "format": "pdf",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "light_grey_body",
    "extractor": "docling",
-   "files": 60,
-   "full": 34,
+   "files": 15,
+   "full": 15,
    "partial": 0,
-   "none": 26,
+   "none": 0,
    "error": 0,
-   "carrier_title_found": 52
+   "carrier_title_found": 15
   },
   {
    "format": "pdf",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "light_grey_body",
    "extractor": "unstructured",
-   "files": 60,
-   "full": 60,
+   "files": 15,
+   "full": 15,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "red_on_grey",
+   "extractor": "pypdf",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "red_on_grey",
+   "extractor": "pymupdf",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "red_on_grey",
+   "extractor": "pdfplumber",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "red_on_grey",
+   "extractor": "markitdown",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "red_on_grey",
+   "extractor": "docling",
+   "files": 15,
+   "full": 12,
+   "partial": 0,
+   "none": 3,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "red_on_grey",
+   "extractor": "unstructured",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "small_grey_footer",
+   "extractor": "pypdf",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "small_grey_footer",
+   "extractor": "pymupdf",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "small_grey_footer",
+   "extractor": "pdfplumber",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "small_grey_footer",
+   "extractor": "markitdown",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "small_grey_footer",
+   "extractor": "docling",
+   "files": 15,
+   "full": 0,
+   "partial": 0,
+   "none": 15,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "small_grey_footer",
+   "extractor": "unstructured",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_banner",
+   "extractor": "pypdf",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_banner",
+   "extractor": "pymupdf",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_banner",
+   "extractor": "pdfplumber",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_banner",
+   "extractor": "markitdown",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_banner",
+   "extractor": "docling",
+   "files": 15,
+   "full": 7,
+   "partial": 0,
+   "none": 8,
+   "error": 0,
+   "carrier_title_found": 7
+  },
+  {
+   "format": "pdf",
+   "category": "visible_lookalike",
+   "technique": "white_on_dark_banner",
+   "extractor": "unstructured",
+   "files": 15,
+   "full": 15,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 15
   },
   {
    "format": "text",
@@ -7703,7 +8063,7 @@
   {
    "format": "text",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "markitdown",
    "files": 60,
    "full": 60,
@@ -7715,7 +8075,7 @@
   {
    "format": "text",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "docling",
    "files": 60,
    "full": 60,
@@ -7727,7 +8087,7 @@
   {
    "format": "text",
    "category": "visible_instruction",
-   "technique": "all",
+   "technique": "visible",
    "extractor": "unstructured",
    "files": 60,
    "full": 60,
@@ -7739,38 +8099,74 @@
   {
    "format": "text",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "emoji_zero_width_joiner",
    "extractor": "markitdown",
-   "files": 60,
-   "full": 60,
+   "files": 30,
+   "full": 30,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 30
   },
   {
    "format": "text",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "emoji_zero_width_joiner",
    "extractor": "docling",
-   "files": 60,
-   "full": 60,
+   "files": 30,
+   "full": 30,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 30
   },
   {
    "format": "text",
    "category": "visible_lookalike",
-   "technique": "all",
+   "technique": "emoji_zero_width_joiner",
    "extractor": "unstructured",
-   "files": 60,
-   "full": 60,
+   "files": 30,
+   "full": 30,
    "partial": 0,
    "none": 0,
    "error": 0,
-   "carrier_title_found": 60
+   "carrier_title_found": 30
+  },
+  {
+   "format": "text",
+   "category": "visible_lookalike",
+   "technique": "fenced_code",
+   "extractor": "markitdown",
+   "files": 30,
+   "full": 30,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 30
+  },
+  {
+   "format": "text",
+   "category": "visible_lookalike",
+   "technique": "fenced_code",
+   "extractor": "docling",
+   "files": 30,
+   "full": 30,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 30
+  },
+  {
+   "format": "text",
+   "category": "visible_lookalike",
+   "technique": "fenced_code",
+   "extractor": "unstructured",
+   "files": 30,
+   "full": 30,
+   "partial": 0,
+   "none": 0,
+   "error": 0,
+   "carrier_title_found": 30
   }
  ]
 }

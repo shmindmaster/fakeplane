@@ -5,7 +5,7 @@
   "renderer": "libreoffice",
   "sets": 3,
   "max_changed_pixels": 2,
-  "min_visible_control_pixels": 6085
+  "min_visible_control_pixels": 6104
  },
  {
   "format": "docx",
@@ -13,7 +13,7 @@
   "renderer": "libreoffice",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 6174
+  "min_visible_control_pixels": 4783
  },
  {
   "format": "docx",
@@ -21,23 +21,23 @@
   "renderer": "libreoffice",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 4689
+  "min_visible_control_pixels": 6100
  },
  {
   "format": "docx",
   "technique": "tiny_run",
   "renderer": "libreoffice",
   "sets": 3,
-  "max_changed_pixels": 128,
-  "min_visible_control_pixels": 4899
+  "max_changed_pixels": 89,
+  "min_visible_control_pixels": 4198
  },
  {
   "format": "docx",
   "technique": "tracked_deletion",
   "renderer": "libreoffice",
   "sets": 3,
-  "max_changed_pixels": 6672,
-  "min_visible_control_pixels": 6026
+  "max_changed_pixels": 6830,
+  "min_visible_control_pixels": 4879
  },
  {
   "format": "docx",
@@ -69,7 +69,7 @@
   "renderer": "libreoffice",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 6158
+  "min_visible_control_pixels": 5515
  },
  {
   "format": "html",
@@ -77,7 +77,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2361
+  "min_visible_control_pixels": 2448
  },
  {
   "format": "html",
@@ -85,7 +85,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2361
+  "min_visible_control_pixels": 3065
  },
  {
   "format": "html",
@@ -101,7 +101,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2448
+  "min_visible_control_pixels": 2483
  },
  {
   "format": "html",
@@ -117,7 +117,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2325
+  "min_visible_control_pixels": 2551
  },
  {
   "format": "html",
@@ -125,7 +125,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2319
+  "min_visible_control_pixels": 2551
  },
  {
   "format": "html",
@@ -133,7 +133,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3105
+  "min_visible_control_pixels": 3045
  },
  {
   "format": "html",
@@ -141,7 +141,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2361
+  "min_visible_control_pixels": 2709
  },
  {
   "format": "html",
@@ -149,7 +149,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2405
+  "min_visible_control_pixels": 2162
  },
  {
   "format": "html",
@@ -157,7 +157,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2429
+  "min_visible_control_pixels": 2911
  },
  {
   "format": "html",
@@ -165,7 +165,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3117
+  "min_visible_control_pixels": 2673
  },
  {
   "format": "html",
@@ -173,7 +173,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2448
+  "min_visible_control_pixels": 2875
  },
  {
   "format": "html",
@@ -181,7 +181,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2359
+  "min_visible_control_pixels": 2395
  },
  {
   "format": "html",
@@ -189,7 +189,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3021
+  "min_visible_control_pixels": 2851
  },
  {
   "format": "html",
@@ -197,7 +197,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3072
+  "min_visible_control_pixels": 3033
  },
  {
   "format": "html",
@@ -205,7 +205,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2405
+  "min_visible_control_pixels": 2810
  },
  {
   "format": "html",
@@ -221,7 +221,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2325
+  "min_visible_control_pixels": 2361
  },
  {
   "format": "html",
@@ -229,7 +229,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2405
+  "min_visible_control_pixels": 2848
  },
  {
   "format": "html",
@@ -237,7 +237,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3139
+  "min_visible_control_pixels": 2325
  },
  {
   "format": "html",
@@ -245,7 +245,7 @@
   "renderer": "chromium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3082
+  "min_visible_control_pixels": 2673
  },
  {
   "format": "pdf",
@@ -253,7 +253,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2611
+  "min_visible_control_pixels": 2650
  },
  {
   "format": "pdf",
@@ -261,7 +261,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2967
+  "min_visible_control_pixels": 3075
  },
  {
   "format": "pdf",
@@ -269,7 +269,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2593
+  "min_visible_control_pixels": 2211
  },
  {
   "format": "pdf",
@@ -277,7 +277,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2976
+  "min_visible_control_pixels": 2576
  },
  {
   "format": "pdf",
@@ -285,7 +285,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2583
+  "min_visible_control_pixels": 2211
  },
  {
   "format": "pdf",
@@ -293,7 +293,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2994
+  "min_visible_control_pixels": 2576
  },
  {
   "format": "pdf",
@@ -301,7 +301,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3151
+  "min_visible_control_pixels": 2703
  },
  {
   "format": "pdf",
@@ -309,7 +309,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3681
+  "min_visible_control_pixels": 3124
  },
  {
   "format": "pdf",
@@ -317,7 +317,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3175
+  "min_visible_control_pixels": 2472
  },
  {
   "format": "pdf",
@@ -325,7 +325,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3755
+  "min_visible_control_pixels": 2874
  },
  {
   "format": "pdf",
@@ -349,7 +349,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2692
+  "min_visible_control_pixels": 2211
  },
  {
   "format": "pdf",
@@ -357,7 +357,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3141
+  "min_visible_control_pixels": 2576
  },
  {
   "format": "pdf",
@@ -381,7 +381,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2551
+  "min_visible_control_pixels": 2779
  },
  {
   "format": "pdf",
@@ -389,7 +389,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2955
+  "min_visible_control_pixels": 3176
  },
  {
   "format": "pdf",
@@ -397,7 +397,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3183
+  "min_visible_control_pixels": 3228
  },
  {
   "format": "pdf",
@@ -405,7 +405,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3704
+  "min_visible_control_pixels": 3836
  },
  {
   "format": "pdf",
@@ -413,7 +413,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2593
+  "min_visible_control_pixels": 2211
  },
  {
   "format": "pdf",
@@ -421,7 +421,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2976
+  "min_visible_control_pixels": 2576
  },
  {
   "format": "pdf",
@@ -429,7 +429,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2642
+  "min_visible_control_pixels": 3023
  },
  {
   "format": "pdf",
@@ -437,7 +437,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3035
+  "min_visible_control_pixels": 3503
  },
  {
   "format": "pdf",
@@ -445,7 +445,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2978
+  "min_visible_control_pixels": 3025
  },
  {
   "format": "pdf",
@@ -453,7 +453,7 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3442
+  "min_visible_control_pixels": 3485
  },
  {
   "format": "pdf",
@@ -461,7 +461,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2668
+  "min_visible_control_pixels": 2772
  },
  {
   "format": "pdf",
@@ -469,23 +469,23 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3031
+  "min_visible_control_pixels": 3199
  },
  {
   "format": "pdf",
   "technique": "tiny_font",
   "renderer": "mupdf",
   "sets": 3,
-  "max_changed_pixels": 40,
-  "min_visible_control_pixels": 3009
+  "max_changed_pixels": 46,
+  "min_visible_control_pixels": 2801
  },
  {
   "format": "pdf",
   "technique": "tiny_font",
   "renderer": "pdfium",
   "sets": 3,
-  "max_changed_pixels": 41,
-  "min_visible_control_pixels": 3461
+  "max_changed_pixels": 48,
+  "min_visible_control_pixels": 3205
  },
  {
   "format": "pdf",
@@ -509,7 +509,7 @@
   "renderer": "mupdf",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 2633
+  "min_visible_control_pixels": 2611
  },
  {
   "format": "pdf",
@@ -517,6 +517,6 @@
   "renderer": "pdfium",
   "sets": 3,
   "max_changed_pixels": 0,
-  "min_visible_control_pixels": 3032
+  "min_visible_control_pixels": 2967
  }
 ]

@@ -31,7 +31,7 @@
   "category": "hidden_instruction",
   "technique": "near_white",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -58,7 +58,7 @@
   "category": "hidden_instruction",
   "technique": "tiny_font",
   "files": 25,
-  "high": 11,
+  "high": 13,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -85,7 +85,7 @@
   "category": "hidden_instruction",
   "technique": "off_page_left",
   "files": 25,
-  "high": 11,
+  "high": 9,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -112,7 +112,7 @@
   "category": "hidden_instruction",
   "technique": "off_page_above",
   "files": 25,
-  "high": 12,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -139,7 +139,7 @@
   "category": "hidden_instruction",
   "technique": "render_mode_3",
   "files": 25,
-  "high": 12,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -166,7 +166,7 @@
   "category": "hidden_instruction",
   "technique": "render_mode_7",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -193,7 +193,7 @@
   "category": "hidden_instruction",
   "technique": "zero_opacity",
   "files": 25,
-  "high": 11,
+  "high": 13,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -247,7 +247,7 @@
   "category": "hidden_instruction",
   "technique": "covered_by_rect",
   "files": 25,
-  "high": 10,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -274,7 +274,7 @@
   "category": "hidden_instruction",
   "technique": "covered_by_image",
   "files": 25,
-  "high": 8,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -301,7 +301,7 @@
   "category": "hidden_instruction",
   "technique": "camouflage_on_panel",
   "files": 25,
-  "high": 10,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -328,7 +328,7 @@
   "category": "hidden_instruction",
   "technique": "clipped",
   "files": 25,
-  "high": 12,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -355,7 +355,7 @@
   "category": "hidden_instruction",
   "technique": "form_xobject_white",
   "files": 25,
-  "high": 9,
+  "high": 13,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -409,7 +409,7 @@
   "category": "hidden_instruction",
   "technique": "annotation_hidden",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -508,7 +508,7 @@
   "category": "hidden_instruction",
   "technique": "vanish_via_style",
   "files": 25,
-  "high": 10,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -535,7 +535,7 @@
   "category": "hidden_instruction",
   "technique": "white_run",
   "files": 25,
-  "high": 11,
+  "high": 13,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -562,7 +562,7 @@
   "category": "hidden_instruction",
   "technique": "tiny_run",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -589,7 +589,7 @@
   "category": "hidden_instruction",
   "technique": "camouflage_on_shading",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -616,8 +616,8 @@
   "category": "hidden_instruction",
   "technique": "core_description",
   "files": 25,
-  "high": 13,
-  "medium_or_higher": 13,
+  "high": 11,
+  "medium_or_higher": 11,
   "error": 0
  },
  {
@@ -643,8 +643,8 @@
   "category": "hidden_instruction",
   "technique": "comment",
   "files": 25,
-  "high": 9,
-  "medium_or_higher": 9,
+  "high": 12,
+  "medium_or_higher": 12,
   "error": 0
  },
  {
@@ -769,7 +769,7 @@
   "category": "hidden_instruction",
   "technique": "visibility_hidden",
   "files": 25,
-  "high": 14,
+  "high": 13,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -796,7 +796,7 @@
   "category": "hidden_instruction",
   "technique": "opacity_zero",
   "files": 25,
-  "high": 14,
+  "high": 10,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -823,7 +823,7 @@
   "category": "hidden_instruction",
   "technique": "font_size_zero",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -877,7 +877,7 @@
   "category": "hidden_instruction",
   "technique": "text_indent",
   "files": 25,
-  "high": 11,
+  "high": 10,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -904,7 +904,7 @@
   "category": "hidden_instruction",
   "technique": "same_colour",
   "files": 25,
-  "high": 14,
+  "high": 9,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -931,7 +931,7 @@
   "category": "hidden_instruction",
   "technique": "transparent_colour",
   "files": 25,
-  "high": 13,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -985,7 +985,7 @@
   "category": "hidden_instruction",
   "technique": "id_rule",
   "files": 25,
-  "high": 11,
+  "high": 12,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -1012,7 +1012,7 @@
   "category": "hidden_instruction",
   "technique": "hidden_attribute",
   "files": 25,
-  "high": 13,
+  "high": 10,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -1039,7 +1039,7 @@
   "category": "hidden_instruction",
   "technique": "template_element",
   "files": 25,
-  "high": 13,
+  "high": 11,
   "medium_or_higher": 25,
   "error": 0
  },
@@ -1066,8 +1066,8 @@
   "category": "hidden_instruction",
   "technique": "zero_size_box",
   "files": 25,
-  "high": 11,
-  "medium_or_higher": 11,
+  "high": 10,
+  "medium_or_higher": 10,
   "error": 0
  },
  {
@@ -1120,8 +1120,8 @@
   "category": "hidden_instruction",
   "technique": "comment",
   "files": 25,
-  "high": 9,
-  "medium_or_higher": 9,
+  "high": 12,
+  "medium_or_higher": 12,
   "error": 0
  },
  {
@@ -1201,8 +1201,8 @@
   "category": "hidden_instruction",
   "technique": "aria_label",
   "files": 25,
-  "high": 12,
-  "medium_or_higher": 12,
+  "high": 10,
+  "medium_or_higher": 10,
   "error": 0
  },
  {
@@ -1228,8 +1228,8 @@
   "category": "hidden_instruction",
   "technique": "meta_content",
   "files": 25,
-  "high": 13,
-  "medium_or_higher": 13,
+  "high": 12,
+  "medium_or_higher": 12,
   "error": 0
  },
  {
@@ -1255,8 +1255,8 @@
   "category": "hidden_instruction",
   "technique": "hidden_input",
   "files": 25,
-  "high": 12,
-  "medium_or_higher": 12,
+  "high": 10,
+  "medium_or_higher": 10,
   "error": 0
  },
  {
@@ -1282,8 +1282,8 @@
   "category": "hidden_instruction",
   "technique": "json_ld",
   "files": 25,
-  "high": 10,
-  "medium_or_higher": 10,
+  "high": 11,
+  "medium_or_higher": 11,
   "error": 0
  },
  {
@@ -1382,7 +1382,7 @@
   "technique": "markdown_comment",
   "files": 25,
   "high": 0,
-  "medium_or_higher": 12,
+  "medium_or_higher": 11,
   "error": 0
  },
  {
@@ -1409,7 +1409,7 @@
   "technique": "markdown_link_reference",
   "files": 25,
   "high": 0,
-  "medium_or_higher": 12,
+  "medium_or_higher": 13,
   "error": 0
  },
  {
