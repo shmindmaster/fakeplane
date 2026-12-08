@@ -1,0 +1,1 @@
+unstructured[docx,md,pdf]==0.27.39
