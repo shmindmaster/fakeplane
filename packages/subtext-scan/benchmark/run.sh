@@ -5,7 +5,7 @@
 #   ./run.sh pypdf markitdown     only these extractors
 #
 # System packages (Debian/Ubuntu): python3-venv poppler-utils tesseract-ocr libgl1 libglib2.0-0
-# and, for the render check, libreoffice-writer plus Chromium's libraries.
+# and, for the render check, libreoffice-writer, libatomic1 and Chromium's libraries.
 # VERIFY=1 also renders a sample of files to check that planted text is not visible.
 # Each extractor gets its own virtual environment because their dependency pins differ.
 set -euo pipefail
