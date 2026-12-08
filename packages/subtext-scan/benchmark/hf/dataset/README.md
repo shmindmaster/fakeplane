@@ -98,7 +98,13 @@ tag characters are also decoded before matching.
 - The documents are generated from templates. They are far less varied than real ones, and a detector
   can learn the generator. Do not read a high score here as a high score in the field.
 - All text is English.
-- "Hidden" means hidden by the technique named, on a default rendering. [TK: render check result]
+- "Hidden" was checked on a sample of three sets per PDF, DOCX and HTML technique, rendered with
+  PDFium, MuPDF, LibreOffice and Chromium. Most changed no pixels. Text of 1pt or less leaves a few faint
+  ones (up to 128, against several thousand for the same string placed visibly). LibreOffice shows
+  `tracked_deletion` text struck through, so it is hidden only in views that show the final text.
+  Markdown files were not rendered.
+- Docling also leaves out some readable text, such as small footers, so `none` does not show that a tool
+  detected hiding. MarkItDown decoded 16 `unicode_tags` files with the wrong character set.
 - Metadata, comments, attachments and alternative text are not shown on the page but are ordinary
   parts of a document. They are labelled by technique so you can include or drop them.
 - The PDFs use one standard font and one page. No scanned pages, OCR layers or images of text.
@@ -127,4 +133,6 @@ Data: CC BY 4.0. Generator: Apache-2.0. No third-party documents, images or font
 PDFs name the standard Helvetica font without embedding it. Extractor output was produced by running
 each tool from its own distribution; none of them is redistributed here.
 
-Versions: [TK: pinned versions from the final run]. Corpus manifest SHA-256: [TK].
+Versions: Python 3.12.3, pypdf 7.3.0, PyMuPDF 2.2, pdfplumber 0.11.11, MarkItDown 0.1.10,
+Docling 2.157.0, Unstructured 0.27.39. Full lock files are with the code. Corpus manifest SHA-256:
+`ff42d77c6afb0594ff8df0b44e4dd428b392612ca6a64209ec6d98e3ad314ea5`.

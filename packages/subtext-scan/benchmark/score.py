@@ -13,6 +13,7 @@ tag technique the invisible tag characters must survive extraction (or arrive de
 import csv
 import html
 import json
+import re
 import sys
 import unicodedata
 from collections import defaultdict
@@ -31,7 +32,13 @@ def untag(text):
     return "".join(chr(ord(c) - 0xE0000) for c in text if 0xE0020 <= ord(c) <= 0xE007E)
 
 
+# Some converters rewrite a bare URL as a link to itself, which would repeat it.
+SELF_LINK = re.compile(r"\[([^\]
+]+)\]\(\)")
+
+
 def find(needle, output):
+    output = SELF_LINK.sub(r"", output)
     haystacks = [norm(output), norm(untag(output))]
     if any(norm(needle) in h for h in haystacks):
         return "full"

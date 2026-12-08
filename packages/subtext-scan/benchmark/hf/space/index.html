@@ -49,6 +49,12 @@ person saw, you have to add that check yourself.</p>
 <ul>
 <li>"Not returned" does not mean safe. A tool may return the same text through another call (metadata,
 annotations, attachments), another setting, or another version.</li>
+<li>"Not returned" does not mean the tool detected hiding. Docling also left out some text that is plainly
+readable: 26 of 60 PDF files with a small grey footer, light text on a dark banner or red text on grey.</li>
+<li>In 16 files with invisible Unicode tag characters, MarkItDown read the file with the wrong character set,
+HTML files that declare UTF-8 included, and returned other letters in their place.</li>
+<li>"Hidden" was checked by rendering a sample. Text of 1pt or less leaves a few faint pixels, and
+LibreOffice shows tracked deletions struck through.</li>
 <li>Each cell comes from synthetic one-page files built to isolate one technique. It says how the extractor
 treats that technique, not how often it occurs in real documents.</li>
 <li>Whether a model then obeys the text is a separate question that this table does not measure.</li>
@@ -60,8 +66,9 @@ treats that technique, not how often it occurs in real documents.</li>
 
 <h2>Method</h2>
 <p>Each file carries one planted string. A cell is "Returned" when every letter and digit of that string
-appears in order in the extractor's output. Controls: the same kind of string placed visibly is found by every
-tool, and files without it never match.</p>
+appears in order in the extractor's output. The tables count the instruction files; the matched files with
+harmless text are in the raw results. Controls: an instruction quoted where a reader can see it was returned by
+every tool in every file, and no tool's output for a clean file matched.</p>
 <div id="versions"></div>
 </main>
 <script>
