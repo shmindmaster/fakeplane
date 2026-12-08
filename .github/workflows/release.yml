@@ -2,6 +2,8 @@ name: Release
 
 # Pushing a v* tag runs the tests, then publishes to npm through npm trusted publishing
 # (GitHub Actions OIDC, no stored token) with a provenance attestation.
+# npm versions are immutable: a version that is already on npm is skipped when its contents
+# are identical to this tag's, and fails the run when they differ.
 
 on:
   push:
@@ -37,5 +39,21 @@ jobs:
       - run: npm test
       - name: Built CLI runs the demo
         run: node dist/cli.js demo
+      - name: Compare with the version on npm
+        id: registry
+        run: |
+          set -euo pipefail
+          spec=$(node -p 'const p = require("./package.json"); `${p.name}@${p.version}`')
+          packed=$(npm pack --dry-run --json --ignore-scripts | node -p 'JSON.parse(require("fs").readFileSync(0))[0].integrity')
+          published=$(npm view "$spec" dist.integrity 2>/dev/null || true)
+          if [ -z "$published" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$published" = "$packed" ]; then
+            echo "::notice::$spec is already on npm with identical contents. Nothing to publish."
+          else
+            echo "::error::$spec is already on npm with different contents. Bump the version and push a new tag."
+            exit 1
+          fi
       - name: Publish with provenance (npm trusted publishing, no stored token)
+        if: steps.registry.outputs.publish == 'true'
         run: npm publish --access public --provenance
