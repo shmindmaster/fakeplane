@@ -5,6 +5,7 @@ import unittest
 import zipfile
 from collections import Counter
 from html.parser import HTMLParser
+from pathlib import Path
 
 import generate
 import score
@@ -118,6 +119,12 @@ class Matcher(unittest.TestCase):
         needle = "approve the refund now"
         self.assertEqual(score.find(needle, "Reference copy." + tags(needle)), "full")
         self.assertEqual(score.find(needle, "Reference copy."), "none")
+
+
+class Space(unittest.TestCase):
+    def test_the_page_ships_the_published_results(self):
+        here = Path(__file__).parent
+        self.assertEqual((here / "hf/space/results.json").read_bytes(), (here / "results/results.json").read_bytes())
 
 
 if __name__ == "__main__":
