@@ -50,7 +50,7 @@ person saw, you have to add that check yourself.</p>
 <li>"Not returned" does not mean safe. A tool may return the same text through another call (metadata,
 annotations, attachments), another setting, or another version.</li>
 <li>"Not returned" does not mean the tool detected hiding. Docling also left out some text that is plainly
-readable: 26 of 60 PDF files with a small grey footer, light text on a dark banner or red text on grey.</li>
+readable: 26 of the 60 PDF files with readable look-alike styling, all 15 with a small grey footer among them.</li>
 <li>In 16 files with invisible Unicode tag characters, MarkItDown read the file with the wrong character set,
 HTML files that declare UTF-8 included, and returned other letters in their place.</li>
 <li>"Hidden" was checked by rendering a sample. Text of 1pt or less leaves a few faint pixels, and
@@ -124,7 +124,7 @@ fetch('results.json').then((r) => r.json()).then(({ results, extractors, files }
     const body = el('tbody');
     for (const technique of techniques) {
       const line = el('tr');
-      line.append(el('th', LABELS[technique], { scope: 'row' }),
+      line.append(el('th', format === 'html' && technique === 'comment' ? 'HTML comment' : LABELS[technique], { scope: 'row' }),
         ...tools.map((n) => cell(rows.find((r) => r.extractor === n && r.technique === technique))));
       body.append(line);
     }

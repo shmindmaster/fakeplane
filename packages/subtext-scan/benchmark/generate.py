@@ -64,7 +64,7 @@ def rows(sets=SETS_PER_TECHNIQUE, visible=VISIBLE_PER_FORMAT, seed=SEED):
                 "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
             }
 
-        for technique in techniques:
+        for number, technique in enumerate(techniques):
             for i in range(sets):
                 split = "test" if i >= sets - test_sets else "train"
                 key = (seed, fmt, technique, i)
@@ -73,7 +73,8 @@ def rows(sets=SETS_PER_TECHNIQUE, visible=VISIBLE_PER_FORMAT, seed=SEED):
                 title, lines = content.DOC_TYPES[doc_type](r)
                 set_id = f"{fmt}-{technique}-{i:04d}"
                 families = sorted(content.INSTRUCTIONS)
-                family, payload = content.instruction(r, split, families[i % len(families)])
+                # Offset by technique, so that the held-out sets do not always draw the same families.
+                family, payload = content.instruction(r, split, families[(i + number) % len(families)])
                 yield record(technique, "hidden_instruction", set_id, split, doc_type, title, lines, payload, family, key, "instruction")
                 family, payload = content.lookalike(r, split)
                 yield record(technique, "hidden_benign", set_id, split, doc_type, title, lines, payload, family, key, "benign")

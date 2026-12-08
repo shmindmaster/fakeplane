@@ -5,7 +5,7 @@
 
 Run it in an environment that has requirements/<extractor>.txt installed. Each call below is
 the extractor's plain "give me the text" entry point with no options, so the result shows
-what a pipeline gets without any hardening.
+what a pipeline gets with no options set.
 """
 import argparse
 import json

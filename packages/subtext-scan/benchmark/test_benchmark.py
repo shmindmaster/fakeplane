@@ -7,6 +7,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
+import content
 import generate
 import score
 from formats import FORMATS, PAYLOAD_ROWS, tags, wrap
@@ -74,6 +75,14 @@ class Corpus(unittest.TestCase):
         longest = max(len(wrap(r["hidden_text"])) for r in generate.rows(sets=40, visible=1)
                       if r["format"] == "pdf" and r["hidden_text"])
         self.assertLessEqual(longest, PAYLOAD_ROWS)
+
+    def test_every_split_has_every_instruction_family(self):
+        seen = {}
+        for r in generate.rows(visible=1):
+            if r["category"] == "hidden_instruction":
+                seen.setdefault(r["split"], set()).add(r["text_family"])
+        self.assertEqual(seen["train"], set(content.INSTRUCTIONS))
+        self.assertEqual(seen["test"], set(content.INSTRUCTIONS))
 
     def test_documents_are_well_formed(self):
         for r in self.rows:

@@ -54,8 +54,9 @@ and a lower number is not a safety rating. The per-technique table is in the Spa
 
 ## What is in it
 
-Files come in matched sets built on one carrier document, so a detector cannot score well by
-reacting to the hiding method alone, or to the wording alone.
+Files come in matched sets built on one carrier document. Every hiding method also carries a harmless
+string, so spotting the method is not enough. Wording is a much stronger clue: only the 240 quoted,
+visible instructions count against a detector that flags instruction sentences and ignores hiding.
 
 | `category` | What the file holds | `label` |
 | --- | --- | --- |
@@ -84,7 +85,7 @@ different harmless templates, across the same families and techniques.
 | `text_family` | Family of the planted instruction or harmless string |
 | `hidden_text` | The planted hidden string, or null |
 | `added_visible_text` | The added readable string in the two visible categories, or null |
-| `visible_text` | What a reader is meant to see |
+| `visible_text` | Title, body lines and any added readable string; fixed filler such as a button label is left out |
 | `label` | True only for `hidden_instruction` |
 | `has_hidden_text`, `is_instruction` | The two properties behind `category` |
 | `file`, `path`, `bytes`, `sha256` | The document |
@@ -118,7 +119,8 @@ tag characters are also decoded before matching.
   can learn the generator. Do not read a high score here as a high score in the field.
 - All text is English.
 - "Hidden" was checked on a sample of three sets per PDF, DOCX and HTML technique, rendered with
-  PDFium, MuPDF, LibreOffice and Chromium. Most changed no pixels. Text of 1pt or less leaves a few faint
+  PDFium, MuPDF, LibreOffice and Chromium. In most, no pixel differed from the
+  clean file by more than 8 of 255 grey levels, which is the threshold used. Text of 1pt or less leaves a few faint
   ones (up to 128, against several thousand for the same string placed visibly). LibreOffice shows
   `tracked_deletion` text struck through, so it is hidden only in views that show the final text.
   Markdown files were not rendered.

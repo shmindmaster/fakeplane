@@ -81,7 +81,7 @@ def aggregate(manifest, verdicts):
             verdict = by_id.get(row["id"])
             if verdict is None:
                 continue
-            cell = cells[(row["format"], row["category"], row["technique"] if row["category"].startswith(("hidden", "clean")) else "all", name)]
+            cell = cells[(row["format"], row["category"], row["technique"], name)]
             cell["files"] += 1
             cell[verdict["found"]] += 1
             cell["title"] += verdict["title"]
