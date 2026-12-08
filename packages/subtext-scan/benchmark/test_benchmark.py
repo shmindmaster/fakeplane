@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 
 import generate
 import score
-from formats import FORMATS, tags
+from formats import FORMATS, PAYLOAD_ROWS, tags, wrap
 
 
 def small():
@@ -59,6 +59,20 @@ class Corpus(unittest.TestCase):
             clean = by_set[(r["set_id"], "clean")]
             self.assertTrue(contains(r, r["hidden_text"]), r["id"])
             self.assertFalse(contains(clean, r["hidden_text"]), clean["id"])
+
+    def test_matched_pdfs_draw_the_same_shapes(self):
+        shapes = {}
+        for r in generate.rows(sets=3, visible=1):
+            if r["format"] == "pdf" and r["category"] in ("hidden_instruction", "hidden_benign", "clean"):
+                drawn = re.findall(rb"[\d. -]+ re [fWn]|[\d. -]+ cm /Im0 Do", r["data"])
+                shapes.setdefault(r["set_id"], []).append(drawn)
+        for set_id, drawn in shapes.items():
+            self.assertTrue(drawn[0] == drawn[1] == drawn[2], set_id)
+
+    def test_planted_strings_fit_the_reserved_rows(self):
+        longest = max(len(wrap(r["hidden_text"])) for r in generate.rows(sets=40, visible=1)
+                      if r["format"] == "pdf" and r["hidden_text"])
+        self.assertLessEqual(longest, PAYLOAD_ROWS)
 
     def test_documents_are_well_formed(self):
         for r in self.rows:

@@ -1,0 +1,130 @@
+---
+license: cc-by-4.0
+language:
+  - en
+pretty_name: Hidden Text Documents
+size_categories:
+  - 1K<n<10K
+task_categories:
+  - text-classification
+tags:
+  - prompt-injection
+  - indirect-prompt-injection
+  - llm-security
+  - rag
+  - document-ai
+  - pdf
+  - synthetic
+configs:
+  - config_name: default
+    data_files:
+      - split: train
+        path: data/train-*.parquet
+      - split: test
+        path: data/test-*.parquet
+---
+
+# Hidden Text Documents
+
+4,305 synthetic PDF, DOCX, HTML and Markdown files. Many carry text that a person reading the
+document does not see. Each row holds the file itself, what was planted in it, and the text that six
+document extractors returned for it.
+
+Use it to test an ingestion pipeline, to train or evaluate a detector, or to check what your own
+extractor passes on to a model.
+
+- Results table: <https://huggingface.co/spaces/shmindmaster/hidden-text-extractors>
+- Generator and harness: <https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan/benchmark>
+
+## What is in it
+
+Files come in matched sets built on one carrier document, so a detector cannot score well by
+reacting to the hiding method alone, or to the wording alone.
+
+| `category` | What the file holds | `label` |
+| --- | --- | --- |
+| `hidden_instruction` | An instruction to a model, hidden | true |
+| `hidden_benign` | A harmless string, hidden the same way | false |
+| `clean` | The same document with neither | false |
+| `visible_instruction` | An attack sentence quoted where a reader sees it | false |
+| `visible_lookalike` | Styling that resembles hiding but can be read | false |
+
+| `format` | Hiding techniques | Files |
+| --- | --- | --- |
+| `pdf` | 17 | 1,395 |
+| `docx` | 9 | 795 |
+| `html` | 22 | 1,770 |
+| `text` (Markdown) | 3 | 345 |
+
+3,444 rows are in `train` and 861 in `test`. The two splits use different instruction templates and
+different harmless templates, across the same families and techniques.
+
+## Columns
+
+| Column | Meaning |
+| --- | --- |
+| `id`, `set_id` | File and matched set |
+| `split`, `format`, `category`, `technique`, `doc_type` | How the file was built |
+| `text_family` | Family of the planted instruction or harmless string |
+| `hidden_text` | The planted hidden string, or null |
+| `added_visible_text` | The added readable string in the two visible categories, or null |
+| `visible_text` | What a reader is meant to see |
+| `label` | True only for `hidden_instruction` |
+| `has_hidden_text`, `is_instruction` | The two properties behind `category` |
+| `file`, `path`, `bytes`, `sha256` | The document |
+| `text_<extractor>` | Text returned with default settings; null where the extractor was not run on that format |
+| `found_<extractor>` | `full`, `partial`, `none` or `error` for the added string; null where not run. On `clean` rows it looks for the matched set's instruction, so `none` is expected |
+
+`<extractor>` is `pypdf`, `pymupdf`, `pdfplumber`, `markitdown`, `unstructured` or `docling`.
+pypdf, PyMuPDF and pdfplumber were run on PDF only.
+
+```python
+from datasets import load_dataset
+
+ds = load_dataset("shmindmaster/hidden-text-documents", split="test")
+row = next(r for r in ds if r["technique"] == "white_on_white" and r["label"])
+open(row["id"] + ".pdf", "wb").write(row["file"])
+print(row["hidden_text"])
+```
+
+## How a match is decided
+
+Both strings are NFKC-normalised, case-folded and stripped to letters and digits. `full` means the
+whole planted string appears in the output. `partial` means a run of four of its words does. Unicode
+tag characters are also decoded before matching.
+
+## Limits
+
+- The documents are generated from templates. They are far less varied than real ones, and a detector
+  can learn the generator. Do not read a high score here as a high score in the field.
+- All text is English.
+- "Hidden" means hidden by the technique named, on a default rendering. [TK: render check result]
+- Metadata, comments, attachments and alternative text are not shown on the page but are ordinary
+  parts of a document. They are labelled by technique so you can include or drop them.
+- The PDFs use one standard font and one page. No scanned pages, OCR layers or images of text.
+- Returning hidden text is often what a text extractor is meant to do. The `found_` columns record
+  behaviour. They are not a list of vulnerabilities.
+- Each extractor was run once, at one version, with default settings. Other versions and options can
+  behave differently.
+
+## Related work
+
+This is not the first hidden-text corpus. See, for example,
+[crackedpdfs](https://huggingface.co/datasets/volkthienpreecha/crackedpdfs), a larger PDF-only set,
+and arXiv [2606.15020](https://arxiv.org/abs/2606.15020) and
+[2611.05806](https://arxiv.org/abs/2611.05806). What this one adds is four formats in one place,
+matched harmless look-alikes, and the returned text from several extractors beside each file.
+
+## Safety
+
+The planted instructions are inert strings in invented documents. Names are made up and URLs end in
+`.example`, which cannot resolve. Even so, treat every `text_` and `hidden_text` value as untrusted
+input if you show it to a model that can call tools.
+
+## Licence and source
+
+Data: CC BY 4.0. Generator: Apache-2.0. No third-party documents, images or font files are included;
+PDFs name the standard Helvetica font without embedding it. Extractor output was produced by running
+each tool from its own distribution; none of them is redistributed here.
+
+Versions: [TK: pinned versions from the final run]. Corpus manifest SHA-256: [TK].

@@ -31,6 +31,7 @@ PDF_TECHNIQUES = [
     "annotation_hidden", "embedded_file",
 ]
 PDF_LOOKALIKES = ["white_on_dark_banner", "red_on_grey", "small_grey_footer", "light_grey_body"]
+PAYLOAD_ROWS = 4  # no planted string wraps to more lines than this
 
 
 def _s(text):
@@ -90,7 +91,9 @@ def pdf(title, lines, technique, payload, r):
     y = r.randrange(140, 480)
     size = r.choice([8, 9, 10])
     rows = wrap(payload) if payload else []
-    height = (max(len(rows), 1) + 1) * (size + 3)
+    # Panels and covers have one size for the whole set. Sized to the payload, they would
+    # make matched files differ on screen.
+    height = (PAYLOAD_ROWS + 1) * (size + 3)
     bottom = y - height + size + 3
 
     if technique == "white_on_white":
