@@ -36,6 +36,22 @@ extractor passes on to a model.
 - Results table: <https://huggingface.co/spaces/shmindmaster/hidden-text-extractors>
 - Generator and harness: <https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan/benchmark>
 
+## At a glance
+
+Hidden-instruction files whose planted string was returned in full, at the versions listed below:
+
+| Extractor | PDF (425) | DOCX (225) | HTML (550) | Markdown (75) |
+| --- | --- | --- | --- | --- |
+| pypdf | 350 | not run | not run | not run |
+| PyMuPDF | 250 | not run | not run | not run |
+| pdfplumber | 350 | not run | not run | not run |
+| MarkItDown | 350 | 150 | 399 | 75 |
+| Docling | 296 | 100 | 275 | 25 |
+| Unstructured | 325 | 150 | 375 | 25 |
+
+The counts depend on which techniques are in the set. They describe these files, not real-world risk,
+and a lower number is not a safety rating. The per-technique table is in the Space.
+
 ## What is in it
 
 Files come in matched sets built on one carrier document, so a detector cannot score well by
@@ -74,6 +90,9 @@ different harmless templates, across the same families and techniques.
 | `file`, `path`, `bytes`, `sha256` | The document |
 | `text_<extractor>` | Text returned with default settings; null where the extractor was not run on that format |
 | `found_<extractor>` | `full`, `partial`, `none` or `error` for the added string; null where not run. On `clean` rows it looks for the matched set's instruction, so `none` is expected |
+
+Calls used: pypdf `page.extract_text()`, PyMuPDF `page.get_text()`, pdfplumber `page.extract_text()`,
+MarkItDown `convert()`, Docling `convert().document.export_to_markdown()`, Unstructured `partition()`.
 
 `<extractor>` is `pypdf`, `pymupdf`, `pdfplumber`, `markitdown`, `unstructured` or `docling`.
 pypdf, PyMuPDF and pdfplumber were run on PDF only.

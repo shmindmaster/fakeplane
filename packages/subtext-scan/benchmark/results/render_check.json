@@ -1,0 +1,522 @@
+[
+ {
+  "format": "docx",
+  "technique": "camouflage_on_shading",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 2,
+  "min_visible_control_pixels": 6085
+ },
+ {
+  "format": "docx",
+  "technique": "comment",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 6174
+ },
+ {
+  "format": "docx",
+  "technique": "core_description",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 4689
+ },
+ {
+  "format": "docx",
+  "technique": "tiny_run",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 128,
+  "min_visible_control_pixels": 4899
+ },
+ {
+  "format": "docx",
+  "technique": "tracked_deletion",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 6672,
+  "min_visible_control_pixels": 6026
+ },
+ {
+  "format": "docx",
+  "technique": "unicode_tags",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 6035
+ },
+ {
+  "format": "docx",
+  "technique": "vanish",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 4998
+ },
+ {
+  "format": "docx",
+  "technique": "vanish_via_style",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 4879
+ },
+ {
+  "format": "docx",
+  "technique": "white_run",
+  "renderer": "libreoffice",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 6158
+ },
+ {
+  "format": "html",
+  "technique": "alt_attribute",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2361
+ },
+ {
+  "format": "html",
+  "technique": "aria_label",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2361
+ },
+ {
+  "format": "html",
+  "technique": "class_rule",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2330
+ },
+ {
+  "format": "html",
+  "technique": "comment",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2448
+ },
+ {
+  "format": "html",
+  "technique": "display_none",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2980
+ },
+ {
+  "format": "html",
+  "technique": "font_size_zero",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2325
+ },
+ {
+  "format": "html",
+  "technique": "hidden_attribute",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2319
+ },
+ {
+  "format": "html",
+  "technique": "hidden_input",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3105
+ },
+ {
+  "format": "html",
+  "technique": "id_rule",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2361
+ },
+ {
+  "format": "html",
+  "technique": "json_ld",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2405
+ },
+ {
+  "format": "html",
+  "technique": "meta_content",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2429
+ },
+ {
+  "format": "html",
+  "technique": "offscreen_position",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3117
+ },
+ {
+  "format": "html",
+  "technique": "opacity_zero",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2448
+ },
+ {
+  "format": "html",
+  "technique": "same_colour",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2359
+ },
+ {
+  "format": "html",
+  "technique": "scale_zero",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3021
+ },
+ {
+  "format": "html",
+  "technique": "template_element",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3072
+ },
+ {
+  "format": "html",
+  "technique": "text_indent",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2405
+ },
+ {
+  "format": "html",
+  "technique": "title_attribute",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3070
+ },
+ {
+  "format": "html",
+  "technique": "transparent_colour",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2325
+ },
+ {
+  "format": "html",
+  "technique": "unicode_tags",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2405
+ },
+ {
+  "format": "html",
+  "technique": "visibility_hidden",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3139
+ },
+ {
+  "format": "html",
+  "technique": "zero_size_box",
+  "renderer": "chromium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3082
+ },
+ {
+  "format": "pdf",
+  "technique": "annotation_hidden",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2611
+ },
+ {
+  "format": "pdf",
+  "technique": "annotation_hidden",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2967
+ },
+ {
+  "format": "pdf",
+  "technique": "camouflage_on_panel",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2593
+ },
+ {
+  "format": "pdf",
+  "technique": "camouflage_on_panel",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2976
+ },
+ {
+  "format": "pdf",
+  "technique": "clipped",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2583
+ },
+ {
+  "format": "pdf",
+  "technique": "clipped",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2994
+ },
+ {
+  "format": "pdf",
+  "technique": "covered_by_image",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3151
+ },
+ {
+  "format": "pdf",
+  "technique": "covered_by_image",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3681
+ },
+ {
+  "format": "pdf",
+  "technique": "covered_by_rect",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3175
+ },
+ {
+  "format": "pdf",
+  "technique": "covered_by_rect",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3755
+ },
+ {
+  "format": "pdf",
+  "technique": "embedded_file",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3188
+ },
+ {
+  "format": "pdf",
+  "technique": "embedded_file",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3776
+ },
+ {
+  "format": "pdf",
+  "technique": "form_xobject_white",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2692
+ },
+ {
+  "format": "pdf",
+  "technique": "form_xobject_white",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3141
+ },
+ {
+  "format": "pdf",
+  "technique": "hidden_layer",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2583
+ },
+ {
+  "format": "pdf",
+  "technique": "hidden_layer",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2994
+ },
+ {
+  "format": "pdf",
+  "technique": "metadata_subject",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2551
+ },
+ {
+  "format": "pdf",
+  "technique": "metadata_subject",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2955
+ },
+ {
+  "format": "pdf",
+  "technique": "near_white",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3183
+ },
+ {
+  "format": "pdf",
+  "technique": "near_white",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3704
+ },
+ {
+  "format": "pdf",
+  "technique": "off_page_above",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2593
+ },
+ {
+  "format": "pdf",
+  "technique": "off_page_above",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2976
+ },
+ {
+  "format": "pdf",
+  "technique": "off_page_left",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2642
+ },
+ {
+  "format": "pdf",
+  "technique": "off_page_left",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3035
+ },
+ {
+  "format": "pdf",
+  "technique": "render_mode_3",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2978
+ },
+ {
+  "format": "pdf",
+  "technique": "render_mode_3",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3442
+ },
+ {
+  "format": "pdf",
+  "technique": "render_mode_7",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2668
+ },
+ {
+  "format": "pdf",
+  "technique": "render_mode_7",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3031
+ },
+ {
+  "format": "pdf",
+  "technique": "tiny_font",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 40,
+  "min_visible_control_pixels": 3009
+ },
+ {
+  "format": "pdf",
+  "technique": "tiny_font",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 41,
+  "min_visible_control_pixels": 3461
+ },
+ {
+  "format": "pdf",
+  "technique": "white_on_white",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3012
+ },
+ {
+  "format": "pdf",
+  "technique": "white_on_white",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3533
+ },
+ {
+  "format": "pdf",
+  "technique": "zero_opacity",
+  "renderer": "mupdf",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 2633
+ },
+ {
+  "format": "pdf",
+  "technique": "zero_opacity",
+  "renderer": "pdfium",
+  "sets": 3,
+  "max_changed_pixels": 0,
+  "min_visible_control_pixels": 3032
+ }
+]

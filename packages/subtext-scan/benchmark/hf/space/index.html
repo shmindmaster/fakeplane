@@ -69,6 +69,9 @@ treats that technique, not how often it occurs in real documents.</li>
 appears in order in the extractor's output. The tables count the instruction files; the matched files with
 harmless text are in the raw results. Controls: an instruction quoted where a reader can see it was returned by
 every tool in every file, and no tool's output for a clean file matched.</p>
+<p>Calls used: pypdf <code>page.extract_text()</code>; PyMuPDF <code>page.get_text()</code> (not PyMuPDF4LLM);
+pdfplumber <code>page.extract_text()</code>; MarkItDown <code>convert()</code>; Docling
+<code>convert().document.export_to_markdown()</code>; Unstructured <code>partition()</code>.</p>
 <div id="versions"></div>
 </main>
 <script>

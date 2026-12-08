@@ -14,7 +14,7 @@ It is not a list of vulnerabilities.
 Linux with Python 3.12. On Debian or Ubuntu:
 
 ```bash
-sudo apt-get install python3-venv poppler-utils tesseract-ocr libgl1 libglib2.0-0t64 libreoffice-writer fonts-liberation
+sudo apt-get install python3-venv poppler-utils tesseract-ocr libgl1 libglib2.0-0t64 libreoffice-writer fonts-liberation libatomic1
 cd packages/subtext-scan
 npm ci                      # only for the subtext-scan consistency check
 cd benchmark
@@ -39,6 +39,11 @@ The corpus is byte-for-byte reproducible from the seed in `generate.py`:
 | `build_release.py` | Parquet files for the Hub | `requirements/tools.txt` |
 | `results/` | The published numbers, versions and lock files | |
 | `hf/` | Dataset card and Space | |
+
+`results/subtext_scan.json` is a consistency check, not a score: the same author wrote the scanner and
+the generator. It rated 1,071 of 1,275 hidden-instruction files medium or higher (599 high), 900 of
+1,275 hidden harmless ones medium or higher (75 high), 114 of 240 quoted visible instructions medium
+or higher, and none of the clean or visible look-alike files.
 
 ## Licences
 
