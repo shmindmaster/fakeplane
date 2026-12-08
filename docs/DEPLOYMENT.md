@@ -6,6 +6,13 @@ A library, a CLI, and a GitHub Action. Not a hosted service.
 - A new version is published through `.github/workflows/release.yml` when a new
   `v*` tag matches the package version. npm versions are immutable. A documentation
   change on `main` does not require a tag or package release.
+- To release: bump the version, merge, push the tag. Do not run `npm publish` by
+  hand first. If the version is already on npm, the workflow passes without
+  publishing when the packed contents are identical, and fails when they differ.
+- The workflow signs in through npm trusted publishing. The package's trusted
+  publisher on npmjs.com is GitHub Actions, user `shmindmaster`, repository
+  `fakeplane`, workflow `release.yml`, no environment, with direct `npm publish`
+  allowed. A new trusted publisher expires unless it publishes within 2 days.
 - `action.yml` is the action. It uses the checked-out package and Node on
   the runner.
 - CI builds `infra/docker/Dockerfile` and runs the suite. There is no
