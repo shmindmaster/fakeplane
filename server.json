@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.shmindmaster/fakeplane",
+  "title": "fakeplane",
+  "description": "Stateful fake Zendesk, Slack, Linear and HTTP tools for testing AI agents safely.",
+  "repository": {
+    "url": "https://github.com/shmindmaster/fakeplane",
+    "source": "github"
+  },
+  "version": "0.1.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "fakeplane",
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

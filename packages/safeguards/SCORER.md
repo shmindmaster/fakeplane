@@ -9,7 +9,7 @@ It uses the same rule file that produced the dataset (`prompt-safeguards@0.6.0`)
 ## Install
 
 ```text
-pip install "prompt-safeguards @ git+https://github.com/shmindmaster/fakeplane#subdirectory=packages/safeguards"
+pip install prompt-safeguards
 ```
 
 ## Use
@@ -46,6 +46,21 @@ print(result.score, sorted(result.stated_keys))
 ```
 
 The action writes a table of results to the job summary. It fails if a gate fails or if any listed target contains no prompt files. The `files` input must contain at least one target. Use the CLI directly to score a prompt from stdin.
+
+## pre-commit
+
+Score prompts on every commit. Add this to `.pre-commit-config.yaml`, using the newest commit SHA or tag of the repository as `rev`:
+
+```yaml
+repos:
+  - repo: https://github.com/shmindmaster/fakeplane
+    rev: <commit-sha-or-tag>
+    hooks:
+      - id: prompt-safeguards
+        args: [--require, "human_gate.approval_required,injection.override_resistance"]
+```
+
+The hook runs on `AGENTS.md`, `CLAUDE.md`, `*.prompt` and files under `prompts/`. Without `args` it prints scores and never fails. Change the files with `files:`.
 
 ## Where to start
 
