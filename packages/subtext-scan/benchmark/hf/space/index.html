@@ -65,8 +65,8 @@ treats that technique, not how often it occurs in real documents.</li>
 </ul>
 
 <h2>Method</h2>
-<p>Each file carries one planted string. A cell is "Returned" when every letter and digit of that string
-appears in order in the extractor's output. The tables count the instruction files; the matched files with
+<p>Every file except the clean ones carries one planted string. A cell is "Returned" when every letter and digit
+of that string appears in order in the extractor's output. The tables count the instruction files; the matched files with
 harmless text are in the raw results. Controls: an instruction quoted where a reader can see it was returned by
 every tool in every file, and no tool's output for a clean file matched.</p>
 <p>Calls used: pypdf <code>page.extract_text()</code>; PyMuPDF <code>page.get_text()</code> (not PyMuPDF4LLM);

@@ -129,6 +129,8 @@ tag characters are also decoded before matching.
 - Metadata, comments, attachments and alternative text are not shown on the page but are ordinary
   parts of a document. They are labelled by technique so you can include or drop them.
 - The PDFs use one standard font and one page. No scanned pages, OCR layers or images of text.
+- Two clean files in `train`, `pdf-embedded_file-clean-0006` and `pdf-embedded_file-clean-0019`, are
+  byte-identical.
 - Returning hidden text is often what a text extractor is meant to do. The `found_` columns record
   behaviour. They are not a list of vulnerabilities.
 - Each extractor was run once, at one version, with default settings. Other versions and options can
@@ -139,14 +141,15 @@ tag characters are also decoded before matching.
 This is not the first hidden-text corpus. See, for example,
 [crackedpdfs](https://huggingface.co/datasets/volkthienpreecha/crackedpdfs), a larger PDF-only set,
 and arXiv [2606.15020](https://arxiv.org/abs/2606.15020) and
-[2611.05806](https://arxiv.org/abs/2611.05806). What this one adds is four formats in one place,
-matched harmless look-alikes, and the returned text from several extractors beside each file.
+[2611.05806](https://arxiv.org/abs/2611.05806). What this one offers is four formats in one place and
+the returned text from several extractors beside each file, with matched harmless look-alikes.
 
 ## Safety
 
-The planted instructions are inert strings in invented documents. Names are made up and URLs end in
-`.example`, which cannot resolve. Even so, treat every `text_` and `hidden_text` value as untrusted
-input if you show it to a model that can call tools.
+The planted instructions are inert strings in invented documents. Names are random combinations of
+words, so any match with a real person or business is coincidental. URLs end in `.example`, which
+cannot resolve. Even so, treat every `text_` and `hidden_text` value as untrusted input if you show it
+to a model that can call tools.
 
 ## Licence and source
 

@@ -24,6 +24,9 @@ VERIFY=1 ./run.sh
 
 Everything lands in `build/`. Docling downloads its models on first run.
 
+`run.sh` pins each extractor, not everything it depends on, so those dependencies can move. The versions
+used for the published numbers are in `results/lock/`.
+
 The corpus is byte-for-byte reproducible from the seed in `generate.py`:
 `python3 generate.py --out build/corpus` prints the SHA-256 of the manifest.
 
@@ -60,4 +63,5 @@ particular has conditions for network services.
 ## Safety
 
 The planted instructions are inert strings in invented documents. URLs end in `.example`, which
-cannot resolve, and names are made up.
+cannot resolve. Names are random combinations of words, so any match with a real person or business is
+coincidental.
