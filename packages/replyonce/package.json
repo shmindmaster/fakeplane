@@ -1,12 +1,9 @@
 {
   "name": "replyonce",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Stop your agent from replying, refunding or ticketing twice. Idempotency keys, per-conversation write fencing and an effect ledger for tool-calling agents, webhook handlers and queue workers.",
   "license": "Apache-2.0",
-  "author": {
-    "name": "Sarosh Hussain",
-    "url": "https://saroshhussain.com"
-  },
+  "author": "Sarosh Hussain (https://saroshhussain.com)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shmindmaster/fakeplane.git",

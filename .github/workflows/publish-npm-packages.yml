@@ -1,0 +1,92 @@
+name: Publish npm packages
+
+# replyonce-v<version> publishes packages/replyonce and subtext-scan-v<version> publishes
+# packages/subtext-scan to npm through npm trusted publishing (GitHub Actions OIDC, no stored
+# token) with a provenance attestation. The root v<version> tag still releases fakeplane
+# (release.yml) and is not matched here. Each npm package needs this repository and this
+# workflow file as its trusted publisher.
+# npm versions are immutable: a version that is already on npm is skipped when its contents are
+# identical to this tag's, and fails the run when they differ.
+
+on:
+  push:
+    tags: ['replyonce-v*', 'subtext-scan-v*']
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    name: Test and publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Resolve the package the tag names
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF_NAME" in
+            replyonce-v*) pkg=replyonce ;;
+            subtext-scan-v*) pkg=subtext-scan ;;
+            *) echo "::error::Unrecognised tag $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          echo "PKG=$pkg" >> "$GITHUB_ENV"
+          echo "PKG_DIR=packages/$pkg" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: npm 11.5.1 or later (required for trusted publishing)
+        run: npm install -g npm@11 && npm --version
+      - name: Tag matches the package version
+        working-directory: ${{ env.PKG_DIR }}
+        run: test "${GITHUB_REF_NAME}" = "${PKG}-v$(node -p 'require("./package.json").version')"
+      - name: Install
+        working-directory: ${{ env.PKG_DIR }}
+        run: npm ci
+      - name: Typecheck, build, test and smoke (replyonce)
+        if: env.PKG == 'replyonce'
+        working-directory: ${{ env.PKG_DIR }}
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+          npm run smoke
+      - name: Typecheck, test and smoke the packed package (subtext-scan)
+        if: env.PKG == 'subtext-scan'
+        working-directory: ${{ env.PKG_DIR }}
+        run: |
+          npm run typecheck
+          npm test
+          npm run smoke:package
+      - name: Compare with the version on npm
+        id: registry
+        working-directory: ${{ env.PKG_DIR }}
+        run: |
+          set -euo pipefail
+          spec=$(node -p 'const p = require("./package.json"); `${p.name}@${p.version}`')
+          packed=$(npm pack --dry-run --json --ignore-scripts | node -p 'JSON.parse(require("fs").readFileSync(0))[0].integrity')
+          published=$(npm view "$spec" dist.integrity 2>/dev/null || true)
+          if [ -z "$published" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$published" = "$packed" ]; then
+            echo "::notice::$spec is already on npm with identical contents. Nothing to publish."
+          else
+            echo "::error::$spec is already on npm with different contents. Bump the version and push a new tag."
+            exit 1
+          fi
+      - name: Publish with provenance (npm trusted publishing, no stored token)
+        if: steps.registry.outputs.publish == 'true'
+        working-directory: ${{ env.PKG_DIR }}
+        run: npm publish --access public --provenance --ignore-scripts

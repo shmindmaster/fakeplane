@@ -7,22 +7,30 @@ production container to promote.
 flowchart LR
     PR[Pull request] --> CI["CI: Node and Python suites in Docker"]
     CI --> MAIN[main]
-    MAIN -- "by hand" --> NPM["npm publish"]
-    MAIN -- "by hand" --> PYPI["uv build, uv publish"]
+    MAIN -- "tag replyonce-v*" --> NPM["publish-npm-packages.yml: npm trusted publishing + provenance"]
+    MAIN -- "tag replyonce-py-v*" --> PYPI["publish-pypi.yml: PyPI trusted publishing"]
 ```
 
-Releases are published by hand from a clean clone of `main`, after the version
-bump has merged. Registry credentials come from the environment and are never
-committed.
+Releases are published by GitHub Actions from a tag on `main`, after the version bump has
+merged. Both registries use trusted publishing (GitHub Actions OIDC): no registry token is stored
+anywhere, and npm releases carry a provenance attestation.
 
-- **npm.** In `packages/replyonce`: `npm ci`, then
-  `npm publish --access public`. `prepublishOnly` runs typecheck, build, tests
-  and smoke first. The Postgres and Redis tests run only when
-  `REPLYONCE_PG_URL` and `REPLYONCE_REDIS_URL` are set, so rely on CI for them.
-- **PyPI.** In `packages/replyonce/python`: `uv run pytest -q`, `uv build`,
-  then `uv publish` with `UV_PUBLISH_TOKEN` set.
-- The two packages are versioned separately. `CHANGELOG.md` says which
-  package each entry is for.
+- **npm.** Bump `packages/replyonce/package.json`, merge, then push the tag
+  `replyonce-v<version>`. `.github/workflows/publish-npm-packages.yml` runs typecheck, build, tests
+  and smoke, then `npm publish --access public --provenance`. The Postgres and Redis tests run
+  only when `REPLYONCE_PG_URL` and `REPLYONCE_REDIS_URL` are set, so rely on the Packages CI for
+  them. A version already on npm is skipped when its contents are identical and fails the run when
+  they differ.
+- **PyPI.** Bump `packages/replyonce/python/pyproject.toml`, merge, then push the tag
+  `replyonce-py-v<version>`. `.github/workflows/publish-pypi.yml` builds the distribution and
+  publishes it through the `pypi` environment.
+- **Trusted publisher settings** (entered once per registry, by the account owner). npm package
+  `replyonce`: GitHub Actions, user `shmindmaster`, repository `fakeplane`, workflow
+  `publish-npm-packages.yml`, no environment. PyPI project `replyonce`: owner `shmindmaster`,
+  repository `fakeplane`, workflow `publish-pypi.yml`, environment `pypi`.
+- The two packages are versioned independently in principle; `CHANGELOG.md` says which package
+  each entry is for. Past releases are tagged `replyonce-v0.1.2` (npm) and `replyonce-py-v0.2.0`
+  (PyPI).
 - Do not push a `v*` tag: at the repository root it releases `fakeplane`.
 
 Rollback of a published version is a new release. Rollback of `main` is
