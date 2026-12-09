@@ -52,7 +52,7 @@ print(result.score, sorted(result.stated_keys))
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.0.0
+- uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.1.0
   with:
     files: "prompts/**/*.md"
     min-score: "15"
@@ -68,7 +68,7 @@ Score prompts on every commit. Add this to `.pre-commit-config.yaml`, using the 
 ```yaml
 repos:
   - repo: https://github.com/shmindmaster/fakeplane
-    rev: prompt-safeguards-v1.0.0
+    rev: prompt-safeguards-v1.1.0
     hooks:
       - id: prompt-safeguards
         args: [--require, "human_gate.approval_required,injection.override_resistance"]
