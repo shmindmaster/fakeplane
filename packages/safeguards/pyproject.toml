@@ -9,7 +9,7 @@ description = "Lint AI agent system prompts for 23 written safeguards: injection
 readme = "SCORER.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license-files = ["LICENSE", "LICENSE-DATA", "NOTICE"]
 authors = [{ name = "Sarosh Hussain" }]
 keywords = ["ai-safety", "llm", "agents", "system-prompt", "guardrails", "prompt-injection", "lint"]
 classifiers = [
