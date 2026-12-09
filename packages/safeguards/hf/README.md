@@ -174,7 +174,7 @@ The rules that built this dataset also ship as a linter. A prompt you score gets
 
 - **Browser:** [shmindmaster/prompt-safeguards-scorer](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer). Paste a prompt and get a score, the safeguards it states and the ones it leaves out. Nothing is stored.
 - **CLI:** `uvx prompt-safeguards system_prompt.md --require human_gate.approval_required`. For each safeguard the prompt leaves out, it prints a sentence you can add.
-- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.0.0` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
+- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.1.0` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
 
 ## License and citation
 

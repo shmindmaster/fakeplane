@@ -17,7 +17,7 @@ A library, a CLI, and a GitHub Action. Not a hosted service.
   `subtext-scan-v<version>` (`publish-npm-packages.yml`), `replyonce-py-v<version>` and
   `prompt-safeguards-v<version>` (`publish-pypi.yml`, PyPI trusted publishing, environment
   `pypi`). Past versions are tagged `v0.1.2`, `subtext-scan-v0.1.x`, `replyonce-v0.1.2`,
-  `replyonce-py-v0.2.0` and `prompt-safeguards-v1.0.0`.
+  `replyonce-py-v0.2.0`, `prompt-safeguards-v1.0.0` and `prompt-safeguards-v1.1.0`.
 - `action.yml` is the action. It uses the checked-out package and Node on
   the runner.
 - CI builds `infra/docker/Dockerfile` and runs the suite. There is no
