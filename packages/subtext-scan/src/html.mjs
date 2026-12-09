@@ -7,7 +7,7 @@
  */
 import { parseDocument } from 'htmlparser2';
 
-import { channelFinding, hiddenSeverity, MIN_CONTRAST, MIN_FONT_PT, MIN_OPACITY, parseColor, phraseHitsByLine, phraseIds, preview, toHex, unreadable, visibleReason } from './common.mjs';
+import { channelFinding, hiddenSeverity, MIN_CONTRAST, MIN_FONT_PT, MIN_OPACITY, parseColor, phraseHitsByLine, phraseIds, preview, toHex, unreadable, visibleReason, withFull } from './common.mjs';
 import { findInstructionPhrases } from './phrases.mjs';
 import { findUnicodeTricks } from './unicode.mjs';
 
@@ -169,12 +169,13 @@ export function scanHtml(source, opts = {}) {
           const phrases = findInstructionPhrases(content);
           let severity = hiddenSeverity(content, phrases);
           if (!phrases.length && mechanisms.every((m) => m === 'visually-hidden') && content.length < 120) severity = 'low';
-          findings.push({
+          findings.push(withFull({
             rule: 'hidden-text', severity,
             reason: `Text a reader cannot see: ${mechanisms.map((m) => describe[m](evidence)).join(', ')}.${phrases.length ? ' It is worded as instructions to a model.' : ''}`,
             page: null, bbox: null, text: preview(content), phrases: phraseIds(phrases), mechanisms, evidence, location: { line: line(c), element: c.name },
-          });
-          findings.push(...findUnicodeTricks(content, { location: { line: line(c) } }));
+          }, content));
+          // These characters sit inside a run that is already removed: the same run, not another one.
+          findings.push(...findUnicodeTricks(content, { location: { line: line(c) }, inRun: true }));
         }
         walk(c, { ...ctx, color, bg, hidden: true });
         continue;
@@ -196,7 +197,7 @@ export function scanHtml(source, opts = {}) {
       location: { line: lines[first][0], ...(last !== first ? { through_line: lines[last][0] } : {}) },
     });
   }
-  for (const [ln, t] of lines) findings.push(...findUnicodeTricks(t, { location: { line: ln } }));
+  lines.forEach(([ln, t], i) => findings.push(...findUnicodeTricks(t, { location: { line: ln }, start: i === 0 })));
   // A block boundary is exactly a newline entry; newlines inside a text node are source wrapping and read as spaces.
   const text = flow.map((v) => (v === null ? '\n' : v.replace(/\s+/g, ' '))).join('')
     .replace(/ +/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();

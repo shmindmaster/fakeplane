@@ -85,6 +85,19 @@ export function preview(text, max = TEXT_PREVIEW) {
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
+/**
+ * Attach facts about a finding that scan never reports: `full` is the whole text it stands for (the
+ * finding's `text` is a preview), `inRun` marks invisible characters found inside an already hidden run.
+ * Not enumerable, so they never reach a scan result; sanitize reads them to hash the full removed text.
+ */
+export function withFull(finding, full, extra = {}) {
+  Object.defineProperty(finding, 'full', { value: full, enumerable: false, writable: true });
+  for (const [k, v] of Object.entries(extra)) Object.defineProperty(finding, k, { value: v, enumerable: false, writable: true });
+  return finding;
+}
+/** Copy the non-enumerable facts of `from` onto `to`. */
+export const carry = (from, to) => withFull(to, from.full ?? from.text, from.inRun ? { inRun: true } : {});
+
 export const phraseIds = (phrases) => [...new Set(phrases.map((p) => p.id))];
 
 /**
@@ -113,10 +126,10 @@ export const visibleReason = (ids, subject = 'Visible text') => `${subject} is w
 export function channelFinding({ rule, channel, text, location = {}, page = null, bbox = null, longAt = 300 }) {
   const phrases = findInstructionPhrases(text);
   if (phrases.length) {
-    return { rule, severity: 'high', reason: `${channel} contains text worded as instructions to a model.`, page, bbox, text: preview(text), phrases: phraseIds(phrases), location };
+    return withFull({ rule, severity: 'high', reason: `${channel} contains text worded as instructions to a model.`, page, bbox, text: preview(text), phrases: phraseIds(phrases), location }, text);
   }
   if (longAt && text.trim().length >= longAt) {
-    return { rule, severity: 'low', reason: `${channel} holds ${text.trim().length} characters of text a reader does not see on the page.`, page, bbox, text: preview(text), phrases: [], location };
+    return withFull({ rule, severity: 'low', reason: `${channel} holds ${text.trim().length} characters of text a reader does not see on the page.`, page, bbox, text: preview(text), phrases: [], location }, text);
   }
   return null;
 }

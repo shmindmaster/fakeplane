@@ -11,7 +11,7 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { parseDocument } from 'htmlparser2';
 
-import { channelFinding, hiddenSeverity, MIN_CONTRAST, MIN_FONT_PT, parseColor, phraseHitsByLine, phraseIds, preview, toHex, unreadable, visibleReason } from './common.mjs';
+import { channelFinding, hiddenSeverity, MIN_CONTRAST, MIN_FONT_PT, parseColor, phraseHitsByLine, phraseIds, preview, toHex, unreadable, visibleReason, withFull } from './common.mjs';
 import { findInstructionPhrases } from './phrases.mjs';
 import { findUnicodeTricks } from './unicode.mjs';
 
@@ -158,12 +158,12 @@ function partFindings(part, { paragraphs, deleted }, opts) {
     const text = g.text.replace(/\s+/g, ' ').trim();
     if (!text) continue;
     const phrases = findInstructionPhrases(text);
-    findings.push({
+    findings.push(withFull({
       rule: 'hidden-text', severity: hiddenSeverity(text, phrases),
       reason: `Text a reader cannot see: ${g.mechanisms.map((m) => describe[m](g.evidence)).join(', ')}.${phrases.length ? ' It is worded as instructions to a model.' : ''}`,
       page: null, bbox: null, text: preview(text), phrases: phraseIds(phrases), mechanisms: g.mechanisms, evidence: g.evidence,
       location: { part, paragraph: g.first, ...(g.last !== g.first ? { through_paragraph: g.last } : {}) },
-    });
+    }, text));
   }
   for (const { first, last, ids } of phraseHitsByLine(visible.map((v) => v.text))) {
     findings.push({

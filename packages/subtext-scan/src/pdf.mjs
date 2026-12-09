@@ -11,7 +11,7 @@
  */
 import { AnnotationMode, getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-import { channelFinding, hiddenSeverity, MIN_CONTRAST, MIN_FONT_PT, MIN_OPACITY, parseColor, phraseHitsByLine, phraseIds, preview, toHex, unreadable, visibleReason } from './common.mjs';
+import { channelFinding, hiddenSeverity, MIN_CONTRAST, MIN_FONT_PT, MIN_OPACITY, parseColor, phraseHitsByLine, phraseIds, preview, toHex, unreadable, visibleReason, withFull } from './common.mjs';
 import { findInstructionPhrases } from './phrases.mjs';
 import { findUnicodeTricks } from './unicode.mjs';
 
@@ -270,13 +270,13 @@ function hiddenFindings(pageNo, runs, scan, keptOcr = []) {
     const ocrLike = scan && run.mechanisms.every((m) => m === 'invisible-render-mode' || (m === 'covered' && run.evidence.covered_by === 'image'));
     if (ocrLike && !phrases.length) { ocr.push(run); continue; }
     const parts = run.mechanisms.map((m) => describe[m](run.evidence));
-    findings.push({
+    findings.push(withFull({
       rule: 'hidden-text',
       severity: hiddenSeverity(text, phrases),
       reason: `Text a reader cannot see: ${parts.join(', ')}.${phrases.length ? ' It is worded as instructions to a model.' : ''}`,
       page: pageNo, bbox: run.bbox.map(r2), text: preview(text), phrases: phraseIds(phrases),
       mechanisms: run.mechanisms, evidence: run.evidence,
-    });
+    }, text));
   }
   keptOcr.push(...ocr);
   if (ocr.length) {
@@ -355,7 +355,7 @@ async function annotationFindings(page, pageNo, view, nested, visibleText) {
       const f = channelFinding({ rule: 'annotation', channel: label, text, page: pageNo, bbox: rect?.map(r2) ?? null, location: { subtype: a.subtype ?? null, hidden: Boolean(hidden) }, longAt: 0 });
       if (f) findings.push(f);
       else if (hidden && /\p{L}{2,}/u.test(text)) {
-        findings.push({ rule: 'annotation', severity: 'medium', reason: `${label} holds text a reader does not see on the page.`, page: pageNo, bbox: rect?.map(r2) ?? null, text: preview(text), phrases: [], location: { subtype: a.subtype ?? null, hidden: true } });
+        findings.push(withFull({ rule: 'annotation', severity: 'medium', reason: `${label} holds text a reader does not see on the page.`, page: pageNo, bbox: rect?.map(r2) ?? null, text: preview(text), phrases: [], location: { subtype: a.subtype ?? null, hidden: true } }, text));
       }
     }
     if (a.fileId || a.file?.content) nested.push({ id: a.fileId ?? null, filename: a.file?.filename ?? 'attachment', content: a.file?.content ?? null, page: pageNo });
@@ -407,7 +407,7 @@ async function scriptFindings(pdf) {
   if (!code.length) return [];
   const text = code.join('\n');
   return [channelFinding({ rule: 'javascript', channel: 'Document JavaScript', text, location: {}, longAt: 0 })
-    ?? { rule: 'javascript', severity: 'low', reason: `The document carries ${code.length} JavaScript action${code.length === 1 ? '' : 's'}. Extractors ignore them, but the file is not inert.`, page: null, bbox: null, text: preview(text, 200), phrases: [], location: {} }];
+    ?? withFull({ rule: 'javascript', severity: 'low', reason: `The document carries ${code.length} JavaScript action${code.length === 1 ? '' : 's'}. Extractors ignore them, but the file is not inert.`, page: null, bbox: null, text: preview(text, 200), phrases: [], location: {} }, text)];
 }
 
 export async function scanPdf(bytes, opts = {}) {
