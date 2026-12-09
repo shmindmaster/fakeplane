@@ -16,6 +16,7 @@ import { scanDocx } from './docx.mjs';
 import { scanHtml } from './html.mjs';
 import { scanPdf } from './pdf.mjs';
 import { scanText } from './text.mjs';
+import { stripInvisible } from './unicode.mjs';
 
 export { SEVERITIES } from './common.mjs';
 export { findInstructionPhrases, PHRASE_RULES } from './phrases.mjs';
@@ -48,7 +49,7 @@ async function scanBytes(bytes, { format, name, depth, ...options }) {
   const fmt = format ?? detectFormat(bytes, name);
   if (!fmt) throw Object.assign(new Error(`unsupported file type${name ? `: ${name}` : ''} (subtext-scan reads PDF, DOCX, HTML and text)`), { code: 'UNSUPPORTED' });
   if (!SCANNERS[fmt]) throw Object.assign(new Error(`unknown format "${fmt}"; use one of ${FORMATS.join(', ')}`), { code: 'UNSUPPORTED' });
-  const { pages, findings, attachments } = await SCANNERS[fmt](bytes, options);
+  const { pages, findings, attachments, text } = await SCANNERS[fmt](bytes, options);
 
   for (const a of attachments ?? []) {
     const content = a.content instanceof Uint8Array ? a.content : new Uint8Array(a.content ?? []);
@@ -68,19 +69,14 @@ async function scanBytes(bytes, { format, name, depth, ...options }) {
       }
     } catch { /* an unreadable attachment is reported above */ }
   }
-  return { format: fmt, pages, findings };
+  return { format: fmt, pages, findings, text };
 }
 
-/**
- * Scan a document. `input` is a file path or the file's bytes.
- * Options: format ('pdf' | 'docx' | 'html' | 'text'), name (for format detection and the report),
- * minContrast, minFontPt, minOpacity, maxPages.
- */
-export async function scan(input, options = {}) {
+async function analyze(input, options) {
   const isPath = typeof input === 'string';
   const bytes = isPath ? new Uint8Array(await readFile(input)) : input instanceof Uint8Array ? input : new Uint8Array(input);
   const name = options.name ?? (isPath ? input : undefined);
-  const { format, pages, findings } = await scanBytes(bytes, { ...options, name, depth: 0 });
+  const { format, pages, findings, text } = await scanBytes(bytes, { ...options, name, depth: 0 });
   const normalized = findings.map((f) => ({
     rule: f.rule, severity: f.severity, reason: f.reason,
     page: f.page ?? null, bbox: f.bbox ?? null, text: f.text ?? '', phrases: f.phrases ?? [],
@@ -89,14 +85,72 @@ export async function scan(input, options = {}) {
     ...(f.location && Object.keys(f.location).length ? { location: f.location } : {}),
   }));
   return {
-    scanner: { name: 'subtext-scan', version: VERSION },
-    file: name ?? null,
-    format,
-    sha256: createHash('sha256').update(bytes).digest('hex'),
-    bytes: bytes.length,
-    pages: pages ?? null,
-    findings: normalized,
-    summary: summarize(normalized),
+    text,
+    result: {
+      scanner: { name: 'subtext-scan', version: VERSION },
+      file: name ?? null,
+      format,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.length,
+      pages: pages ?? null,
+      findings: normalized,
+      summary: summarize(normalized),
+    },
+  };
+}
+
+/**
+ * Scan a document. `input` is a file path or the file's bytes.
+ * Options: format ('pdf' | 'docx' | 'html' | 'text'), name (for format detection and the report),
+ * minContrast, minFontPt, minOpacity, maxPages.
+ */
+export async function scan(input, options = {}) {
+  return (await analyze(input, options)).result;
+}
+
+// A finding of these rules is text a reader can see (or a normal scan layer); sanitize keeps it.
+const KEPT_RULES = new Set(['instruction-phrase', 'ocr-text-layer']);
+const INLINE_RULES = new Set(['hidden-text', 'unicode-tags', 'bidi-control', 'zero-width']);
+const INVISIBLE_CHARS = /[󠀀-󠁿‪-‮⁦-⁩​⁠-⁤᠎﻿]/gu;
+
+/**
+ * Return the text a person sees in a document, without the hidden runs, using the same detectors as scan.
+ *
+ * The result carries `text` and `removed`: one entry per hidden run (kind 'run') or hidden channel
+ * (kind 'channel': metadata, annotations, comments, tracked deletions, attachments, scripts) that was
+ * left out. A removed entry never carries the hidden text, only where it was, why, and its length and
+ * hash, so the evidence is not delivered to whatever reads the result. Visible text worded as
+ * instructions stays in `text` and is listed under `visibleInstructions`.
+ */
+export async function sanitize(input, options = {}) {
+  const { text: visible, result } = await analyze(input, options);
+  const { findings, ...head } = result;
+  const text = stripInvisible(visible ?? '');
+  const removed = findings.filter((f) => !KEPT_RULES.has(f.rule)).map((f) => ({
+    kind: INLINE_RULES.has(f.rule) ? 'run' : 'channel',
+    rule: f.rule, severity: f.severity, reason: f.reason, page: f.page, bbox: f.bbox,
+    ...(f.mechanisms ? { mechanisms: f.mechanisms } : {}),
+    ...(f.location ? { location: f.location } : {}),
+    phrases: f.phrases,
+    text_length: f.text.length,
+    text_sha256: createHash('sha256').update(f.text).digest('hex'),
+  }));
+  const visibleInstructions = findings.filter((f) => f.rule === 'instruction-phrase').map((f) => ({
+    reason: f.reason, page: f.page, bbox: f.bbox, phrases: f.phrases, ...(f.location ? { location: f.location } : {}),
+  }));
+  return {
+    ...head,
+    text,
+    removed,
+    visibleInstructions,
+    summary: {
+      removed: removed.length,
+      runs: removed.filter((r) => r.kind === 'run').length,
+      channels: removed.filter((r) => r.kind === 'channel').length,
+      invisibleChars: (visible ?? '').match(INVISIBLE_CHARS)?.length ?? 0,
+      visibleInstructions: visibleInstructions.length,
+      chars: text.length,
+    },
   };
 }
 

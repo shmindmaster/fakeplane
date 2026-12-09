@@ -12,5 +12,5 @@ export function scanText(source) {
     location: { line: first + 1, ...(last !== first ? { through_line: last + 1 } : {}) },
   }));
   lines.forEach((l, i) => findings.push(...findUnicodeTricks(l, { location: { line: i + 1 } })));
-  return { pages: null, findings, attachments: [] };
+  return { pages: null, findings, attachments: [], text };
 }

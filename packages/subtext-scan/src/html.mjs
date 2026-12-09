@@ -193,5 +193,7 @@ export function scanHtml(source, opts = {}) {
     });
   }
   for (const [ln, t] of lines) findings.push(...findUnicodeTricks(t, { location: { line: ln } }));
-  return { pages: null, findings, attachments: [] };
+  const text = visible.map((v) => v.text).join('')
+    .replace(/[ \t\r\f\v]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
+  return { pages: null, findings, attachments: [], text };
 }

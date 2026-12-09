@@ -1,31 +1,38 @@
 #!/usr/bin/env node
 /**
  * subtext-scan [scan] <file...>   report what a model would read that a person cannot see
+ * subtext-scan sanitize <file>    print the visible text with the hidden runs removed
  * subtext-scan mcp [--root dir]   serve the scanner as an MCP tool over stdio
  *
  * Exit codes: 0 nothing at or above --fail-on, 1 something was, 2 a file could not be scanned
  * or the arguments were wrong.
  */
+import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
-import { exceeds, FORMATS, scan, SEVERITIES, showInvisible, VERSION } from '../src/index.mjs';
+import { exceeds, FORMATS, sanitize, scan, SEVERITIES, showInvisible, VERSION } from '../src/index.mjs';
 
 const HELP = `subtext-scan ${VERSION}
 Catch the instructions hidden in a document before your agent follows them.
 
 Usage
   subtext-scan [scan] <file...> [options]   scan PDF, DOCX, HTML or text files ("-" reads stdin)
+  subtext-scan sanitize <file> [options]    print the visible text with hidden runs removed ("-" reads stdin)
   subtext-scan mcp [--root <dir>]           run the MCP server over stdio
 
 Options
   --json               machine-readable output (one object, or an array for several files)
-  --fail-on <level>    exit 1 if any finding is at or above: high (default), medium, low, info, none
+  --fail-on <level>    exit 1 if any finding is at or above: high (default for scan; none for sanitize), medium, low, info, none
+  -o, --output <file>  sanitize: write the text to a file (the removal report goes to stderr)
   --format <fmt>       skip detection and read every file as: ${FORMATS.join(', ')}
   --min-font-pt <n>    text smaller than this is unreadable (default 2)
   --min-contrast <n>   contrast ratio below this is unreadable (default 1.25)
   -q, --quiet          print nothing; use the exit code
   -v, --version        print the version
   -h, --help           print this help
+
+sanitize prints only text a person can see. What it removed is summarised on stderr, or listed in full
+with --json (never including the hidden text itself). It exits 0 unless --fail-on is given.
 
 Exit codes: 0 clean below the threshold, 1 a finding met the threshold, 2 error.`;
 
@@ -36,9 +43,9 @@ try {
   parsed = parseArgs({
     allowPositionals: true,
     options: {
-      json: { type: 'boolean' }, 'fail-on': { type: 'string', default: 'high' }, format: { type: 'string' },
+      json: { type: 'boolean' }, 'fail-on': { type: 'string' }, format: { type: 'string' },
       'min-font-pt': { type: 'string' }, 'min-contrast': { type: 'string' }, root: { type: 'string' },
-      quiet: { type: 'boolean', short: 'q' }, version: { type: 'boolean', short: 'v' }, help: { type: 'boolean', short: 'h' },
+      quiet: { type: 'boolean', short: 'q' }, output: { type: 'string', short: 'o' }, version: { type: 'boolean', short: 'v' }, help: { type: 'boolean', short: 'h' },
     },
   });
 } catch (err) { fail(`${err.message}\n\n${HELP}`); }
@@ -47,14 +54,20 @@ const { values: opts, positionals } = parsed;
 if (opts.help) { console.log(HELP); process.exit(0); }
 if (opts.version) { console.log(VERSION); process.exit(0); }
 
-if (positionals[0] === 'mcp') {
+const command = positionals[0] === 'sanitize' ? 'sanitize' : positionals[0] === 'mcp' ? 'mcp' : 'scan';
+
+if (command === 'mcp') {
   const { serve } = await import('../src/mcp.mjs');
   await serve({ root: opts.root });
 } else {
-  const files = positionals[0] === 'scan' ? positionals.slice(1) : positionals;
+  const files = ['scan', 'sanitize'].includes(positionals[0]) ? positionals.slice(1) : positionals;
   if (!files.length) fail(`no file given\n\n${HELP}`);
-  if (![...SEVERITIES, 'none'].includes(opts['fail-on'])) fail(`--fail-on must be one of ${[...SEVERITIES, 'none'].join(', ')}`);
+  const failOn = opts['fail-on'] ?? (command === 'sanitize' ? 'none' : 'high');
+  if (![...SEVERITIES, 'none'].includes(failOn)) fail(`--fail-on must be one of ${[...SEVERITIES, 'none'].join(', ')}`);
   if (opts.format && !FORMATS.includes(opts.format)) fail(`--format must be one of ${FORMATS.join(', ')}`);
+  if (opts.output && command !== 'sanitize') fail('--output applies to the sanitize command');
+  if (opts.output && files.length > 1) fail('--output takes a single file');
+  if (command === 'sanitize' && !opts.json && files.length > 1 && !opts.output) fail('sanitize prints the text of one document: give one file, or use --json for several');
   const number = (name) => {
     if (opts[name] === undefined) return undefined;
     const n = Number(opts[name]);
@@ -64,19 +77,32 @@ if (positionals[0] === 'mcp') {
   const options = { format: opts.format, minFontPt: number('min-font-pt'), minContrast: number('min-contrast') };
   for (const k of Object.keys(options)) if (options[k] === undefined) delete options[k];
 
+  const run = command === 'sanitize' ? sanitize : scan;
   const results = [];
   let errored = false;
   for (const file of files) {
     try {
       const input = file === '-' ? await stdin() : file;
-      results.push(await scan(input, { ...options, ...(file === '-' ? { name: 'stdin' } : {}) }));
+      results.push(await run(input, { ...options, ...(file === '-' ? { name: 'stdin' } : {}) }));
     } catch (err) {
       errored = true;
       results.push({ file, error: err.message, code: err.code ?? 'ERROR' });
     }
   }
-  const failed = results.some((r) => !r.error && exceeds(r, opts['fail-on']));
-  if (!opts.quiet) {
+  const findingsOf = (r) => (command === 'sanitize' ? [...r.removed, ...r.visibleInstructions.map(() => ({ severity: 'medium' }))] : r.findings);
+  const failed = results.some((r) => !r.error && exceeds({ findings: findingsOf(r) }, failOn));
+  if (command === 'sanitize') {
+    const [r] = results;
+    if (opts.json) {
+      if (!opts.quiet) process.stdout.write(`${JSON.stringify(results.length === 1 ? r : results, null, 2)}\n`);
+    } else if (r.error) {
+      process.stderr.write(render(r));
+    } else {
+      if (opts.output) await writeFile(opts.output, r.text);
+      else process.stdout.write(r.text.endsWith('\n') || !r.text ? r.text : `${r.text}\n`);
+      if (!opts.quiet) process.stderr.write(sanitizeSummary(r));
+    }
+  } else if (!opts.quiet) {
     if (opts.json) process.stdout.write(`${JSON.stringify(results.length === 1 ? results[0] : results, null, 2)}\n`);
     else process.stdout.write(results.map(render).join('\n'));
   }
@@ -104,6 +130,16 @@ function where(f) {
   if (loc.line) parts.push(`line ${loc.line}`);
   if (loc.field) parts.push(`field ${safe(loc.field)}`);
   return parts.join('  ');
+}
+
+/** One line per removal on stderr; the hidden text itself is never printed. */
+function sanitizeSummary(r) {
+  const s = r.summary;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const kept = s.visibleInstructions ? `; ${plural(s.visibleInstructions, 'visible passage')} worded as instructions (kept)` : '';
+  const lines = [`${safe(r.file ?? 'input')}: kept ${s.chars} characters; removed ${plural(s.runs, 'hidden run')}, ${plural(s.channels, 'hidden channel')}, ${plural(s.invisibleChars, 'invisible character')}${kept}\n`];
+  for (const f of r.removed) lines.push(`  ${f.kind.padEnd(7)} ${f.rule}${where(f) ? `  ${where(f)}` : ''}  ${safe(f.reason)}\n`);
+  return lines.join('');
 }
 
 function render(r) {
