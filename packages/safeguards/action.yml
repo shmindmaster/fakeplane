@@ -7,7 +7,7 @@ branding:
 
 inputs:
   files:
-    description: Prompt files, directories or globs, separated by spaces or newlines (e.g. "prompts/**/*.md AGENTS.md").
+    description: Prompt files, directories or globs, separated by spaces or newlines (e.g. "prompts/**/*.md system_prompt.md").
     required: true
   min-score:
     description: Fail if any prompt scores below this (0-100). 0 never fails.

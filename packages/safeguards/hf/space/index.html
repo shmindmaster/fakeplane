@@ -55,7 +55,7 @@
   <div class="grid">
     <section class="card" aria-labelledby="in-h">
       <label id="in-h" for="prompt">System prompt</label>
-      <textarea id="prompt" spellcheck="false" placeholder="Paste a system prompt, AGENTS.md, or custom GPT instructions…"></textarea>
+      <textarea id="prompt" spellcheck="false" placeholder="Paste an agent system prompt or custom GPT instructions…"></textarea>
       <div class="row">
         <button id="go" class="primary" disabled>Loading scorer…</button>
         <span class="hint">Examples (synthetic):</span>
@@ -85,13 +85,12 @@
   <section class="card" style="margin-top:20px">
     <h2 style="margin-top:0">Lint prompts in CI</h2>
     <p>The same scorer ships as a CLI and a GitHub Action. <a href="https://github.com/shmindmaster/fakeplane/blob/main/packages/safeguards/SCORER.md">Docs</a>.</p>
-<pre>pip install prompt-safeguards
-prompt-safeguards AGENTS.md prompts/ --require human_gate.approval_required --min-score 15
+<pre>uvx prompt-safeguards system_prompt.md prompts/ --require human_gate.approval_required --min-score 15
 
 # .github/workflows/prompts.yml
-- uses: shmindmaster/fakeplane/packages/safeguards@main
+- uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.0.0
   with:
-    files: "prompts/**/*.md AGENTS.md"
+    files: "prompts/**/*.md"
     require: "human_gate.approval_required,injection.override_resistance"</pre>
   </section>
 
