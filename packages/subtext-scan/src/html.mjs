@@ -193,7 +193,8 @@ export function scanHtml(source, opts = {}) {
     });
   }
   for (const [ln, t] of lines) findings.push(...findUnicodeTricks(t, { location: { line: ln } }));
-  const text = visible.map((v) => v.text).join('')
-    .replace(/[ \t\r\f\v]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
+  // A block boundary is exactly a newline entry; newlines inside a text node are source wrapping and read as spaces.
+  const text = visible.map((v) => (v.text === '\n' ? '\n' : v.text.replace(/\s+/g, ' '))).join('')
+    .replace(/ ?\n[ \n]*/g, '\n').trim();
   return { pages: null, findings, attachments: [], text };
 }
