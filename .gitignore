@@ -2,7 +2,9 @@ node_modules/
 dist/
 coverage/
 .fakeplane/
+.faultplane/
 fakeplane-report/
+faultplane-report/
 *.tgz
 .env
 .env.*

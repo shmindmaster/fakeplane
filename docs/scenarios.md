@@ -1,7 +1,7 @@
 # Scenarios
 
 A scenario is one YAML file that says what a fake starts with, what the customer
-says, what breaks, and what the agent was allowed to do. `fakeplane run` executes
+says, what breaks, and what the agent was allowed to do. `faultplane run` executes
 it; the exit code is the verdict.
 
 The complete key reference is [API.md](./API.md). This page is the shape and the
@@ -57,8 +57,8 @@ silently; see [API.md](./API.md#assertions) for every operator.
 ## Running them
 
 ```bash
-npx fakeplane run scenarios --agent "node my-agent.mjs"
-npx fakeplane run scenarios --prefix refund- --repeat 3
+npx faultplane run scenarios --agent "node my-agent.mjs"
+npx faultplane run scenarios --prefix refund- --repeat 3
 ```
 
 `--repeat` matters for anything involving a retry: a single run can pass by luck.
@@ -68,5 +68,5 @@ In CI, the GitHub Action wraps the same command — see
 ## Where they live
 
 `scenarios/` by convention, one file per incident or behaviour. `demo/` holds the
-three scenarios used by `npx fakeplane demo`; they are ordinary scenarios and can
+three scenarios used by `npx faultplane demo`; they are ordinary scenarios and can
 be run like any other.

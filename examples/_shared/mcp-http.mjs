@@ -14,7 +14,7 @@ export async function connectMcp(url) {
     if (body.error) throw new Error(`MCP ${method} failed: ${body.error.message}`);
     return body.result;
   };
-  await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "fakeplane-example", version: "0.1.0" } });
+  await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "faultplane-example", version: "0.1.0" } });
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
   return {
     async listTools() {

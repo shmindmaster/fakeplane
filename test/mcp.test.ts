@@ -58,7 +58,7 @@ describe("MCP over Streamable HTTP (official SDK client)", () => {
 
 describe("MCP over stdio (official SDK client)", () => {
   it("serves a scenario's tools and writes a record on exit", async () => {
-    const record = join(tmpdir(), `fakeplane-mcp-${process.pid}.json`);
+    const record = join(tmpdir(), `faultplane-mcp-${process.pid}.json`);
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [join(root, "dist", "cli.js"), "mcp", "--scenario", join(root, "demo", "scenarios", "refund-ambiguous-timeout.yaml"), "--record", record],

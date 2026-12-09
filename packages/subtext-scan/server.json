@@ -4,7 +4,7 @@
   "title": "subtext-scan",
   "description": "Find hidden text and injected instructions in PDF, DOCX and HTML before an agent reads them.",
   "repository": {
-    "url": "https://github.com/shmindmaster/fakeplane",
+    "url": "https://github.com/shmindmaster/faultplane",
     "source": "github",
     "subfolder": "packages/subtext-scan"
   },

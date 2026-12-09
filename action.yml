@@ -1,5 +1,5 @@
-name: fakeplane agent scenarios
-description: Run AI agent scenarios against stateful fake Zendesk, Slack, Linear and HTTP backends, and fail the job when the agent regresses.
+name: faultplane agent scenarios
+description: Run AI agent scenarios against stateful stand-in Zendesk, Slack, Linear and HTTP backends that inject real failures, and fail the job when the agent regresses.
 author: Sarosh Hussain
 branding:
   icon: shield
@@ -10,11 +10,11 @@ inputs:
     description: Scenario files or directories, space-separated.
     default: scenarios
   agent:
-    description: Agent command. Overrides the agent in fakeplane.config.yaml and in scenarios.
+    description: Agent command. Overrides the agent in faultplane.config.yaml (or a legacy fakeplane.config.yaml) and in scenarios.
     required: false
     default: ""
   config:
-    description: Path to a fakeplane config file.
+    description: Path to a faultplane config file.
     required: false
     default: ""
   repeat:
@@ -22,13 +22,14 @@ inputs:
     required: false
     default: ""
   junit:
+    # The default file name is unchanged from fakeplane 0.1.x so existing artifact steps keep working.
     description: Where to write the JUnit XML report.
     default: fakeplane-junit.xml
   json:
     description: Where to write the full JSON report (calls, effects, state). Empty to skip.
     default: ""
   version:
-    description: fakeplane version from npm. Empty builds fakeplane from this action's own source.
+    description: faultplane version from npm (0.1.x versions install the old fakeplane package). Empty builds faultplane from this action's own source.
     default: ""
   working-directory:
     description: Directory to run in.
@@ -42,7 +43,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Build fakeplane from the action source
+    - name: Build faultplane from the action source
       if: inputs.version == ''
       shell: bash
       working-directory: ${{ github.action_path }}
@@ -73,7 +74,9 @@ runs:
         [ -n "$FP_REPEAT" ] && args+=(--repeat "$FP_REPEAT")
         [ -n "$FP_JSON" ] && args+=(--json "$FP_JSON")
         if [ -n "$FP_VERSION" ]; then
-          npx --yes "fakeplane@$FP_VERSION" "${args[@]}"
+          pkg=faultplane
+          case "$FP_VERSION" in 0.0.*|0.1.*) pkg=fakeplane ;; esac
+          npx --yes "$pkg@$FP_VERSION" "${args[@]}"
         else
           node "$FP_ACTION_PATH/dist/cli.js" "${args[@]}"
         fi

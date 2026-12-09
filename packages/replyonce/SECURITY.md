@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues privately through
-[GitHub private vulnerability reporting](https://github.com/shmindmaster/fakeplane/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/shmindmaster/faultplane/security/advisories/new).
 Do not open a public issue.
 
 Include the version, the store (memory, Postgres or Redis), and a reproduction if you can.

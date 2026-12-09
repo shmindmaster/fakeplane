@@ -5,4 +5,6 @@ dist
 coverage
 docs
 .fakeplane
+.faultplane
 fakeplane-report
+faultplane-report

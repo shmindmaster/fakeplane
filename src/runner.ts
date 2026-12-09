@@ -35,6 +35,8 @@ export interface ScenarioResult {
 }
 
 export interface RunReport {
+  faultplane: string;
+  /** Same value as `faultplane`. Kept for readers of fakeplane 0.1.x reports. */
   fakeplane: string;
   startedAt: string;
   durationMs: number;
@@ -93,7 +95,7 @@ export async function runAttempt(loaded: LoadedScenario, agent: AgentSpec, agent
       const event = injectTurn(world, turn, deliveryId);
       const copies = turn.deliver ?? 1;
       const deliver = async (delivery: number): Promise<TurnRecord> => {
-        const payload: TurnPayload = { fakeplane: VERSION, scenario: scenario.name, turn: turnNo, delivery, deliveryId, via: turn.via, text: turn.text, event, history: [...history], urls };
+        const payload: TurnPayload = { faultplane: VERSION, fakeplane: VERSION, scenario: scenario.name, turn: turnNo, delivery, deliveryId, via: turn.via, text: turn.text, event, history: [...history], urls };
         const r = await invokeAgent(agent, payload, agentDir);
         return { turn: turnNo, delivery, deliveryId, via: turn.via, text: turn.text, event, output: r.output, error: r.error, durationMs: r.durationMs };
       };
@@ -150,6 +152,7 @@ export async function runScenarios(list: LoadedScenario[], options: RunOptions =
     if (options.bail && r.status !== "pass") break;
   }
   return {
+    faultplane: VERSION,
     fakeplane: VERSION,
     startedAt,
     durationMs: Date.now() - started,

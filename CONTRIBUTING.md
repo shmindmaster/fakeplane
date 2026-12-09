@@ -5,8 +5,8 @@ Thanks for helping. Bug reports with a failing scenario file are the most useful
 ## Setup
 
 ```bash
-git clone https://github.com/shmindmaster/fakeplane
-cd fakeplane
+git clone https://github.com/shmindmaster/faultplane
+cd faultplane
 npm install        # also builds dist/
 npm test           # build + vitest (needs Node 22+; the runtime itself supports Node 18+)
 node dist/cli.js demo

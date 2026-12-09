@@ -72,8 +72,8 @@ export class McpHandler {
         return reply({
           protocolVersion,
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: "fakeplane", version: VERSION },
-          instructions: `Simulated backends for scenario "${this.getWorld().scenario}". Writes are recorded, not sent anywhere.`,
+          serverInfo: { name: "faultplane", version: VERSION },
+          instructions: `Stand-in backends for scenario "${this.getWorld().scenario}". Writes are recorded, not sent anywhere.`,
         });
       }
       case "ping":

@@ -403,7 +403,7 @@ export class LinearBackend implements Backend {
           data[key] = op.type === "mutation" ? "Mutation" : "Query";
           continue;
         }
-        return { status: 400, body: { errors: [{ message: `Cannot query field "${field.name}" on type "${op.type === "mutation" ? "Mutation" : "Query"}". fakeplane supports: ${SUPPORTED.join(", ")}`, extensions: { code: "GRAPHQL_VALIDATION_FAILED" } }] } };
+        return { status: 400, body: { errors: [{ message: `Cannot query field "${field.name}" on type "${op.type === "mutation" ? "Mutation" : "Query"}". faultplane supports: ${SUPPORTED.join(", ")}`, extensions: { code: "GRAPHQL_VALIDATION_FAILED" } }] } };
       }
       const res = await dispatch(mapped.op, mapped.input);
       if (res.drop) return { status: 0, body: null, drop: true };

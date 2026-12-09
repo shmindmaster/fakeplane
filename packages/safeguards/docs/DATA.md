@@ -89,7 +89,7 @@ A maintainer's licence covers their compilation, not text written by others. Bec
 
 ## Distribution and maintenance
 
-- **Where:** GitHub (`shmindmaster/fakeplane`, under `packages/safeguards`; consolidated there on 2026-11-27 from the retired `shmindmaster/safeguards` repository) and Hugging Face Datasets (`shmindmaster/agent-prompt-safeguards-2026`).
+- **Where:** GitHub (`shmindmaster/faultplane`, under `packages/safeguards`; consolidated there on 2026-11-27 from the retired `shmindmaster/safeguards` repository) and Hugging Face Datasets (`shmindmaster/agent-prompt-safeguards-2026`).
 - **Licence:** data CC BY 4.0; code Apache-2.0.
 - **Versioning:** semantic versions in `data/summary.json`. A ruleset change or a new source is a new minor or major version, never a silent edit.
 - **Contact:** issues on the GitHub repository.

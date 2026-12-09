@@ -23,9 +23,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards"
-Repository = "https://github.com/shmindmaster/fakeplane"
-Issues = "https://github.com/shmindmaster/fakeplane/issues"
+Homepage = "https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards"
+Repository = "https://github.com/shmindmaster/faultplane"
+Issues = "https://github.com/shmindmaster/faultplane/issues"
 Dataset = "https://huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026"
 "Try it" = "https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer"
 "Write-up" = "https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down"

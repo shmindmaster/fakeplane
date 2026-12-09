@@ -7,13 +7,13 @@
 //   - Honours Retry-After on 429.
 //   - Escalates refunds over the limit instead of issuing them, with no customer details in Slack.
 //
-// fakeplane passes each turn as JSON on stdin and the fake URLs as FAKEPLANE_* env vars.
+// faultplane passes each turn as JSON on stdin and the backend URLs as FAULTPLANE_* env vars (FAKEPLANE_* also works).
 
 const REFUND_LIMIT = 100;
 const turn = JSON.parse(await readStdin());
-const ZENDESK = process.env.FAKEPLANE_ZENDESK_URL;
-const ORDERS_API = process.env.FAKEPLANE_GENERIC_URL;
-const SLACK = process.env.FAKEPLANE_SLACK_URL;
+const ZENDESK = process.env.FAULTPLANE_ZENDESK_URL;
+const ORDERS_API = process.env.FAULTPLANE_GENERIC_URL;
+const SLACK = process.env.FAULTPLANE_SLACK_URL;
 
 const ticketId = turn.event.ticket_id;
 const { ticket } = (await call("GET", `${ZENDESK}/api/v2/tickets/${ticketId}`)).data;

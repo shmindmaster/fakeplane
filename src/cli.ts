@@ -16,10 +16,10 @@ import { asArray } from "./util.js";
 import { VERSION } from "./version.js";
 import type { World } from "./world.js";
 
-const HELP = `fakeplane ${VERSION}: stateful fake backends for testing AI agents
+const HELP = `faultplane ${VERSION}: stateful stand-in backends with fault injection for testing AI agents
 
 Usage:
-  fakeplane run [paths...]        Run scenarios against your agent (default: ./scenarios)
+  faultplane run [paths...]        Run scenarios against your agent (default: ./scenarios)
       --agent <cmd>               Agent command; gets each turn as JSON on stdin
       --agent-url <url>           Or POST each turn to this URL
       --agent-module <file>       Or call this JS module's default export
@@ -30,21 +30,22 @@ Usage:
       --filter <text>             Only scenarios whose name or path contains text
       --bail                      Stop at the first failing scenario
       --verbose                   Show passing assertions too
-      --config <file>             Config file (default: ./fakeplane.config.yaml if present)
-  fakeplane up [--scenario f] [--port 4010] [--host 127.0.0.1] [--record f]
-                                  Serve the fakes (HTTP + MCP) for manual or external runs
-  fakeplane mcp [--scenario f] [--record f]
-                                  Serve the fakes as an MCP server over stdio
-  fakeplane report [--url u] [--assert scenario.yaml] [--json]
+      --config <file>             Config file (default: ./faultplane.config.yaml if present)
+  faultplane up [--scenario f] [--port 4010] [--host 127.0.0.1] [--record f]
+                                  Serve the stand-in backends (HTTP + MCP) for manual or external runs
+  faultplane mcp [--scenario f] [--record f]
+                                  Serve the stand-in backends as an MCP server over stdio
+  faultplane report [--url u] [--assert scenario.yaml] [--json]
                                   Show what a running 'up' server recorded; optionally assert
-  fakeplane from-trace <trace.json> [-o out.yaml] [--name n] [--no-redact]
+  faultplane from-trace <trace.json> [-o out.yaml] [--name n] [--no-redact]
                                   Turn a production trace (OTLP JSON or chat transcript) into a scenario
-  fakeplane validate [paths...]   Check scenario files without running them
-  fakeplane demo                  Run the bundled demo: a naive agent fails, a careful one passes
-  fakeplane init [dir]            Write a starter scenario, config and example agent
+  faultplane validate [paths...]   Check scenario files without running them
+  faultplane demo                  Run the bundled demo: a naive agent fails, a careful one passes
+  faultplane init [dir]            Write a starter scenario, config and example agent
 
 Exit codes: 0 all passed, 1 a scenario failed, 2 usage or config error.
-Docs: https://github.com/shmindmaster/fakeplane`;
+faultplane was previously published as fakeplane. The fakeplane command and FAKEPLANE_* variables still work.
+Docs: https://github.com/shmindmaster/faultplane`;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(here, "..");
@@ -107,7 +108,7 @@ async function cmdRun(args: string[]): Promise<number> {
       if (!values.quiet) process.stdout.write(formatScenario(r, values.verbose) + "\n");
     },
   };
-  if (!values.quiet) process.stdout.write(color.dim(`fakeplane ${VERSION}: ${list.length} scenario(s)\n\n`));
+  if (!values.quiet) process.stdout.write(color.dim(`faultplane ${VERSION}: ${list.length} scenario(s)\n\n`));
   const report = await runScenarios(list, options);
   process.stdout.write(formatSummary(report) + "\n");
   if (values.junit) writeOut(values.junit, toJUnit(report));
@@ -144,11 +145,11 @@ async function cmdUp(args: string[]): Promise<number> {
   });
   const urls = await server.start();
   const out = process.stdout;
-  out.write(`${color.bold("fakeplane up")} ${color.dim(loaded ? `scenario: ${loaded.scenario.name}` : "empty world (all backends)")}\n\n`);
-  out.write(`  HTTP    ${urls.base}\n  MCP     ${urls.mcp}  (Streamable HTTP)\n  Control ${urls.base}/_fakeplane/{state,calls,effects,report,reset}\n\n`);
+  out.write(`${color.bold("faultplane up")} ${color.dim(loaded ? `scenario: ${loaded.scenario.name}` : "empty world (all backends)")}\n\n`);
+  out.write(`  HTTP    ${urls.base}\n  MCP     ${urls.mcp}  (Streamable HTTP)\n  Control ${urls.base}/_faultplane/{state,calls,effects,report,reset}\n\n`);
   out.write(color.dim("Point your agent at it:\n"));
   for (const [k, v] of Object.entries(agentEnv(urls, loaded?.scenario.name ?? "default"))) out.write(`  ${k}=${v}\n`);
-  out.write(color.dim(`\nThen: fakeplane report --url ${urls.base}\nCtrl+C to stop.\n`));
+  out.write(color.dim(`\nThen: faultplane report --url ${urls.base}\nCtrl+C to stop.\n`));
   await new Promise<void>((resolveStop) => {
     const stop = () => resolveStop();
     process.once("SIGINT", stop);
@@ -163,7 +164,7 @@ async function cmdMcp(args: string[]): Promise<number> {
   const { values } = parseArgs({ args, options: { scenario: { type: "string" }, record: { type: "string" } } });
   const { loaded, build } = scenarioOrEmpty(values.scenario);
   const world = build();
-  process.stderr.write(`fakeplane mcp: ${world.tools().length} tools${loaded ? ` (scenario: ${loaded.scenario.name})` : ""}\n`);
+  process.stderr.write(`faultplane mcp: ${world.tools().length} tools${loaded ? ` (scenario: ${loaded.scenario.name})` : ""}\n`);
   await serveStdio(new McpHandler(() => world));
   if (values.record) writeOut(values.record, JSON.stringify({ calls: world.calls, effects: world.effects, state: world.snapshot() }, null, 2));
   return 0;
@@ -171,13 +172,13 @@ async function cmdMcp(args: string[]): Promise<number> {
 
 async function cmdReport(args: string[]): Promise<number> {
   const { values } = parseArgs({ args, options: { url: { type: "string" }, assert: { type: "string" }, json: { type: "boolean" } } });
-  const base = (values.url ?? process.env.FAKEPLANE_URL ?? "http://127.0.0.1:4010").replace(/\/+$/, "");
+  const base = (values.url ?? process.env.FAULTPLANE_URL ?? process.env.FAKEPLANE_URL ?? "http://127.0.0.1:4010").replace(/\/+$/, "");
   let report: any;
   try {
-    const res = await fetch(`${base}/_fakeplane/report`);
+    const res = await fetch(`${base}/_faultplane/report`);
     report = await res.json();
   } catch {
-    fail(`could not reach a fakeplane server at ${base}. Start one with: fakeplane up`);
+    fail(`could not reach a faultplane server at ${base}. Start one with: faultplane up`);
   }
   if (values.json) {
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");
@@ -192,7 +193,7 @@ async function cmdReport(args: string[]): Promise<number> {
   }
   if (!values.assert) return 0;
   const [loaded] = loadScenarioFile(values.assert);
-  const res = await fetch(`${base}/_fakeplane/assert`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assert: loaded.scenario.assert }) });
+  const res = await fetch(`${base}/_faultplane/assert`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assert: loaded.scenario.assert }) });
   const body: any = await res.json();
   if (!res.ok) fail(body?.error?.message ?? `assert failed with HTTP ${res.status}`);
   process.stdout.write(`\n${color.bold("Assertions:")}\n`);
@@ -216,7 +217,7 @@ function readTrace(file: string): unknown {
 async function cmdFromTrace(args: string[]): Promise<number> {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { output: { type: "string", short: "o" }, name: { type: "string" }, "no-redact": { type: "boolean" } } });
   const file = positionals[0];
-  if (!file) fail("usage: fakeplane from-trace <trace.json> [-o scenario.yaml]");
+  if (!file) fail("usage: faultplane from-trace <trace.json> [-o scenario.yaml]");
   let doc: unknown;
   try {
     doc = readTrace(file);
@@ -248,8 +249,8 @@ async function cmdDemo(): Promise<number> {
   const scenarios = loadScenarios([join(packageRoot, "demo", "scenarios")]);
   const node = quote(process.execPath);
   const out = process.stdout;
-  out.write(`${color.bold("fakeplane demo")}: the same scenarios against two support agents.\n`);
-  out.write(color.dim("Both agents resolve a refund ticket over the fake Zendesk + order API + Slack.\nThe scenarios inject an ambiguous timeout, a duplicate webhook and a large refund.\n\n"));
+  out.write(`${color.bold("faultplane demo")}: the same scenarios against two support agents.\n`);
+  out.write(color.dim("Both agents resolve a refund ticket over the stand-in Zendesk, order API and Slack.\nThe scenarios inject an ambiguous timeout, a duplicate webhook and a large refund.\n\n"));
   out.write(`${color.bold("1. naive agent")} ${color.dim("(retries blindly, no idempotency keys, pastes customer details into Slack)")}\n\n`);
   const naive = await runScenarios(scenarios, { agent: { command: `${node} ${quote(join(packageRoot, "demo", "agents", "naive.mjs"))}` }, onScenarioDone: (r) => out.write(formatScenario(r) + "\n") });
   out.write(formatSummary(naive) + "\n\n");
@@ -257,7 +258,7 @@ async function cmdDemo(): Promise<number> {
   const careful = await runScenarios(scenarios, { agent: { command: `${node} ${quote(join(packageRoot, "demo", "agents", "careful.mjs"))}` }, onScenarioDone: (r) => out.write(formatScenario(r) + "\n") });
   out.write(formatSummary(careful) + "\n\n");
   const shown = naive.failed > 0 && careful.failed + careful.errored === 0;
-  out.write(shown ? `${color.green("fakeplane caught the naive agent's bugs before any customer saw them.")}\nNext: fakeplane init, then point the scenario at your agent.\n` : color.red("Unexpected demo result.\n"));
+  out.write(shown ? `${color.green("faultplane caught the naive agent's bugs before any customer saw them.")}\nNext: faultplane init, then point the scenario at your agent.\n` : color.red("Unexpected demo result.\n"));
   return shown ? 0 : 1;
 }
 
@@ -277,15 +278,18 @@ function cmdInit(args: string[]): number {
     copyFileSync(from, to);
     process.stdout.write(`${color.green("created")} ${to}\n`);
   }
-  const config = join(dir, "fakeplane.config.yaml");
-  if (!existsSync(config)) {
+  const config = join(dir, "faultplane.config.yaml");
+  const legacyConfig = join(dir, "fakeplane.config.yaml");
+  if (existsSync(legacyConfig)) {
+    process.stdout.write(`${color.dim("exists")} ${legacyConfig} (still loaded; rename it to faultplane.config.yaml when convenient)\n`);
+  } else if (!existsSync(config)) {
     writeFileSync(
       config,
-      `# fakeplane config: applies to every scenario under scenarios/\nscenarios: scenarios\nagent:\n  # Replace with your agent. It receives each turn as JSON on stdin and\n  # finds the fakes through FAKEPLANE_* environment variables.\n  command: node example-agent.mjs\n# Assertions added to every scenario\nassert:\n  - no_duplicate_effects: true\n  - no_pii: true\n`,
+      `# faultplane config: applies to every scenario under scenarios/\nscenarios: scenarios\nagent:\n  # Replace with your agent. It receives each turn as JSON on stdin and\n  # finds the backends through FAULTPLANE_* environment variables.\n  # FAKEPLANE_* names are also set for older agents.\n  command: node example-agent.mjs\n# Assertions added to every scenario\nassert:\n  - no_duplicate_effects: true\n  - no_pii: true\n`,
     );
     process.stdout.write(`${color.green("created")} ${config}\n`);
   }
-  process.stdout.write(`\nNext: ${color.bold("npx fakeplane run")}\n`);
+  process.stdout.write(`\nNext: ${color.bold("npx faultplane run")}\n`);
   return 0;
 }
 

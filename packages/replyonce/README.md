@@ -2,7 +2,7 @@
 
 **Stop your agent from replying, refunding or ticketing twice.**
 
-> replyonce lives in the [fakeplane monorepo](https://github.com/shmindmaster/fakeplane/tree/main/packages/replyonce), alongside fakeplane and the other packages.
+> replyonce lives in the [faultplane monorepo](https://github.com/shmindmaster/faultplane/tree/main/packages/replyonce), alongside faultplane and the other packages.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 

@@ -1,0 +1,6 @@
+fakeplane (renamed to faultplane)
+Copyright 2026 Sarosh Hussain
+
+This product is licensed under the Apache License, Version 2.0. See LICENSE.
+It contains no code of its own beyond a thin entry point that loads faultplane
+(https://github.com/shmindmaster/faultplane), which carries its own NOTICE.

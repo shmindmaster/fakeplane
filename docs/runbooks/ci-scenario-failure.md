@@ -5,7 +5,7 @@ Decide which of three things is wrong before changing anything.
 
 ## 1. Is it the agent?
 
-Read the failure lines. fakeplane reports the effect it found and the effect it
+Read the failure lines. faultplane reports the effect it found and the effect it
 expected, with counts:
 
 ```text
@@ -29,7 +29,7 @@ written for, and the fix belongs in the agent.
 ## 3. Is it the fake?
 
 A fake that lost state between calls, or returned a different shape than the real
-API, is a fakeplane bug. Reduce it to two curl calls against `fakeplane up` and
+API, is a faultplane bug. Reduce it to two curl calls against `faultplane up` and
 open an issue with both.
 
 ## Do not

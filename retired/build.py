@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = "https://github.com/shmindmaster/fakeplane"
+REPO = "https://github.com/shmindmaster/faultplane"
 
 CREWSCORE_OLD, CREWSCORE_NEW = "0.6.14", "0.6.15"
 CREWSCORE_SHA256 = "8baea9b4514571860729783c179747e447f050eed92e1d9c2f08a59b5e3b6a00"

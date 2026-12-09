@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // An MCP-native agent using the official MCP TypeScript SDK. The decision logic
 // is scripted (no LLM) so it runs anywhere; swap in your model loop. What
-// matters is the wiring: connect to FAKEPLANE_MCP_URL like any MCP server.
+// matters is the wiring: connect to FAULTPLANE_MCP_URL like any MCP server.
 //
 //   npm install @modelcontextprotocol/sdk
-//   npx fakeplane run examples/scenarios --agent "node examples/mcp-client/agent.mjs"
+//   npx faultplane run examples/scenarios --agent "node examples/mcp-client/agent.mjs"
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -14,7 +14,7 @@ for await (const chunk of process.stdin) raw += chunk;
 const turn = JSON.parse(raw);
 
 const client = new Client({ name: "example-mcp-agent", version: "0.1.0" });
-await client.connect(new StreamableHTTPClientTransport(new URL(process.env.FAKEPLANE_MCP_URL)));
+await client.connect(new StreamableHTTPClientTransport(new URL(process.env.FAULTPLANE_MCP_URL)));
 const call = async (name, args) => {
   const r = await client.callTool({ name, arguments: args });
   const text = r.content.map((c) => c.text ?? "").join("");

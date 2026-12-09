@@ -1,4 +1,4 @@
-# fakeplane
+# faultplane
 
 Stateful fakes of Zendesk, Slack, Linear, and HTTP/JSON for testing agents.
 TypeScript package under `src/`. Scenarios live in YAML. There is no

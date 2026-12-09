@@ -1,7 +1,7 @@
 # Product
 
 Scope and intent live in [../PRODUCT.md](../PRODUCT.md); this directory is for
-material about what fakeplane is for and who it is for, kept separate from how it
+material about what faultplane is for and who it is for, kept separate from how it
 is built.
 
 Belongs here: what problem is being solved, what is deliberately out of scope,

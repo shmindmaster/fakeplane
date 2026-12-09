@@ -6,7 +6,7 @@ below.
 
 ## Next
 
-- **Adapters so other eval toolchains can depend on fakeplane.** A provider for
+- **Adapters so other eval toolchains can depend on faultplane.** A provider for
   promptfoo, a solver for `inspect_ai`, and a documented way to use the fakes
   from the Vercel AI SDK. Trigger: a request from someone already running one of
   those, so the adapter matches the shape they need instead of a guess.
@@ -30,7 +30,7 @@ below.
 
 ## Not planned
 
-- Becoming a record/replay proxy. fakeplane keeps state on purpose; freezing
+- Becoming a record/replay proxy. faultplane keeps state on purpose; freezing
   responses is the problem it exists to avoid.
 - A hosted service. The value is that nothing leaves your machine.
 - Assertion DSL beyond the current YAML scenarios. `assert` on effects, calls

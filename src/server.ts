@@ -5,12 +5,15 @@ import type { Backend, HttpReply, HttpRequestInfo, HttpRoute, World } from "./wo
 import { ApiError } from "./types.js";
 import { VERSION } from "./version.js";
 
+/** Control API prefixes. `/_fakeplane` is kept as an alias for clients written against fakeplane 0.1.x. */
+export const CONTROL_PREFIXES = ["/_faultplane", "/_fakeplane"] as const;
+
 const MAX_BODY = 5 * 1024 * 1024;
 
 export interface ControlHooks {
   /** Rebuild the world from its seed. */
   reset?: () => World;
-  /** Evaluate assertions against the current world (used by `fakeplane report --assert`). */
+  /** Evaluate assertions against the current world (used by `faultplane report --assert`). */
   assert?: (world: World, assertions: unknown[]) => unknown | Promise<unknown>;
   /** Apply a user turn to the world and return the event the agent would receive. */
   injectTurn?: (world: World, turn: Record<string, unknown>) => unknown;
@@ -48,7 +51,7 @@ export class FakeServer {
   async start(): Promise<ServerUrls> {
     this.server = createServer((req, res) => {
       this.handle(req, res).catch((err) => {
-        if (!res.headersSent) sendJson(res, 500, { error: { code: "fakeplane_error", message: err instanceof Error ? err.message : String(err) } });
+        if (!res.headersSent) sendJson(res, 500, { error: { code: "faultplane_error", legacy_code: "fakeplane_error", message: err instanceof Error ? err.message : String(err) } });
         else res.end();
       });
     });
@@ -77,15 +80,15 @@ export class FakeServer {
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const url = new URL(req.url ?? "/", "http://fakeplane.local");
+    const url = new URL(req.url ?? "/", "http://faultplane.local");
     let path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
     const method = (req.method ?? "GET").toUpperCase();
     const query: Record<string, string> = Object.fromEntries(url.searchParams);
     const body = await readBody(req);
 
-    if (path === "/_fakeplane" || path.startsWith("/_fakeplane/")) return this.control(method, path.slice("/_fakeplane".length) || "/", body, res);
+    for (const prefix of CONTROL_PREFIXES) if (path === prefix || path.startsWith(prefix + "/")) return this.control(method, path.slice(prefix.length) || "/", body, res);
     if (path === "/mcp") return this.handleMcp(method, body, res);
-    if (path === "/") return sendJson(res, 200, { name: "fakeplane", version: VERSION, scenario: this.world.scenario, urls: this.urls() });
+    if (path === "/") return sendJson(res, 200, { name: "faultplane", version: VERSION, scenario: this.world.scenario, urls: this.urls() });
 
     if (path.endsWith(".json")) path = path.slice(0, -5);
     const reqInfo = (p: string, params: Record<string, string> = {}): HttpRequestInfo => ({ method, path: p, params, query, body, headers: req.headers });
@@ -106,7 +109,7 @@ export class FakeServer {
       const reply = await this.tryBackend(backend, routes, reqInfo(path), req, false);
       if (reply) return this.send(res, reply);
     }
-    sendJson(res, 404, { error: { code: "no_route", message: `fakeplane has no fake for ${method} ${path}` } });
+    sendJson(res, 404, { error: { code: "no_route", message: `faultplane has no route for ${method} ${path}` } });
   }
 
   private async tryBackend(backend: Backend, routes: HttpRoute[], info: HttpRequestInfo, req: IncomingMessage, allowCustom = true): Promise<HttpReply | undefined> {

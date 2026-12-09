@@ -2,7 +2,7 @@
 
 **We scored 356 real agent system prompts against 23 written safeguards. The best states 8.** This directory holds the per-prompt scores, the script that re-runs the study from pinned sources, and `prompt-safeguards`, a linter that scores your own system prompt the same way: offline, no model, no API key.
 
-> prompt-safeguards lives in the [fakeplane monorepo](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards), alongside fakeplane and the other packages.
+> prompt-safeguards lives in the [faultplane monorepo](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards), alongside faultplane and the other packages.
 
 ```text
 uvx prompt-safeguards system_prompt.md
@@ -26,7 +26,7 @@ Stay within the token budget for each task.
 
 raises it to 20/100, higher than 75 of the 83 production agent prompts in the study. A sentence in a prompt is a request, not a control: put the same rules in code too.
 
-> prompt-safeguards lives in the [fakeplane monorepo](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards), alongside fakeplane and the other packages.
+> prompt-safeguards lives in the [faultplane monorepo](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards), alongside faultplane and the other packages.
 
 ![Share of prompts whose text states each of 23 safeguards: 83 production agents vs 273 GPT Store prompts](figures/controls-by-source.svg)
 
@@ -56,7 +56,7 @@ The four rows in the table above are cheap to add to your own agent's instructio
 The same rules ship as a command-line linter, a GitHub Action and a browser demo. Your prompt gets the score it would have had in the study and how it ranks against the 356 prompts in it. From version 1.1.0 the CLI and the Action also give a sentence to add for each safeguard it leaves out; pin the Action to `prompt-safeguards-v1.1.0` or later to get it, as the example below does.
 
 - **CLI:** `uvx prompt-safeguards system_prompt.md --require human_gate.approval_required` (or `pip install prompt-safeguards`)
-- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.1.0` with `files: "prompts/**/*.md"`
+- **GitHub Action:** `uses: shmindmaster/faultplane/packages/safeguards@prompt-safeguards-v1.1.0` with `files: "prompts/**/*.md"`
 - **Browser:** https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer
 
 Point it at the system prompt your agent runs with. Repository instruction files such as `AGENTS.md` and `CLAUDE.md` are a different genre: the linter labels them by file name and says a low score there is expected. `--min-score` and `--require` still apply to them.
@@ -104,7 +104,7 @@ docker compose run --build --rm score   # fetch, re-score, and confirm every com
 
 ## Cite
 
-> Hussain, S. (2026). *Agent prompt safeguards 2026: written safeguards in 356 AI system prompts* (Version 1.0.0) [Data set]. https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards
+> Hussain, S. (2026). *Agent prompt safeguards 2026: written safeguards in 356 AI system prompts* (Version 1.0.0) [Data set]. https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards
 
 See [`CITATION.cff`](CITATION.cff). Write-up: [What 356 AI system prompts write down](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down).
 

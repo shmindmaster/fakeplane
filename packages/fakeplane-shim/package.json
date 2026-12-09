@@ -1,0 +1,47 @@
+{
+  "name": "fakeplane",
+  "version": "0.2.1",
+  "description": "fakeplane is now faultplane. This final release installs faultplane and keeps the fakeplane command working. Install faultplane directly: npm i faultplane",
+  "license": "Apache-2.0",
+  "author": "Sarosh Hussain (https://saroshhussain.com)",
+  "homepage": "https://github.com/shmindmaster/faultplane#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shmindmaster/faultplane.git",
+    "directory": "packages/fakeplane-shim"
+  },
+  "bugs": {
+    "url": "https://github.com/shmindmaster/faultplane/issues"
+  },
+  "keywords": [
+    "faultplane",
+    "fakeplane"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "fakeplane": "bin/fakeplane.js"
+  },
+  "files": [
+    "bin",
+    "index.js",
+    "index.d.ts",
+    "NOTICE",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "faultplane": "^0.2.0"
+  }
+}

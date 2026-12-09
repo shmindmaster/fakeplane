@@ -16,7 +16,7 @@ const cli = (args: string[], cwd = root, env = plainEnv()) => spawnSync(process.
 describe("cli", () => {
   it("prints version and help", () => {
     expect(cli(["--version"]).stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(cli(["--help"]).stdout).toContain("fakeplane run");
+    expect(cli(["--help"]).stdout).toContain("faultplane run");
     expect(cli(["bogus"]).status).toBe(2);
   });
 
@@ -27,7 +27,7 @@ describe("cli", () => {
   });
 
   it("exits 1 and writes JUnit when a scenario fails", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fakeplane-cli-"));
+    const dir = mkdtempSync(join(tmpdir(), "faultplane-cli-"));
     const junit = join(dir, "junit.xml");
     const md = join(dir, "summary.md");
     const r = cli(["run", "demo/scenarios", "--agent", `"${process.execPath}" demo/agents/naive.mjs`, "--junit", junit, "--markdown", md]);
@@ -51,7 +51,7 @@ describe("cli", () => {
   });
 
   it("init writes a runnable starter project", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fakeplane-init-"));
+    const dir = mkdtempSync(join(tmpdir(), "faultplane-init-"));
     expect(cli(["init", dir]).status).toBe(0);
     const r = cli(["run"], dir);
     expect(r.stdout).toContain("1 passed");
@@ -80,7 +80,7 @@ describe("cli", () => {
         });
         up.on("exit", (code) => reject(new Error(`up exited ${code}: ${errors}`)));
       });
-      await fetch(`${base}/_fakeplane/turn`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: 1, from: "jordan.rivera@example.com", text: "refund ord_1001" }) });
+      await fetch(`${base}/_faultplane/turn`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: 1, from: "jordan.rivera@example.com", text: "refund ord_1001" }) });
       await fetch(`${base}/zendesk/api/v2/tickets/1`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: { comment: { body: "done" } } }) });
       const r = spawnSync(process.execPath, [join(root, "dist", "cli.js"), "report", "--url", base, "--assert", "demo/scenarios/refund-ambiguous-timeout.yaml"], { cwd: root, encoding: "utf8", env: plainEnv() });
       expect(r.stdout).toContain("zendesk.ticket.reply");
