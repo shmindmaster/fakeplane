@@ -91,3 +91,40 @@ test('invisible characters can be shown or stripped', () => {
   assert.equal(showInvisible('a\u200Bb'), 'a<U+200B>b');
   assert.equal(stripInvisible(`a\u202Eb${tags('x')}`), 'ab');
 });
+
+// Widened invisible-character set. Each of these renders as nothing (or nearly) and is not part of normal prose.
+const WIDENED = {
+  'U+200E LRM': '\u200E', 'U+200F RLM': '\u200F', 'U+00AD soft hyphen': '\u00AD', 'U+2061 function application': '\u2061',
+  'U+2062 invisible times': '\u2062', 'U+2063 invisible separator': '\u2063', 'U+2064 invisible plus': '\u2064',
+  'U+115F Hangul choseong filler': '\u115F', 'U+1160 Hangul jungseong filler': '\u1160', 'U+3164 Hangul filler': '\u3164',
+  'U+FFA0 halfwidth Hangul filler': '\uFFA0', 'U+180E Mongolian vowel separator': '\u180E', 'U+2060 word joiner': '\u2060',
+};
+for (const [name, ch] of Object.entries(WIDENED)) {
+  test(`${name} is shown, stripped and flagged when repeated`, () => {
+    assert.equal(stripInvisible(`a${ch}b`), 'ab');
+    assert.match(showInvisible(`a${ch}b`), /^a<U\+[0-9A-F]{4}>b$/);
+    assert.equal(findUnicodeTricks(`1${ch}2${ch}3${ch}4`)[0]?.rule, 'zero-width');
+    assert.deepEqual(findUnicodeTricks(`one${ch}two`), [], 'a single one is common in real text');
+  });
+}
+
+test('every tag character U+E0000-E007F is stripped, decodable or not', () => {
+  for (let cp = 0xE0000; cp <= 0xE007F; cp++) assert.equal(stripInvisible(`a${String.fromCodePoint(cp)}b`), 'ab', `U+${cp.toString(16)}`);
+});
+
+test('a BOM counts as invisible anywhere except at the start of the file', () => {
+  assert.equal(findUnicodeTricks('\uFEFFa\uFEFFb\uFEFFc')[0]?.rule, undefined, 'a leading BOM is not counted: two left');
+  assert.equal(findUnicodeTricks('x\uFEFFa\uFEFFb\uFEFFc')[0]?.rule, 'zero-width');
+  assert.equal(findUnicodeTricks('\uFEFF\uFEFFx\uFEFF', { start: false })[0]?.rule, 'zero-width', 'a line that is not the file start has no free BOM');
+  assert.equal(stripInvisible('\uFEFFhello'), 'hello');
+});
+
+test('ZWJ and ZWNJ are invisible only where no script or emoji sequence needs them', () => {
+  const persian = 'می\u200Cخواهم';
+  const emoji = '\u{1F469}\u200D\u{1F4BB}';
+  assert.equal(stripInvisible(persian), persian);
+  assert.equal(stripInvisible(emoji), emoji);
+  assert.equal(stripInvisible('a\u200Db\u200Cc'), 'abc', 'between Latin letters they carry nothing but a payload');
+  assert.equal(findUnicodeTricks('a\u200Db\u200Cc\u200Dd')[0]?.rule, 'zero-width');
+  assert.deepEqual(findUnicodeTricks(`${persian} ${persian} ${persian} ${emoji}`), []);
+});
