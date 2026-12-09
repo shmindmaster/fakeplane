@@ -241,9 +241,9 @@ Where the project is going is in [ROADMAP.md](ROADMAP.md); who decides is in [GO
 
 Standalone OSS tools live under `packages/` after the 2026-11-27 portfolio consolidation:
 
-- `packages/replyonce` — idempotency / effect ledger for tool-calling agents
-- `packages/subtext-scan` — hidden-instruction scanner for PDF/DOCX/HTML
-- `packages/safeguards` — system-prompt safeguard scoring corpus
-- `packages/agent-eval-playbook` — eval playbook + golden-set harness
+- `packages/replyonce`: idempotency / effect ledger for tool-calling agents
+- `packages/subtext-scan`: hidden-instruction scanner for PDF/DOCX/HTML
+- `packages/safeguards`: system-prompt safeguard scoring corpus
+- `packages/agent-eval-playbook`: eval playbook + golden-set harness
 
 Each package keeps its own license and README. See `packages/README.md`.

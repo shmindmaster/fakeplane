@@ -1,8 +1,8 @@
 {
   "name": "faultplane",
   "mcpName": "io.github.shmindmaster/faultplane",
-  "version": "0.2.0",
-  "description": "Know your agent works before your customers find out it doesn't. Stateful stand-in Zendesk, Slack, Linear and HTTP backends (HTTP + MCP) that inject real failure modes, assert on side effects and block bad releases in CI.",
+  "version": "0.2.1",
+  "description": "Replay timeouts that committed, 429s and duplicate webhooks against your agent. Fail the build when it replies twice.",
   "license": "Apache-2.0",
   "author": "Sarosh Hussain (https://saroshhussain.com)",
   "homepage": "https://github.com/shmindmaster/faultplane#readme",
@@ -14,12 +14,12 @@
     "url": "https://github.com/shmindmaster/faultplane/issues"
   },
   "keywords": [
-    "ai-agents",
-    "evals",
-    "agent-testing",
     "fault-injection",
-    "chaos-testing",
+    "test-harness",
+    "evals",
     "mcp",
+    "ai-agents",
+    "agent-testing",
     "model-context-protocol",
     "zendesk",
     "slack",
