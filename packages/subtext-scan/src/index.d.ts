@@ -149,7 +149,7 @@ export function exceeds(result: Pick<ScanResult, 'findings'>, threshold?: Severi
 export function summarize(findings: Finding[]): ScanResult['summary'];
 export function detectFormat(bytes: Uint8Array, name?: string): Format | null;
 export function findInstructionPhrases(text: string): PhraseHit[];
-export function findUnicodeTricks(text: string, where?: { page?: number | null; bbox?: Finding['bbox']; location?: Record<string, unknown> }): Finding[];
+export function findUnicodeTricks(text: string, where?: { page?: number | null; bbox?: Finding['bbox']; location?: Record<string, unknown>; start?: boolean }): Finding[];
 /** Replace invisible format characters with <U+XXXX> so they can be seen. */
 export function showInvisible(text: string): string;
 /** Remove invisible format characters (tag characters, bidi controls, zero-width characters). */

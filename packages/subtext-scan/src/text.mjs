@@ -11,6 +11,6 @@ export function scanText(source) {
     page: null, bbox: null, text: preview(lines.slice(first, last + 1).join(' ')), phrases: ids,
     location: { line: first + 1, ...(last !== first ? { through_line: last + 1 } : {}) },
   }));
-  lines.forEach((l, i) => findings.push(...findUnicodeTricks(l, { location: { line: i + 1 } })));
+  lines.forEach((l, i) => findings.push(...findUnicodeTricks(l, { location: { line: i + 1 }, start: i === 0 })));
   return { pages: null, findings, attachments: [], text };
 }
