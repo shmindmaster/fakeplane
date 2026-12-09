@@ -11,6 +11,6 @@ Full tables are in [RESULTS.md](RESULTS.md). Limits are in [DATA.md](DATA.md).
 
 The study was first run with an earlier, now-archived prompt-scoring tool. Every per-prompt score and every summary statistic matches that tool. This repository adds the upstream path, source URL, and content hashes, and it corrects the source licence notes.
 
-Citation: Hussain, S. (2026). *Agent prompt safeguards 2026: written safeguards in 356 AI system prompts* (Version 1.0.0) [Data set]. https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards
+Citation: Hussain, S. (2026). *Agent prompt safeguards 2026: written safeguards in 356 AI system prompts* (Version 1.0.0) [Data set]. https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards
 
 Write-up: https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down

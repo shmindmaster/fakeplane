@@ -31,12 +31,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shmindmaster/fakeplane.git",
+    "url": "git+https://github.com/shmindmaster/faultplane.git",
     "directory": "packages/subtext-scan"
   },
-  "homepage": "https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan#readme",
+  "homepage": "https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan#readme",
   "bugs": {
-    "url": "https://github.com/shmindmaster/fakeplane/issues"
+    "url": "https://github.com/shmindmaster/faultplane/issues"
   },
   "keywords": [
     "prompt-injection",

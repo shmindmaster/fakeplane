@@ -3,7 +3,7 @@
 | Path | Owns |
 | --- | --- |
 | `src/backends/` | Zendesk, Slack, Linear, generic collections and routes |
-| `src/server.ts` | HTTP server and `/_fakeplane` control endpoints |
+| `src/server.ts` | HTTP server and `/_faultplane` control endpoints |
 | `src/mcp.ts` | MCP tools over the same operations |
 | `src/runner.ts` | Seed, turns, faults, assertions |
 | `src/world.ts` | The mutable state the fakes share |

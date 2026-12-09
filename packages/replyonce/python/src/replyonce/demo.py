@@ -283,7 +283,7 @@ def format_report(without: Stats, with_: Stats) -> str:
     elif with_.faults.get("lateSettle"):
         verdict = "  Duplicates happened after this host stalled past pending_ttl_ms (see lateSettle): the limit described in the README."
     else:
-        verdict = "  Duplicates remained with replyonce. Please report this: https://github.com/shmindmaster/fakeplane/issues"
+        verdict = "  Duplicates remained with replyonce. Please report this: https://github.com/shmindmaster/faultplane/issues"
     return "\n".join([
         f"replyonce demo: {without.conversations} simulated support conversations under injected faults",
         f"  without: {faults(without.faults)}",

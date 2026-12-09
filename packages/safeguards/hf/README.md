@@ -42,7 +42,7 @@ configs:
 
 **Which safeguards do real AI system prompts write down?** This dataset scores 356 publicly collected system prompts against 23 written safeguards. 83 are prompts behind production agent products and 273 are GPT Store prompts.
 
-[**Score your own prompt in the browser →**](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer) · [Code and re-run script](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards) · Write-up: [4 Safeguards to Add to Your AI Agent's Instructions This Week, From 356 Real System Prompts](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down)
+[**Score your own prompt in the browser →**](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer) · [Code and re-run script](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards) · Write-up: [4 Safeguards to Add to Your AI Agent's Instructions This Week, From 356 Real System Prompts](https://saroshhussain.com/blog/what-356-ai-system-prompts-write-down)
 
 Built by **Sarosh Hussain**, CTO & Principal AI Architect: [saroshhussain.com](https://saroshhussain.com) · [GitHub](https://github.com/shmindmaster) · [LinkedIn](https://www.linkedin.com/in/saroshhussain)
 
@@ -142,7 +142,7 @@ Two tables. The Hub's row count (379) adds them together: 356 prompt rows plus 2
 2. **Filter.** Every `.txt` file in the production collection and every `.md` file under `prompts/` in the GPT Store collection. README and license files, and files under 20 words, are skipped. JSON tool schemas are not scored.
 3. **Score.** Case-insensitive regular expressions for 23 safeguards in 8 groups. A group's score is the share of its safeguards the text states (0–100). A prompt's score is the mean of the 8 group scores, rounded down. No model and no hand labels.
 4. **Test.** Cliff's δ with a permutation test and a bootstrap interval (10,000 iterations each, fixed seeds). For the five safeguards no prompt states, looser probe patterns find at most 2 of 356, so the gap is in the prompts more than in the rules.
-5. **Reproduce.** `docker compose run --build --rm score` in [the source folder](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards) refetches both collections, re-scores them and fails if any committed file differs. The run also fails if prompt text would leak into an output.
+5. **Reproduce.** `docker compose run --build --rm score` in [the source folder](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards) refetches both collections, re-scores them and fails if any committed file differs. The run also fails if prompt text would leak into an output.
 
 [METHODOLOGY.md](METHODOLOGY.md) has the full scoring and statistics.
 
@@ -174,7 +174,7 @@ The rules that built this dataset also ship as a linter. A prompt you score gets
 
 - **Browser:** [shmindmaster/prompt-safeguards-scorer](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer). Paste a prompt and get a score, the safeguards it states and the ones it leaves out. Nothing is stored.
 - **CLI:** `uvx prompt-safeguards system_prompt.md --require human_gate.approval_required`. For each safeguard the prompt leaves out, it prints a sentence you can add.
-- **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.1.0` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
+- **GitHub Action:** `uses: shmindmaster/faultplane/packages/safeguards@prompt-safeguards-v1.1.0` with `files: "prompts/**/*.md"` and an optional `min-score` or `require` gate.
 
 ## License and citation
 
@@ -188,7 +188,7 @@ Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: Apache-2.
   version      = {1.0.0},
   publisher    = {Hugging Face},
   howpublished = {\url{https://huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026}},
-  note         = {Code: \url{https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards}}
+  note         = {Code: \url{https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards}}
 }
 ```
 

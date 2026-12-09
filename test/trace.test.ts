@@ -71,7 +71,7 @@ describe("traceToScenario", () => {
   });
 
   it("produces a scenario that reproduces the incident and passes once the agent is fixed", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "fakeplane-trace-"));
+    const dir = mkdtempSync(join(tmpdir(), "faultplane-trace-"));
     const { yaml } = traceToScenario(parseTrace(fixture("otlp-duplicate-refund.json")));
     writeFileSync(join(dir, "regression.yaml"), yaml);
     const agent = (fixed: boolean) => `

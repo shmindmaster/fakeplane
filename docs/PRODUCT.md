@@ -6,11 +6,11 @@ faults (timeouts that actually committed, 429s, duplicate webhooks), and
 assert on the side effects: one reply, no refund above a limit, no customer
 contact details in Slack.
 
-Record/replay tools freeze responses. fakeplane keeps state. A ticket you
+Record/replay tools freeze responses. faultplane keeps state. A ticket you
 update stays updated. A reply that timed out is still on the ticket when
 the agent reads it back.
 
-The name was chosen on 2026-10-23 because `fakeplane` was free on npm, PyPI,
+The name was chosen on 2026-10-23 because `faultplane` was free on npm, PyPI,
 and GitHub. The backends are fakes, and the name says so. "Plane" is the
 layer the agent operates in. The name stays out of the record/replay space
 on purpose.

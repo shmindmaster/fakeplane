@@ -2,7 +2,7 @@
 
 A library, a CLI, and a GitHub Action. Not a hosted service.
 
-- The public npm package is [`fakeplane`](https://www.npmjs.com/package/fakeplane). Run it with `npx -y fakeplane`.
+- The public npm package is [`faultplane`](https://www.npmjs.com/package/faultplane). Run it with `npx -y faultplane`.
 - A new version is published through `.github/workflows/release.yml` when a new
   `v*` tag matches the package version. npm versions are immutable. A documentation
   change on `main` does not require a tag or package release.
@@ -11,7 +11,7 @@ A library, a CLI, and a GitHub Action. Not a hosted service.
   publishing when the packed contents are identical, and fails when they differ.
 - The workflow signs in through npm trusted publishing. The package's trusted
   publisher on npmjs.com is GitHub Actions, user `shmindmaster`, repository
-  `fakeplane`, workflow `release.yml`, no environment, with direct `npm publish`
+  `faultplane`, workflow `release.yml`, no environment, with direct `npm publish`
   allowed. A new trusted publisher expires unless it publishes within 2 days.
 - Monorepo packages use prefixed tags and never the bare `v*` tag: `replyonce-v<version>` and
   `subtext-scan-v<version>` (`publish-npm-packages.yml`), `replyonce-py-v<version>` and

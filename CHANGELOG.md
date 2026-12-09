@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 (2026-12-09)
+
+fakeplane is now **faultplane**. Upgrade with `npm i faultplane`. Nothing you already run has to change.
+
+- The npm package, the CLI, the GitHub repository (`shmindmaster/faultplane`) and the MCP registry entry (`io.github.shmindmaster/faultplane`) use the new name. The old repository URL redirects.
+- Both `faultplane` and `fakeplane` commands are installed and run the same CLI.
+- Agents get `FAULTPLANE_*` environment variables (URL, MCP_URL, ZENDESK_URL, SLACK_URL, LINEAR_URL, GENERIC_URL, SCENARIO, TURN_INDEX, DELIVERY_ID). Every one is also set under its `FAKEPLANE_*` name, and `faultplane report` reads `FAULTPLANE_URL` or `FAKEPLANE_URL`.
+- The control API is served at `/_faultplane/*`. `/_fakeplane/*` keeps working.
+- Config files are found as `faultplane.config.{yaml,yml,json}`, then `fakeplane.config.{yaml,yml,json}`. `faultplane init` leaves an existing `fakeplane.config.yaml` in place.
+- Turn payloads and JSON reports carry the version as both `faultplane` and `fakeplane`. HTTP agents get both `X-Faultplane-Delivery-Id` and `X-Fakeplane-Delivery-Id`.
+- `from-trace` labels native traces `faultplane`; a trace that declares `format: fakeplane` keeps that label.
+- Internal server errors return `code: "faultplane_error"` with `legacy_code: "fakeplane_error"`.
+- The GitHub Action runs `npx faultplane` when `version` is set; pinned `0.1.x` versions still install `fakeplane`. The JUnit default file name stays `fakeplane-junit.xml`.
+- Library: `FaultplaneServer` and the `FaultplaneConfig` type are exported next to the existing `FakeServer` and `FakeplaneConfig` names.
+- The final `fakeplane` npm release (0.2.1) depends on faultplane, keeps the `fakeplane` command working, and is deprecated in favour of faultplane.
+
 ## 0.1.2 (2026-12-08)
 
 - Listed in the MCP registry as `io.github.shmindmaster/fakeplane` (`fakeplane mcp` over stdio). No behaviour change.

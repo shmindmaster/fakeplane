@@ -25,13 +25,13 @@ anywhere, and npm releases carry a provenance attestation.
   `replyonce-py-v<version>`. `.github/workflows/publish-pypi.yml` builds the distribution and
   publishes it through the `pypi` environment.
 - **Trusted publisher settings** (entered once per registry, by the account owner). npm package
-  `replyonce`: GitHub Actions, user `shmindmaster`, repository `fakeplane`, workflow
+  `replyonce`: GitHub Actions, user `shmindmaster`, repository `faultplane`, workflow
   `publish-npm-packages.yml`, no environment. PyPI project `replyonce`: owner `shmindmaster`,
-  repository `fakeplane`, workflow `publish-pypi.yml`, environment `pypi`.
+  repository `faultplane`, workflow `publish-pypi.yml`, environment `pypi`.
 - The two packages are versioned independently in principle; `CHANGELOG.md` says which package
   each entry is for. Past releases are tagged `replyonce-v0.1.2` (npm) and `replyonce-py-v0.2.0`
   (PyPI).
-- Do not push a `v*` tag: at the repository root it releases `fakeplane`.
+- Do not push a `v*` tag: at the repository root it releases `faultplane`.
 
 Rollback of a published version is a new release. Rollback of `main` is
 `git revert`.

@@ -2,7 +2,7 @@
 
 **Catch the instructions hidden in a document before your agent follows them.**
 
-> subtext-scan lives in the [fakeplane monorepo](https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan), alongside fakeplane and the other packages.
+> subtext-scan lives in the [faultplane monorepo](https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan), alongside faultplane and the other packages.
 
 ![subtext-scan flags a hidden 1pt white-on-white instruction in a supplier certificate PDF as HIGH and exits 1](docs/media/subtext-scan-demo.gif)
 
@@ -159,7 +159,7 @@ Check every document you commit. Add this to `.pre-commit-config.yaml`, using th
 
 ```yaml
 repos:
-  - repo: https://github.com/shmindmaster/fakeplane
+  - repo: https://github.com/shmindmaster/faultplane
     rev: <commit-sha-or-tag>
     hooks:
       - id: subtext-scan

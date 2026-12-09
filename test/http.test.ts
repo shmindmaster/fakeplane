@@ -86,9 +86,9 @@ describe("HTTP fakes", () => {
   it("exposes control endpoints", async () => {
     const u = await start({ zendesk: {} });
     await fetch(`${u.zendesk}/api/v2/tickets`);
-    const health = await json(await fetch(`${u.base}/_fakeplane/health`));
+    const health = await json(await fetch(`${u.base}/_faultplane/health`));
     expect(health.body).toMatchObject({ ok: true, calls: 1 });
-    const report = await json(await fetch(`${u.base}/_fakeplane/report`));
+    const report = await json(await fetch(`${u.base}/_faultplane/report`));
     expect(report.body.calls[0]).toMatchObject({ op: "zendesk.ticket.list", transport: "http" });
   });
 });

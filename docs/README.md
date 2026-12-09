@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [README](../README.md) — what fakeplane is and a two-minute demo.
+Start with the [README](../README.md): what faultplane is and a two-minute demo.
 Everything below assumes you have run that once.
 
 ## Using it
@@ -23,7 +23,7 @@ Everything below assumes you have run that once.
 ## Project
 
 - [PRODUCT.md](./PRODUCT.md) — what it is for, and what it refuses to be
-- [naming.md](./naming.md) — why "fakeplane"
+- [naming.md](./naming.md): why "faultplane"
 - [SECURITY.md](./SECURITY.md) — reporting, and the threat model of a stand-in backend
 - [../ROADMAP.md](../ROADMAP.md) · [../GOVERNANCE.md](../GOVERNANCE.md) ·
   [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) · [../CONTRIBUTING.md](../CONTRIBUTING.md)

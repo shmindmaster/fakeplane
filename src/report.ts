@@ -89,7 +89,7 @@ export function toJUnit(report: RunReport): string {
     const caseErrors = cases.filter((c) => c.includes("<error")).length;
     suites.push(`  <testsuite name="${xml(r.name)}" tests="${cases.length}" failures="${caseFailures}" errors="${caseErrors}" time="${(r.durationMs / 1000).toFixed(3)}">\n${cases.join("\n")}\n  </testsuite>`);
   }
-  out.push(`<testsuites name="fakeplane" tests="${tests}" failures="${failures}" errors="${errors}" time="${(report.durationMs / 1000).toFixed(3)}">`);
+  out.push(`<testsuites name="faultplane" tests="${tests}" failures="${failures}" errors="${errors}" time="${(report.durationMs / 1000).toFixed(3)}">`);
   out.push(...suites);
   out.push("</testsuites>");
   return out.join("\n") + "\n";
@@ -97,7 +97,7 @@ export function toJUnit(report: RunReport): string {
 
 export function toMarkdown(report: RunReport): string {
   const icon = (s: string) => (s === "pass" ? "✅" : s === "error" ? "⚠️" : "❌");
-  const lines = [`### fakeplane: ${report.passed}/${report.scenarios.length} scenarios passed`, "", "| | Scenario | Result |", "|---|---|---|"];
+  const lines = [`### faultplane: ${report.passed}/${report.scenarios.length} scenarios passed`, "", "| | Scenario | Result |", "|---|---|---|"];
   for (const r of report.scenarios) {
     const failed = r.shown.assertions.filter((a) => !a.ok);
     const detail = r.shown.error ? `agent error: ${r.shown.error}` : failed.length ? failed.map((a) => `${a.name}: ${a.message}`).join("<br>") : `${r.shown.assertions.length} assertions passed`;

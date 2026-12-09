@@ -1,5 +1,5 @@
 name: Bug report
-description: Something fakeplane did that it should not have, or refused to do.
+description: Something faultplane did that it should not have, or refused to do.
 labels: [bug]
 body:
   - type: markdown
@@ -7,7 +7,7 @@ body:
       value: |
         Two things make this fast to fix: the exact command, and the scenario file
         reduced to what still reproduces it. Please do not paste tokens or
-        customer data — the point of fakeplane is that nothing real has to be in
+        customer data. The point of faultplane is that nothing real has to be in
         the report.
   - type: textarea
     id: what-happened
@@ -35,8 +35,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: fakeplane version
-      description: Output of `npx fakeplane --version`, or the version in package.json.
+      label: faultplane version
+      description: Output of `npx faultplane --version`, or the version in package.json.
     validations:
       required: true
   - type: input
@@ -51,7 +51,7 @@ body:
     attributes:
       label: Which surface
       options:
-        - CLI (`fakeplane run`, `demo`)
+        - CLI (`faultplane run`, `demo`)
         - HTTP fakes
         - MCP fakes
         - GitHub Action

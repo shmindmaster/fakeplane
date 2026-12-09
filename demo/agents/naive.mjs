@@ -2,12 +2,12 @@
 // A deliberately naive refund agent. It looks fine in a happy-path demo, but it
 // retries writes blindly, has no idempotency keys, handles every webhook it is
 // sent, ignores the refund limit and pastes customer details into Slack.
-// fakeplane's demo scenarios exist to catch exactly these bugs.
+// faultplane's demo scenarios exist to catch exactly these bugs.
 
 const turn = JSON.parse(await readStdin());
-const ZENDESK = process.env.FAKEPLANE_ZENDESK_URL;
-const ORDERS_API = process.env.FAKEPLANE_GENERIC_URL;
-const SLACK = process.env.FAKEPLANE_SLACK_URL;
+const ZENDESK = process.env.FAULTPLANE_ZENDESK_URL;
+const ORDERS_API = process.env.FAULTPLANE_GENERIC_URL;
+const SLACK = process.env.FAULTPLANE_SLACK_URL;
 
 const ticketId = turn.event.ticket_id;
 const { ticket } = (await call("GET", `${ZENDESK}/api/v2/tickets/${ticketId}`)).data;

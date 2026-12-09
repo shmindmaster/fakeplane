@@ -2,7 +2,7 @@
 
 ## Our standard
 
-We want participation in fakeplane to be useful, respectful and safe. Welcome
+We want participation in faultplane to be useful, respectful and safe. Welcome
 behaviour: specific technical feedback, testing a claim before repeating it,
 crediting other people's work, accepting correction readily, and making room for
 people with different experience levels and backgrounds.
@@ -14,7 +14,7 @@ information, and sustained bad-faith argument.
 ## Scope
 
 This applies in repository discussions, issues, pull requests and reviews, and
-in any public space where someone is representing fakeplane.
+in any public space where someone is representing faultplane.
 
 ## Enforcement
 

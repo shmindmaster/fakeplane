@@ -1,17 +1,17 @@
-# fakeplane
+# faultplane
 
-[![CI](https://github.com/shmindmaster/fakeplane/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shmindmaster/fakeplane/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/fakeplane.svg)](https://www.npmjs.com/package/fakeplane)
+[![CI](https://github.com/shmindmaster/faultplane/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shmindmaster/faultplane/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/faultplane.svg)](https://www.npmjs.com/package/faultplane)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 
 **Know your agent works before your customers find out it doesn't.**
 
-![A naive support agent fails all three fakeplane scenarios (a refund over the limit, a duplicate reply, a double refund) and a careful agent passes all three](docs/media/fakeplane-demo.gif)
+![A naive support agent fails all three faultplane scenarios (a refund over the limit, a duplicate reply, a double refund) and a careful agent passes all three](docs/media/faultplane-demo.gif)
 
-fakeplane gives your AI agent stateful stand-in versions of the systems it acts on (a Zendesk-style helpdesk, Slack, Linear, and any HTTP/JSON API) over plain HTTP and over MCP. You script the conversation, inject the failures production will throw at it (timeouts that actually committed, 429s, duplicate webhooks), and assert on what the agent **would have done**: exactly one reply, no refund above $100, ticket solved with the right tag, no customer contact details in Slack. It runs in CI and fails the build when the agent regresses. Scenarios run on seeded test records, so no customer data has to leave production to test against it.
+faultplane gives your AI agent stateful stand-in versions of the systems it acts on (a Zendesk-style helpdesk, Slack, Linear, and any HTTP/JSON API) over plain HTTP and over MCP. You script the conversation, inject the failures production will throw at it (timeouts that actually committed, 429s, duplicate webhooks), and assert on what the agent **would have done**: exactly one reply, no refund above $100, ticket solved with the right tag, no customer contact details in Slack. It runs in CI and fails the build when the agent regresses. Scenarios run on seeded test records, so no customer data has to leave production to test against it.
 
 ```text
-$ npx fakeplane run demo/scenarios --agent "node demo/agents/naive.mjs"
+$ npx faultplane run demo/scenarios --agent "node demo/agents/naive.mjs"
 
  FAIL  duplicate webhook and a rate-limited refund
    ✗ exactly one refund despite two webhooks
@@ -34,14 +34,14 @@ Nothing left your machine. Every "send" landed in a stand-in backend that rememb
 
 Most teams test agents against canned responses or not at all, then learn about double replies and wrong refunds from customers. 2026 vendor surveys put the gap plainly: 74% of organisations say they trust their evals, but only 19% have a gate that blocks every bad release ([Harness](https://cms.harness.io/pdf/the-state-of-agentic-dlc-2026.pdf)), and 52% saw a failure after tests passed ([VB Pulse](https://venturebeat.com/vb-pulse-agentic-reliability-and-evals-report)). A study of 25,930 agent episodes found frontier models duplicate a write in 56-74% of episodes when the first attempt's outcome is ambiguous, and report success in 90% of the episodes where they did ([arXiv 2609.29095](https://arxiv.org/html/2609.29095)).
 
-Record/replay tools freeze responses. fakeplane keeps **state**: a ticket you update stays updated, a refund you create shows up in the next lookup, a reply that "timed out" is still on the ticket when the agent reads it back. That is what you need to test retries, idempotency, and multi-step workflows.
+Record/replay tools freeze responses. faultplane keeps **state**: a ticket you update stays updated, a refund you create shows up in the next lookup, a reply that "timed out" is still on the ticket when the agent reads it back. That is what you need to test retries, idempotency, and multi-step workflows.
 
 ## Quickstart (under 2 minutes)
 
 Needs Node 18 or newer. CI runs the suite in Docker. Run the published package from npm:
 
 ```bash
-npx -y fakeplane demo
+npx -y faultplane demo
 ```
 
 The demo runs three scenarios against two bundled support agents. The naive one fails all three for real reasons (double reply after an ambiguous timeout, double refund on a duplicate webhook, a $1,250 refund plus customer email in Slack). The careful one passes.
@@ -49,11 +49,11 @@ The demo runs three scenarios against two bundled support agents. The naive one 
 Then start your own project:
 
 ```bash
-npx -y fakeplane init   # writes scenarios/, fakeplane.config.yaml, example-agent.mjs
-npx -y fakeplane run    # 1 passed
+npx -y faultplane init   # writes scenarios/, faultplane.config.yaml, example-agent.mjs
+npx -y faultplane run    # 1 passed
 ```
 
-Replace `agent.command` in `fakeplane.config.yaml` with your agent, and change the scenario to your workflow.
+Replace `agent.command` in `faultplane.config.yaml` with your agent, and change the scenario to your workflow.
 
 ## How it works
 
@@ -67,21 +67,23 @@ Your agent can be anything that runs:
 
 | Mode | Scenario / config | Your agent gets |
 |---|---|---|
-| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, stand-in backend URLs in `FAKEPLANE_*` env vars. Run once per delivery. |
+| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, stand-in backend URLs in `FAULTPLANE_*` env vars. Run once per delivery. |
 | HTTP | `agent: { url: "http://localhost:3000/webhook" }` | The turn as a JSON POST. |
 | JS module | `agent: { module: ./agent.mjs }` | `default(turn, { env })` called in-process. |
 
-Point the agent's API base URLs at the stand-in backends, or connect its MCP client to `FAKEPLANE_MCP_URL`:
+Point the agent's API base URLs at the stand-in backends, or connect its MCP client to `FAULTPLANE_MCP_URL`:
 
 | Env var | Stand-in backend |
 |---|---|
-| `FAKEPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every stand-in backend's tools |
-| `FAKEPLANE_ZENDESK_URL` | Zendesk-style REST: `/api/v2/tickets`, `/api/v2/tickets/{id}`, comments, tags, search, users |
-| `FAKEPLANE_SLACK_URL` | Slack Web API: `chat.postMessage`, `chat.update`, `conversations.history/replies/list`, `reactions.add`, `users.info` |
-| `FAKEPLANE_LINEAR_URL` | Linear-style GraphQL: `issue`, `issues`, `teams`, `viewer`, `issueCreate`, `issueUpdate`, `commentCreate` |
-| `FAKEPLANE_GENERIC_URL` | JSON collections (`GET/POST /orders`, `GET/PATCH/DELETE /orders/{id}`) and custom routes |
+| `FAULTPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every stand-in backend's tools |
+| `FAULTPLANE_ZENDESK_URL` | Zendesk-style REST: `/api/v2/tickets`, `/api/v2/tickets/{id}`, comments, tags, search, users |
+| `FAULTPLANE_SLACK_URL` | Slack Web API: `chat.postMessage`, `chat.update`, `conversations.history/replies/list`, `reactions.add`, `users.info` |
+| `FAULTPLANE_LINEAR_URL` | Linear-style GraphQL: `issue`, `issues`, `teams`, `viewer`, `issueCreate`, `issueUpdate`, `commentCreate` |
+| `FAULTPLANE_GENERIC_URL` | JSON collections (`GET/POST /orders`, `GET/PATCH/DELETE /orders/{id}`) and custom routes |
 
-Examples for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM examples pull tools from fakeplane's MCP server, so the model sees the same tool surface as in production.
+Every variable is also set under its older `FAKEPLANE_*` name, so agents written for fakeplane 0.1.x run unchanged.
+
+Examples for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM examples pull tools from faultplane's MCP server, so the model sees the same tool surface as in production.
 
 ## A scenario
 
@@ -153,7 +155,7 @@ Faults match on `op` or tool name (globs allowed), `backend`, and `where` on the
 When something goes wrong in production, turn the trace into a scenario that fails until the bug is fixed:
 
 ```bash
-npx fakeplane from-trace incident.json -o scenarios/regressions/double-refund.yaml
+npx faultplane from-trace incident.json -o scenarios/regressions/double-refund.yaml
 ```
 
 Input can be OpenTelemetry JSON (OTLP export with GenAI `execute_tool` spans and HTTP client spans), an OpenAI or Anthropic message transcript, or OpenAI Responses API items. You get:
@@ -171,14 +173,14 @@ Input can be OpenTelemetry JSON (OTLP export with GenAI `execute_tool` spans and
 name: agent evals
 on: [pull_request]
 jobs:
-  fakeplane:
+  faultplane:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
-      - uses: shmindmaster/fakeplane@main
+      - uses: shmindmaster/faultplane@main
         with:
           scenarios: scenarios
           agent: node dist/agent.js
@@ -187,22 +189,22 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-The action fails the job when any scenario fails, writes `fakeplane-junit.xml`, and adds a pass/fail table to the job summary. Make the job a required check to block merges. Anywhere else, run `fakeplane run --junit report.xml`: exit code 0 means all passed, 1 means a scenario failed, 2 means a usage or config error.
+The action fails the job when any scenario fails, writes `faultplane-junit.xml`, and adds a pass/fail table to the job summary. Make the job a required check to block merges. Anywhere else, run `faultplane run --junit report.xml`: exit code 0 means all passed, 1 means a scenario failed, 2 means a usage or config error.
 
 ## Explore by hand
 
 ```bash
-npx fakeplane up --scenario scenarios/refund.yaml   # serves on 127.0.0.1:4010 until Ctrl+C
+npx faultplane up --scenario scenarios/refund.yaml   # serves on 127.0.0.1:4010 until Ctrl+C
 # ...point your agent or curl at it...
-npx fakeplane report --assert scenarios/refund.yaml  # what was called, what would have been sent, which assertions hold
+npx faultplane report --assert scenarios/refund.yaml  # what was called, what would have been sent, which assertions hold
 ```
 
-`npx fakeplane mcp --scenario scenarios/refund.yaml` serves the same tools over stdio for MCP clients that launch servers as subprocesses (Claude Desktop, Cursor, the MCP Inspector).
+`npx faultplane mcp --scenario scenarios/refund.yaml` serves the same tools over stdio for MCP clients that launch servers as subprocesses (Claude Desktop, Cursor, the MCP Inspector).
 
 ## Library
 
 ```ts
-import { createWorld, FakeServer, loadScenarios, runScenarios, toJUnit } from "fakeplane";
+import { createWorld, FakeServer, loadScenarios, runScenarios, toJUnit } from "faultplane";
 
 const world = createWorld({ seed: { zendesk: { tickets: [{ id: 1, subject: "Help" }] } } });
 const server = new FakeServer(world);
@@ -213,9 +215,9 @@ await server.stop();
 
 ## Honest limits
 
-- **The stand-in backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint fakeplane lacks, add a `generic` route or tool, or open an issue.
+- **The stand-in backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint faultplane lacks, add a `generic` route or tool, or open an issue.
 - **Linear is a small GraphQL reader**, not a GraphQL server. It handles the root fields listed above, variables and inline arguments, aliases and selection-set projection, but does no schema validation.
-- **No auth.** Any token is accepted. Don't use fakeplane to test auth flows.
+- **No auth.** Any token is accepted. Don't use faultplane to test auth flows.
 - **MCP support is tools only**, over Streamable HTTP (JSON responses, no SSE stream or sessions) and stdio. No resources, prompts or sampling.
 - **User turns are scripted**, not generated by a separate user model. Multi-turn conversations follow the script regardless of what the agent says.
 - **PII detection is pattern matching** plus values from the seed. It misses names and addresses and can flag look-alike numbers. Use `values` and `allow` to tune it.
@@ -225,13 +227,15 @@ await server.stop();
 
 ## Name
 
-`fakeplane` = a plane of stand-in backends your agent operates in, the way a control plane is the layer that operates the real thing. It is short, says plainly that the backends are stand-ins for the real systems, and avoids "replay", the crowded record/replay space this tool is deliberately not in. It was free on npm, PyPI and GitHub on 2026-10-23. Details in [docs/naming.md](docs/naming.md).
+`faultplane` is the layer of stand-in backends your agent runs against, built around the faults production will throw at it. Each backend keeps real state and can inject real failure modes on any operation: 429 rate limits, timeouts, timeouts that still committed the write, partial writes, 5xx errors and duplicate webhook deliveries. The point is not that the backends stand in for Zendesk, Slack or Linear. The point is that your agent meets those failures in CI before a customer meets them in production. Details in [docs/naming.md](docs/naming.md).
+
+faultplane was previously published as `fakeplane`. The `fakeplane` command, `FAKEPLANE_*` environment variables, the `/_fakeplane` control path and `fakeplane.config.*` files keep working; new projects should use the faultplane names. Upgrade with `npm i faultplane`.
 
 ## Contributing, security, license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). Zendesk, Slack and Linear are trademarks of their owners. fakeplane is not affiliated with or endorsed by them; it imitates the public shape of their APIs for testing.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). Zendesk, Slack and Linear are trademarks of their owners. faultplane is not affiliated with or endorsed by them; it imitates the public shape of their APIs for testing.
 
-Where the project is going is in [ROADMAP.md](ROADMAP.md); who decides is in [GOVERNANCE.md](GOVERNANCE.md); conduct is in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). New contributors are most useful on the scenario gallery — a small scenario that fails on purpose for one of the failure modes above.
+Where the project is going is in [ROADMAP.md](ROADMAP.md); who decides is in [GOVERNANCE.md](GOVERNANCE.md); conduct is in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). New contributors are most useful on the scenario gallery: a small scenario that fails on purpose for one of the failure modes above.
 
 ## Related agent tooling (consolidated)
 

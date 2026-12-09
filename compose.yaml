@@ -1,7 +1,7 @@
-name: fakeplane
+name: faultplane
 
 x-app: &app
-  image: fakeplane:local
+  image: faultplane:local
   build:
     context: .
     dockerfile: infra/docker/Dockerfile

@@ -1,31 +1,33 @@
 {
-  "name": "fakeplane",
-  "mcpName": "io.github.shmindmaster/fakeplane",
-  "version": "0.1.2",
-  "description": "Stateful fake Zendesk, Slack, Linear and HTTP backends for testing AI agents. Script scenarios, inject faults, assert on side effects, and block bad releases in CI.",
+  "name": "faultplane",
+  "mcpName": "io.github.shmindmaster/faultplane",
+  "version": "0.2.0",
+  "description": "Know your agent works before your customers find out it doesn't. Stateful stand-in Zendesk, Slack, Linear and HTTP backends (HTTP + MCP) that inject real failure modes, assert on side effects and block bad releases in CI.",
   "license": "Apache-2.0",
   "author": "Sarosh Hussain (https://saroshhussain.com)",
-  "homepage": "https://github.com/shmindmaster/fakeplane#readme",
+  "homepage": "https://github.com/shmindmaster/faultplane#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shmindmaster/fakeplane.git"
+    "url": "git+https://github.com/shmindmaster/faultplane.git"
   },
   "bugs": {
-    "url": "https://github.com/shmindmaster/fakeplane/issues"
+    "url": "https://github.com/shmindmaster/faultplane/issues"
   },
   "keywords": [
     "ai-agents",
     "evals",
     "agent-testing",
+    "fault-injection",
+    "chaos-testing",
     "mcp",
     "model-context-protocol",
-    "simulation",
-    "fake-backend",
     "zendesk",
     "slack",
     "linear",
     "regression-testing",
-    "ci"
+    "ci",
+    "faultplane",
+    "fakeplane"
   ],
   "type": "module",
   "main": "./dist/index.js",
@@ -38,6 +40,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "faultplane": "dist/cli.js",
     "fakeplane": "dist/cli.js"
   },
   "files": [

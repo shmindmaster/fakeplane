@@ -2,7 +2,7 @@
 
 There is no application server, staging stack, or production container to promote. The dataset is the release.
 
-- GitHub: `shmindmaster/fakeplane`, path `packages/safeguards` (https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards). The standalone `shmindmaster/safeguards` and `agent-prompt-safeguards-2026` repositories were retired on 2026-11-27 and do not redirect.
+- GitHub: `shmindmaster/faultplane`, path `packages/safeguards` (https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards). The standalone `shmindmaster/safeguards` and `agent-prompt-safeguards-2026` repositories were retired on 2026-11-27 and do not redirect.
 - Hugging Face Datasets: `shmindmaster/agent-prompt-safeguards-2026`. The card is `hf/README.md`.
 - Version: `1.0.0` in `data/summary.json` and `CITATION.cff`.
 

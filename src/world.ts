@@ -245,7 +245,7 @@ export class World {
       return { ok: call.ok, status, output, error, call, drop };
     };
 
-    if (!op) return finish(404, undefined, new ApiError(404, "unknown_operation", `No fake operation ${opId}`));
+    if (!op) return finish(404, undefined, new ApiError(404, "unknown_operation", `No operation ${opId} in this world`));
 
     const idemKey = op.write && meta.idempotencyKey ? `${op.id}\u0000${meta.idempotencyKey}` : undefined;
     if (idemKey && this.idempotency.has(idemKey)) {

@@ -1,6 +1,6 @@
 # Security
 
-fakeplane is a test double. Do not point it at production credentials and
+faultplane is a test double. Do not point it at production credentials and
 do not put a real token in a scenario file.
 
 `no_pii` treats seed emails and phones as values that must not show up in

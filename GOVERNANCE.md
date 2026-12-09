@@ -1,6 +1,6 @@
 # Governance
 
-fakeplane is maintainer-led. This is the shortest version of that, so nobody has
+faultplane is maintainer-led. This is the shortest version of that, so nobody has
 to guess how a decision gets made.
 
 ## Who decides
@@ -18,7 +18,7 @@ maintainer and decides scope, releases and merges.
   `### Changed`.
 - **New systems faked (Jira, Stripe, …)** — a proposal issue first. Each one is a
   state model and an idempotency story, not a route handler.
-- **Anything that would make fakeplane leave the machine** is out of scope by
+- **Anything that would make faultplane leave the machine** is out of scope by
   design; see [ROADMAP.md](./ROADMAP.md).
 
 ## Becoming a co-maintainer

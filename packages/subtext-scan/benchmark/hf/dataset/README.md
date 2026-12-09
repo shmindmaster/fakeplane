@@ -34,7 +34,7 @@ Use it to test an ingestion pipeline, to train or evaluate a detector, or to che
 extractor passes on to a model.
 
 - Results table: <https://huggingface.co/spaces/shmindmaster/hidden-text-extractors>
-- Generator and harness: <https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan/benchmark>
+- Generator and harness: <https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan/benchmark>
 
 ## At a glance
 

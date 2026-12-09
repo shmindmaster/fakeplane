@@ -1,18 +1,18 @@
 name: Feature request
-description: A failure mode fakeplane should be able to catch.
+description: A failure mode faultplane should be able to catch.
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        fakeplane exists to catch a specific class of failure: an agent that did
+        faultplane exists to catch a specific class of failure: an agent that did
         the wrong thing to a system that remembered it. A request is easiest to
         act on when it names the failure, not the feature.
   - type: textarea
     id: failure
     attributes:
       label: The failure you want to catch
-      description: Describe an agent doing the wrong thing that fakeplane could not catch today.
+      description: Describe an agent doing the wrong thing that faultplane could not catch today.
       placeholder: A retry after a 500 double-charges the customer, and the current Stripe fake has no charge state to count.
     validations:
       required: true

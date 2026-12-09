@@ -23,4 +23,4 @@ Unstructured), each run with its default settings over generated test documents 
 does not see.
 
 - Dataset: https://huggingface.co/datasets/shmindmaster/hidden-text-documents
-- Code and reproduction script: https://github.com/shmindmaster/fakeplane/tree/main/packages/subtext-scan/benchmark
+- Code and reproduction script: https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan/benchmark

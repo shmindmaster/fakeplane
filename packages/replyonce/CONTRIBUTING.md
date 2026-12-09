@@ -9,8 +9,8 @@ Git and Docker are enough. Do not install Node or Python on the host, and do not
 `node_modules`, `dist` or `python/.venv` in the checkout.
 
 ```sh
-git clone https://github.com/shmindmaster/fakeplane
-cd fakeplane/packages/replyonce
+git clone https://github.com/shmindmaster/faultplane
+cd faultplane/packages/replyonce
 docker compose run --build --rm test      # Vitest against memory, Postgres and Redis
 docker compose run --rm typecheck         # tsc --noEmit
 docker compose run --build --rm python    # pytest against memory, Postgres and Redis

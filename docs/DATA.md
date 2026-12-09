@@ -1,6 +1,6 @@
 # Data
 
-A scenario file is the data. YAML or JSON. `fakeplane run <dir>` loads every
+A scenario file is the data. YAML or JSON. `faultplane run <dir>` loads every
 `.yaml`, `.yml`, and `.json` under the directory, skipping names that start
 with `_` or `.`. A YAML file may hold several scenarios separated by `---`.
 
@@ -11,7 +11,7 @@ State paths the assertions read:
 - `linear.issues.<IDENTIFIER>`
 - `generic.collections.<name>.<id>`
 
-`fakeplane.config.yaml` in the working directory sets the default scenario
+`faultplane.config.yaml` in the working directory sets the default scenario
 path, the agent command, and assertions appended to every scenario.
 
 Nothing in the repository is customer data. The demo tickets and people are

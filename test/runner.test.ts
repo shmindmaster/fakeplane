@@ -12,7 +12,7 @@ const demo = loadScenarios([join(root, "demo", "scenarios")]);
 const agentCmd = (name: string) => `"${process.execPath}" "${join(root, "demo", "agents", name)}"`;
 
 function tmpScenario(yaml: string): string {
-  const dir = mkdtempSync(join(tmpdir(), "fakeplane-"));
+  const dir = mkdtempSync(join(tmpdir(), "faultplane-"));
   const file = join(dir, "s.yaml");
   writeFileSync(file, yaml);
   return file;
@@ -47,7 +47,7 @@ describe("runner with the demo agents", () => {
 
 describe("runner agent adapters", () => {
   it("calls a JS module agent and passes urls and history", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "fakeplane-mod-"));
+    const dir = mkdtempSync(join(tmpdir(), "faultplane-mod-"));
     writeFileSync(
       join(dir, "agent.mjs"),
       `export default async function (turn) {

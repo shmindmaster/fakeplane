@@ -7,6 +7,9 @@ import type { JsonObject } from "./types.js";
 import { truncate } from "./util.js";
 
 export interface TurnPayload {
+  /** faultplane version. */
+  faultplane: string;
+  /** Same value as `faultplane`. Kept for agents written against fakeplane 0.1.x. */
   fakeplane: string;
   scenario: string;
   turn: number;
@@ -30,15 +33,22 @@ const MAX_OUTPUT = 256 * 1024;
 const DEFAULT_TIMEOUT = 120_000;
 
 export function agentEnv(urls: ServerUrls, scenario: string): Record<string, string> {
-  return {
-    FAKEPLANE_URL: urls.base,
-    FAKEPLANE_MCP_URL: urls.mcp,
-    FAKEPLANE_ZENDESK_URL: urls.zendesk,
-    FAKEPLANE_SLACK_URL: urls.slack,
-    FAKEPLANE_LINEAR_URL: urls.linear,
-    FAKEPLANE_GENERIC_URL: urls.generic,
-    FAKEPLANE_SCENARIO: scenario,
-  };
+  return withLegacyNames({
+    FAULTPLANE_URL: urls.base,
+    FAULTPLANE_MCP_URL: urls.mcp,
+    FAULTPLANE_ZENDESK_URL: urls.zendesk,
+    FAULTPLANE_SLACK_URL: urls.slack,
+    FAULTPLANE_LINEAR_URL: urls.linear,
+    FAULTPLANE_GENERIC_URL: urls.generic,
+    FAULTPLANE_SCENARIO: scenario,
+  });
+}
+
+/** Every FAULTPLANE_* variable is also set as FAKEPLANE_* so agents written against fakeplane 0.1.x keep working. */
+export function withLegacyNames(env: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = { ...env };
+  for (const [key, value] of Object.entries(env)) if (key.startsWith("FAULTPLANE_")) out[`FAKEPLANE_${key.slice("FAULTPLANE_".length)}`] = value;
+  return out;
 }
 
 const moduleCache = new Map<string, Promise<(payload: TurnPayload, ctx: { env: Record<string, string> }) => unknown>>();
@@ -49,7 +59,7 @@ export function describeAgent(spec: AgentSpec): string {
 
 export async function invokeAgent(spec: AgentSpec, payload: TurnPayload, baseDir: string): Promise<AgentResult> {
   const started = Date.now();
-  const env = { ...agentEnv(payload.urls, payload.scenario), FAKEPLANE_TURN_INDEX: String(payload.turn), FAKEPLANE_DELIVERY_ID: payload.deliveryId, ...(spec.env ?? {}) };
+  const env = { ...agentEnv(payload.urls, payload.scenario), ...withLegacyNames({ FAULTPLANE_TURN_INDEX: String(payload.turn), FAULTPLANE_DELIVERY_ID: payload.deliveryId }), ...(spec.env ?? {}) };
   const timeoutMs = spec.timeoutMs ?? DEFAULT_TIMEOUT;
   try {
     if (spec.command) {
@@ -59,7 +69,7 @@ export async function invokeAgent(spec: AgentSpec, payload: TurnPayload, baseDir
     if (spec.url) {
       const res = await fetch(spec.url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Fakeplane-Delivery-Id": payload.deliveryId },
+        headers: { "Content-Type": "application/json", "X-Faultplane-Delivery-Id": payload.deliveryId, "X-Fakeplane-Delivery-Id": payload.deliveryId },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(timeoutMs),
       });

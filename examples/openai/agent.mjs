@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// OpenAI tool-calling loop tested with fakeplane.
-// Tools come from fakeplane's MCP endpoint and are passed to the model as
+// OpenAI tool-calling loop tested with faultplane.
+// Tools come from faultplane's MCP endpoint and are passed to the model as
 // functions, so the model sees the same tools it would in production.
 //
-//   OPENAI_API_KEY=... npx fakeplane run examples/scenarios --agent "node examples/openai/agent.mjs"
+//   OPENAI_API_KEY=... npx faultplane run examples/scenarios --agent "node examples/openai/agent.mjs"
 //
 // Env: OPENAI_API_KEY (required), OPENAI_MODEL (default gpt-4.1-mini),
 //      OPENAI_BASE_URL (default https://api.openai.com/v1; any compatible server works).
@@ -19,7 +19,7 @@ const model = process.env.OPENAI_MODEL ?? "gpt-4.1-mini";
 const baseUrl = (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
 
 const turn = await readTurn();
-const mcp = await connectMcp(process.env.FAKEPLANE_MCP_URL);
+const mcp = await connectMcp(process.env.FAULTPLANE_MCP_URL);
 const tools = (await mcp.listTools()).map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
 
 const messages = [

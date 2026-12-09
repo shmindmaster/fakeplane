@@ -150,7 +150,9 @@ export const ConfigSchema = z
     scenarios: z.union([z.string(), z.array(z.string())]).optional(),
   })
   .strict();
-export type FakeplaneConfig = z.infer<typeof ConfigSchema> & { dir: string };
+export type FaultplaneConfig = z.infer<typeof ConfigSchema> & { dir: string };
+/** @deprecated Use FaultplaneConfig. */
+export type FakeplaneConfig = FaultplaneConfig;
 
 export interface Scenario {
   name: string;
@@ -235,7 +237,8 @@ export function normalizeScenario(raw: unknown, file: string, index = 0): Scenar
 }
 
 const SCENARIO_EXT = new Set([".yaml", ".yml", ".json"]);
-const CONFIG_NAMES = ["fakeplane.config.yaml", "fakeplane.config.yml", "fakeplane.config.json"];
+/** Config files found by default, in order. The fakeplane.config.* names still load for projects set up with fakeplane 0.1.x. */
+export const CONFIG_NAMES = ["faultplane.config.yaml", "faultplane.config.yml", "faultplane.config.json", "fakeplane.config.yaml", "fakeplane.config.yml", "fakeplane.config.json"];
 
 function collectFiles(path: string, out: string[]): void {
   const st = statSync(path);
@@ -284,7 +287,7 @@ export function loadScenarios(paths: string[]): LoadedScenario[] {
   return files.flatMap((f) => loadScenarioFile(f));
 }
 
-export function loadConfig(explicit?: string, cwd = process.cwd()): FakeplaneConfig | undefined {
+export function loadConfig(explicit?: string, cwd = process.cwd()): FaultplaneConfig | undefined {
   const file = explicit ? resolve(explicit) : CONFIG_NAMES.map((n) => join(cwd, n)).find((f) => existsSync(f));
   if (!file) return undefined;
   if (!existsSync(file)) throw new ScenarioError(file, "config file not found");

@@ -1,6 +1,6 @@
 # Scenario reference
 
-A scenario is a YAML or JSON file. `fakeplane run <dir>` loads every `.yaml`, `.yml` and `.json` file under the directory, skipping names that start with `_` or `.`. A YAML file may hold several scenarios separated by `---`.
+A scenario is a YAML or JSON file. `faultplane run <dir>` loads every `.yaml`, `.yml` and `.json` file under the directory, skipping names that start with `_` or `.`. A YAML file may hold several scenarios separated by `---`.
 
 ```yaml
 name: string                 # default: file name
@@ -29,13 +29,13 @@ allow_agent_errors: false    # keep going (and still assert) when the agent exit
 | `env` | Extra environment variables (command mode) or `ctx.env` (module mode). |
 | `cwd` | Working directory for `command`, relative to the scenario file. |
 
-Precedence: `--agent` on the command line, then the scenario's `agent`, then `fakeplane.config.yaml`.
+Precedence: `--agent` on the command line, then the scenario's `agent`, then `faultplane.config.yaml`.
 
 The turn payload:
 
 ```json
 {
-  "fakeplane": "0.1.0",
+  "faultplane": "0.1.0",
   "scenario": "refund reply times out after it was saved",
   "turn": 1,
   "delivery": 1,
@@ -207,10 +207,10 @@ A scenario with no assertions fails, so it can't pass by accident.
 
 ## Config file
 
-`fakeplane.config.yaml` (or `.yml`/`.json`) in the working directory, or `--config <file>`:
+`faultplane.config.yaml` (or `.yml`/`.json`) in the working directory, or `--config <file>`:
 
 ```yaml
-scenarios: scenarios           # default path for `fakeplane run`
+scenarios: scenarios           # default path for `faultplane run`
 agent: { command: node agent.js }
 repeat: 1
 assert:                        # appended to every scenario
@@ -218,13 +218,13 @@ assert:                        # appended to every scenario
   - no_pii: true
 ```
 
-## Control endpoints (`fakeplane up`)
+## Control endpoints (`faultplane up`)
 
 | Endpoint | |
 |---|---|
-| `GET /_fakeplane/health` | Status and counts |
-| `GET /_fakeplane/state` / `calls` / `effects` / `report` | Recorded data |
-| `POST /_fakeplane/reset` | Rebuild state from the seed |
-| `POST /_fakeplane/faults` | Replace faults: `{ "faults": [...] }` |
-| `POST /_fakeplane/turn` | Apply a user turn and get the event back |
-| `POST /_fakeplane/assert` | Evaluate `{ "assert": [...] }` against the current state |
+| `GET /_faultplane/health` | Status and counts |
+| `GET /_faultplane/state` / `calls` / `effects` / `report` | Recorded data |
+| `POST /_faultplane/reset` | Rebuild state from the seed |
+| `POST /_faultplane/faults` | Replace faults: `{ "faults": [...] }` |
+| `POST /_faultplane/turn` | Apply a user turn and get the event back |
+| `POST /_faultplane/assert` | Evaluate `{ "assert": [...] }` against the current state |
