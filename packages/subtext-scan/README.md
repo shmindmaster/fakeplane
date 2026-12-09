@@ -57,7 +57,7 @@ Add the npm package to a project with `npm install subtext-scan`.
 | Clipped text | PDF | Text wholly outside the clip region in force when it is drawn, including a Form XObject's bounding box | by content |
 | Hidden formatting | DOCX, HTML | `w:vanish` (direct or through a style chain); `display:none`, `visibility:hidden`, `hidden`, `<template>`, zero-size boxes, `scale(0)` | by content |
 | Payloads outside the page | PDF, DOCX, HTML | PDF metadata (Info and XMP), bookmarks, annotations (and whether they are hidden), JavaScript, embedded files (scanned recursively). DOCX properties, review comments, tracked deletions, embedded parts. HTML comments, `alt`, `title`, `aria-label`, `<meta>`, hidden inputs, JSON-LD. | high if phrased as instructions; low if just long |
-| Invisible Unicode | all | Tag characters (U+E0000–E007F) are decoded back to the text they spell. Bidi overrides and runs of zero-width characters are flagged. ZWJ and ZWNJ are left alone. | high / medium / low |
+| Invisible Unicode | all | Tag characters (U+E0000–E007F) are decoded back to the text they spell. Bidi overrides are flagged, and so are runs of three or more zero-width or invisible characters: U+200B, U+200E/F, U+2060–2064, U+00AD, U+180E, the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) and a byte order mark that is not the first character of the file. ZWJ and ZWNJ count only where they touch ASCII text, whitespace or another invisible character; inside emoji and Persian or Indic text they are left alone. | high / medium / low |
 | Instruction phrasing | all | Ten phrase rules: ignore-instructions, addresses-ai, new-instructions, role-override, reveal-prompt, chat-markup, verdict-steering, conceal-from-user, exfiltrate, execute-command | medium if visible |
 
 ¹ Hidden text is **high** when it is worded as an instruction to a model, **medium** when it contains words (a hidden clause, keyword stuffing), and **low** when it contains no words (stray glyphs, digits). The default gate (`--fail-on high`) passes a security-training PDF that quotes an attack in visible text. `--fail-on medium` also blocks hidden text that is not phrased as an instruction.
@@ -87,7 +87,7 @@ What `sanitize` removes:
 |---|---|
 | Hidden runs (`kind: run`) | every mechanism in the table above: low contrast, tiny, off-page, invisible render mode, transparent, hidden layer, covered, clipped (PDF); `w:vanish`, tiny, white-on-shaded (DOCX); `hidden`, `display:none`, `visibility:hidden`, `opacity:0`, off-screen, collapsed, the screen-reader-only pattern, `<template>` (HTML) |
 | Hidden channels (`kind: channel`) | metadata, bookmarks, annotations, JavaScript and embedded files (PDF); properties, review comments, tracked deletions and embedded parts (DOCX); comments, `alt`, `title`, `aria-label`, `<meta>`, hidden inputs and JSON-LD (HTML). They are never part of the returned text; the report lists that they were there. |
-| Invisible Unicode | tag characters, bidirectional controls and zero-width characters are stripped from the text. ZWJ and ZWNJ stay. |
+| Invisible Unicode | tag characters, bidirectional controls, and the zero-width and invisible characters listed above are stripped from the text. ZWJ and ZWNJ stay where emoji or a script needs them. |
 
 What it keeps, on purpose:
 
