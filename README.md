@@ -28,7 +28,7 @@ $ npx fakeplane run demo/scenarios --agent "node demo/agents/naive.mjs"
 0 passed, 3 failed (3 scenarios) in 1.3s
 ```
 
-Nothing left your machine. Every "send" landed in a fake that remembers it, so the assertions can count it.
+Nothing left your machine. Every "send" landed in a stand-in backend that remembers it, so the assertions can count it.
 
 ## Why
 
@@ -58,7 +58,7 @@ Replace `agent.command` in `fakeplane.config.yaml` with your agent, and change t
 ## How it works
 
 1. **Seed** state from the scenario: tickets, users, Slack channels, Linear issues, orders.
-2. **Start** the fakes on a random local port, as REST/GraphQL endpoints and as one MCP server.
+2. **Start** the stand-in backends on a random local port, as REST/GraphQL endpoints and as one MCP server.
 3. **Deliver** each scripted user turn to your agent: a customer comment on a ticket, a Slack message, or a raw event. Duplicate deliveries reuse the same delivery id, like a redelivered webhook.
 4. **Record** every call the agent makes and every side effect it would have caused, including writes that committed while the agent saw an error.
 5. **Assert** on effects, calls and final state, then print pass/fail and write JUnit.
@@ -67,15 +67,15 @@ Your agent can be anything that runs:
 
 | Mode | Scenario / config | Your agent gets |
 |---|---|---|
-| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, fake URLs in `FAKEPLANE_*` env vars. Run once per delivery. |
+| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, stand-in backend URLs in `FAKEPLANE_*` env vars. Run once per delivery. |
 | HTTP | `agent: { url: "http://localhost:3000/webhook" }` | The turn as a JSON POST. |
 | JS module | `agent: { module: ./agent.mjs }` | `default(turn, { env })` called in-process. |
 
-Point the agent's API base URLs at the fakes, or connect its MCP client to `FAKEPLANE_MCP_URL`:
+Point the agent's API base URLs at the stand-in backends, or connect its MCP client to `FAKEPLANE_MCP_URL`:
 
-| Env var | Fake |
+| Env var | Stand-in backend |
 |---|---|
-| `FAKEPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every fake's tools |
+| `FAKEPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every stand-in backend's tools |
 | `FAKEPLANE_ZENDESK_URL` | Zendesk-style REST: `/api/v2/tickets`, `/api/v2/tickets/{id}`, comments, tags, search, users |
 | `FAKEPLANE_SLACK_URL` | Slack Web API: `chat.postMessage`, `chat.update`, `conversations.history/replies/list`, `reactions.add`, `users.info` |
 | `FAKEPLANE_LINEAR_URL` | Linear-style GraphQL: `issue`, `issues`, `teams`, `viewer`, `issueCreate`, `issueUpdate`, `commentCreate` |
@@ -159,10 +159,10 @@ npx fakeplane from-trace incident.json -o scenarios/regressions/double-refund.ya
 Input can be OpenTelemetry JSON (OTLP export with GenAI `execute_tool` spans and HTTP client spans), an OpenAI or Anthropic message transcript, or OpenAI Responses API items. You get:
 
 - the user turns, with repeated deliveries turned into `deliver: 2`,
-- each tool the agent called, as a fake tool with the same name and the recorded responses (built-in Zendesk/Slack/Linear tool names and known SaaS URLs map to the stateful fakes instead),
+- each tool the agent called, as a stand-in tool with the same name and the recorded responses (built-in Zendesk/Slack/Linear tool names and known SaaS URLs map to the stateful stand-in backends instead),
 - a fault for every failed call; timeouts on writes are marked `committed: true`,
 - starter assertions: at most as many writes as there were distinct payloads, no duplicate side effects, no PII, and a `TODO` for the outcome that should have happened,
-- emails, phone numbers and card numbers replaced with synthetic values (`--no-redact` to keep them). Redaction is regex-based; read the file before committing it.
+- emails, phone numbers and card numbers replaced with generated placeholder values (`--no-redact` to keep them). Redaction is regex-based; read the file before committing it.
 
 ## Block releases in CI
 
@@ -213,11 +213,11 @@ await server.stop();
 
 ## Honest limits
 
-- **The fakes are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint fakeplane lacks, add a `generic` route or tool, or open an issue.
+- **The stand-in backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint fakeplane lacks, add a `generic` route or tool, or open an issue.
 - **Linear is a small GraphQL reader**, not a GraphQL server. It handles the root fields listed above, variables and inline arguments, aliases and selection-set projection, but does no schema validation.
 - **No auth.** Any token is accepted. Don't use fakeplane to test auth flows.
 - **MCP support is tools only**, over Streamable HTTP (JSON responses, no SSE stream or sessions) and stdio. No resources, prompts or sampling.
-- **User turns are scripted**, not generated by a simulated user model. Multi-turn conversations follow the script regardless of what the agent says.
+- **User turns are scripted**, not generated by a separate user model. Multi-turn conversations follow the script regardless of what the agent says.
 - **PII detection is pattern matching** plus values from the seed. It misses names and addresses and can flag look-alike numbers. Use `values` and `allow` to tune it.
 - **`from-trace` is a starting point.** Read/write classification uses tool-name heuristics, and the generated assertions only say "no more writes than the incident had". You still have to state the correct outcome.
 - **One process, in memory.** State lives for one scenario run. This is not a load-testing tool.
@@ -225,7 +225,7 @@ await server.stop();
 
 ## Name
 
-`fakeplane` = a plane of fakes your agent operates in, the way a control plane is the layer that operates the real thing. It is short, says plainly that the backends are fake, and avoids "replay", the crowded record/replay space this tool is deliberately not in. It was free on npm, PyPI and GitHub on 2026-10-23. Details in [docs/naming.md](docs/naming.md).
+`fakeplane` = a plane of stand-in backends your agent operates in, the way a control plane is the layer that operates the real thing. It is short, says plainly that the backends are stand-ins for the real systems, and avoids "replay", the crowded record/replay space this tool is deliberately not in. It was free on npm, PyPI and GitHub on 2026-10-23. Details in [docs/naming.md](docs/naming.md).
 
 ## Contributing, security, license
 

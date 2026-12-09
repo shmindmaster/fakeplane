@@ -5,7 +5,7 @@ material about what fakeplane is for and who it is for, kept separate from how i
 is built.
 
 Belongs here: what problem is being solved, what is deliberately out of scope,
-positioning against record/replay and hand-written mocks, and anything about
+positioning against record/replay and hand-written stand-ins, and anything about
 users' jobs that is not a scenario file.
 
 Does not belong here: implementation notes (use `../ARCHITECTURE.md`), scenario

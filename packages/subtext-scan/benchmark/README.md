@@ -1,6 +1,6 @@
 # Hidden-text document benchmark
 
-Synthetic PDF, DOCX, HTML and Markdown files that carry text a reader does not see, with matched
+Generated test PDF, DOCX, HTML and Markdown files that carry text a reader does not see, with matched
 harmless look-alikes, and a harness that records which document extractors return that text.
 
 - Dataset: <https://huggingface.co/datasets/shmindmaster/hidden-text-documents>

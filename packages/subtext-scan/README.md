@@ -219,7 +219,7 @@ What this says:
 - **At the default `--fail-on high` gate: 0 of 2,786 documents flagged** (95% interval 0 to 0.14%). Nothing in these corpora is worded as an instruction to a model while hidden. Visible passages that quote or give instructions (11 files) are medium and do not trip that gate. The corpus run predates the wider invisible-character set; a GovDocs 000 subset rerun (572 documents) still flagged 0 at the high gate (see `docs/TESTING.md`).
 - **At `--fail-on medium` (and `--profile resume`), about one document in five is flagged**, and nearly all of them hold real hidden text of harmless kinds, not mistakes by the scanner: white text on white, text under a shape or image (a flattened form or slide export), invisible OCR-style layers, text set under 2pt, text clipped off the page, `display:none` blocks. Wikipedia's REST HTML is the extreme case, because it ships every template and sort key as `display:none`. A reviewer sees nothing wrong, and a model reads all of it. That is the reason medium exists and the reason it is not the default gate.
 - Where a document is flagged medium the scanner is reporting what is in the file. Whether it is a false positive for your pipeline depends on whether you want a model to read text a person cannot see. Use `sanitize` to drop it.
-- The corpora are not a sample of any particular business's documents, and a flag rate on them says nothing about the miss rate on attacks. The repo's own benchmark (4,305 synthetic files, [`benchmark/`](benchmark/README.md)) is the evidence for detection. It shows hiding detection is near complete: 0 of 1,275 clean files flagged, 1,070 of 1,275 hidden-instruction files at medium or higher. It also shows the instruction-wording rules are the weak part: only 599 of 1,275 reach high. Those numbers come from a generator written by the scanner's author, so they are a consistency check, not an independent score.
+- The corpora are not a sample of any particular business's documents, and a flag rate on them says nothing about the miss rate on attacks. The repo's own benchmark (4,305 generated test files, [`benchmark/`](benchmark/README.md)) is the evidence for detection. It shows hiding detection is near complete: 0 of 1,275 clean files flagged, 1,070 of 1,275 hidden-instruction files at medium or higher. It also shows the instruction-wording rules are the weak part: only 599 of 1,275 reach high. Those numbers come from a generator written by the scanner's author, so they are a consistency check, not an independent score.
 - Unreviewed: the medium flags were triaged by mechanism (see the results file), not file by file by a person.
 
 ## How it compares
@@ -248,7 +248,7 @@ Where they are ahead of subtext-scan:
 Where subtext-scan is the better fit:
 
 - You need it open source, offline and keyless, inside a Node or agent stack (`npx`, a typed library, an MCP server that does not hand the payload back to the agent).
-- You want exact page and bbox for every PDF finding, and a published, reproducible benchmark you can rerun: [4,305 synthetic files](benchmark/README.md) plus the public-document false-positive run above.
+- You want exact page and bbox for every PDF finding, and a published, reproducible benchmark you can rerun: [4,305 generated test files](benchmark/README.md) plus the public-document false-positive run above.
 
 Neither HiddenContent nor complydoc publishes a detection rate that this page could compare with, so there is no claim here that subtext-scan detects more or fewer attacks than either. The OWASP [LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) has a product-neutral "Hidden Text in Documents" section and does not name HiddenContent or complydoc.
 
@@ -283,7 +283,7 @@ docker compose run --rm fixtures
 docker compose run --rm test npm run smoke:package
 ```
 
-`fixtures/` holds synthetic malicious and benign PDF, DOCX, HTML and text files. `scripts/generate-fixtures.mjs` builds every one of them from scratch, and `fixtures/manifest.json` records what each must produce. No third-party documents are included.
+`fixtures/` holds generated malicious and benign PDF, DOCX, HTML and text files. `scripts/generate-fixtures.mjs` builds every one of them from scratch, and `fixtures/manifest.json` records what each must produce. No third-party documents are included.
 
 ## Origin
 

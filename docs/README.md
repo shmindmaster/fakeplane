@@ -8,12 +8,12 @@ Everything below assumes you have run that once.
 - [scenarios.md](./scenarios.md) — how to write a scenario that fails on purpose
 - [API.md](./API.md) — every scenario key, fault kind and assertion operator
 - [INTEGRATIONS.md](./INTEGRATIONS.md) — pointing an agent, a tool loop or an MCP
-  client at the fakes
-- [DATA.md](./DATA.md) — the seed format and what state each fake keeps
+  client at the stand-in backends
+- [DATA.md](./DATA.md) — the seed format and what state each stand-in backend keeps
 
 ## Working on it
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — how a fake stores state; read before
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — how a stand-in backend stores state; read before
   changing storage
 - [DEVELOPMENT.md](./DEVELOPMENT.md) — the Node 22 container workflow
 - [TESTING.md](./TESTING.md) — the test layout and what each layer covers
@@ -24,7 +24,7 @@ Everything below assumes you have run that once.
 
 - [PRODUCT.md](./PRODUCT.md) — what it is for, and what it refuses to be
 - [naming.md](./naming.md) — why "fakeplane"
-- [SECURITY.md](./SECURITY.md) — reporting, and the threat model of a fake
+- [SECURITY.md](./SECURITY.md) — reporting, and the threat model of a stand-in backend
 - [../ROADMAP.md](../ROADMAP.md) · [../GOVERNANCE.md](../GOVERNANCE.md) ·
   [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) · [../CONTRIBUTING.md](../CONTRIBUTING.md)
 

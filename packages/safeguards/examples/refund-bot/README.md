@@ -1,6 +1,6 @@
 # Refund-bot example
 
-A synthetic support-bot system prompt, before and after. It is not taken from any real product.
+An example support-bot system prompt, before and after. It is not taken from any real product.
 
 ```text
 uvx prompt-safeguards examples/refund-bot/system_prompt.md          # 0/100

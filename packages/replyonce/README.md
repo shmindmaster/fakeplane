@@ -6,7 +6,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-![80 duplicate customer replies without replyonce, 0 with it, across 100 simulated support conversations under injected faults](docs/media/replyonce-demo.gif)
+![80 duplicate customer replies without replyonce, 0 with it, across 100 support conversations replayed under injected faults](docs/media/replyonce-demo.gif)
 
 Agents retry tool calls. Queues redeliver jobs. Webhooks arrive twice. A deploy kills a
 run halfway, and a customer's second message starts a new run while the first one is still
@@ -44,7 +44,7 @@ replyonce demo: 100 simulated support conversations under injected faults
   No customer message was answered twice with replyonce.
 ```
 
-The demo runs on simulated time, so a seed always gives the same counts: `--seed N` (default 7)
+The demo runs on a virtual clock, so a seed always gives the same counts: `--seed N` (default 7)
 picks another run. The Node suite runs it against all three stores on every push, and the Python suite
 in memory; both fail if a single duplicate gets through.
 Set `FORCE_COLOR=1` to keep its colour when the output is piped or recorded.
@@ -178,7 +178,7 @@ createReplyOnce(options): ReplyOnce
 | `classifyError` | see below | `(err) => 'not_applied' \| 'ambiguous'` |
 | `reconcile` | none | `async (entry) => ({ outcome: 'committed' \| 'not_applied' \| 'unknown' })` |
 | `onEvent` | none | Observer for `claimed`, `committed`, `replayed`, `refused`, `ambiguous` and other events (logs, metrics, OpenTelemetry) |
-| `clock` / `sleep` | `Date.now` / `setTimeout` | Time source and wait function, for tests or simulated time |
+| `clock` / `sleep` | `Date.now` / `setTimeout` | Time source and wait function, for tests or a virtual clock |
 
 By default only `NotApplied` (or any error with `replyonce: 'not_applied'`) counts as
 "did not happen". Every other error is `ambiguous`, because a timeout or reset says

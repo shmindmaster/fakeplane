@@ -19,7 +19,7 @@ datasets:
 ---
 
 A results table for six document extractors (pypdf, PyMuPDF, pdfplumber, MarkItDown, Docling,
-Unstructured), each run with its default settings over synthetic documents that carry text a reader
+Unstructured), each run with its default settings over generated test documents that carry text a reader
 does not see.
 
 - Dataset: https://huggingface.co/datasets/shmindmaster/hidden-text-documents

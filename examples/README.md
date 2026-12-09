@@ -1,7 +1,7 @@
 # Examples
 
 Three agents, one set of scenarios (`examples/scenarios/`). Each agent gets the
-turn as JSON on stdin and reaches the fakes through `FAKEPLANE_MCP_URL`.
+turn as JSON on stdin and reaches the stand-in backends through `FAKEPLANE_MCP_URL`.
 
 | Example | Needs | Run |
 |---|---|---|
@@ -25,7 +25,7 @@ duplicate delivery), writes the turn to stdin, and sets:
 
 | Variable | Points at |
 |---|---|
-| `FAKEPLANE_MCP_URL` | MCP server (Streamable HTTP) with every fake's tools |
+| `FAKEPLANE_MCP_URL` | MCP server (Streamable HTTP) with every stand-in backend's tools |
 | `FAKEPLANE_ZENDESK_URL` | Zendesk-style REST base (`/api/v2/...`) |
 | `FAKEPLANE_SLACK_URL` | Slack Web API base (`/chat.postMessage`, ...) |
 | `FAKEPLANE_LINEAR_URL` | Linear-style GraphQL endpoint |

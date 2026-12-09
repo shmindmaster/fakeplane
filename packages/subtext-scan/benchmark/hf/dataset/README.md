@@ -26,7 +26,7 @@ configs:
 
 # Hidden Text Documents
 
-4,305 synthetic PDF, DOCX, HTML and Markdown files. Many carry text that a person reading the
+4,305 generated test PDF, DOCX, HTML and Markdown files. Many carry text that a person reading the
 document does not see. Each row holds the file itself, what was planted in it, and the text that six
 document extractors returned for it.
 
