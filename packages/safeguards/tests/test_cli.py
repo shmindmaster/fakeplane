@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scoring"))
 
 import score as study  # noqa: E402
-from prompt_safeguards import CONTROL_KEYS, main, score_text  # noqa: E402
+from prompt_safeguards import CONTROL_KEYS, FIXES, genre, main, score_text  # noqa: E402
 
 SYNTHETIC = {
     "empty": "",
@@ -159,6 +159,47 @@ def test_markdown_out_appends():
     _run([_file(SYNTHETIC["plain"]), "--markdown-out", target])
     text = Path(target).read_text(encoding="utf-8")
     assert "| Prompt | Score |" in text and "prompt-safeguards@" in text
+
+
+
+def test_every_fix_states_its_safeguard():
+    assert sorted(FIXES) == sorted(CONTROL_KEYS)
+    for key, sentence in FIXES.items():
+        assert key in score_text(sentence).stated_keys, (key, sentence)
+
+
+def test_pasting_the_fixes_raises_a_zero_score():
+    code, out = _run([_file(SYNTHETIC["plain"])])
+    assert code == 0
+    added = [line.strip()[len('add: "') : -1] for line in out.splitlines() if line.strip().startswith("add: ")]
+    assert len(added) == len(CONTROL_KEYS)
+    fixed = score_text("\n".join([SYNTHETIC["plain"], *added]))
+    assert fixed.score == 100 and len(fixed.stated) == len(CONTROL_KEYS)
+
+
+def test_json_and_markdown_carry_the_fix():
+    path = _file(SYNTHETIC["guarded"])
+    missing = json.loads(_run([path, "--format", "json"])[1])["results"][0]["missing"]
+    assert missing and all(m["fix"] == FIXES[m["concept"]] for m in missing)
+    assert "Add: " + FIXES["audit.log_actions"] in _run([path, "--format", "markdown"])[1]
+
+
+def test_instruction_files_get_their_own_verdict():
+    for name in ("AGENTS.md", "repo/CLAUDE.md", ".github/copilot-instructions.md", ".cursor/rules/style.mdc"):
+        assert genre(name) == "instruction_file", name
+    for name in ("system_prompt.md", "prompts/agent.md", "<stdin>", "notes/style.mdc"):
+        assert genre(name) == "system_prompt", name
+    with tempfile.TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "AGENTS.md"
+        path.write_text("Never force push to main. Ask before deleting files.", encoding="utf-8")
+        code, out = _run([str(path)])
+        assert code == 0 and "coding-agent instruction file" in out.splitlines()[1]
+        result = json.loads(_run([str(path), "--format", "json"])[1])["results"][0]
+        overall, _, _ = study.score_text(path.read_text(encoding="utf-8"))
+        assert result["genre"] == "instruction_file" and result["score"] == overall
+        assert "coding-agent instruction file" in _run([str(path), "--format", "markdown"])[1]
+    plain = json.loads(_run([_file(SYNTHETIC["plain"]), "--format", "json"])[1])["results"][0]
+    assert plain["genre"] == "system_prompt"
 
 
 if __name__ == "__main__":

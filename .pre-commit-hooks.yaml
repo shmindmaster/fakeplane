@@ -11,5 +11,5 @@
   description: Score agent system prompts against 23 written safeguards. Add args to fail on a missing one.
   entry: prompt-safeguards
   language: python
-  files: '(^|/)(AGENTS|CLAUDE)\.md$|(^|/)prompts/.*\.(md|mdx|mdc|txt|prompt)$|\.prompt$'
+  files: '(^|/)prompts/.*\.(md|mdx|mdc|txt|prompt)$|\.prompt$|(^|/)system[_-]?prompt[^/]*\.(md|txt)$'
   verbose: true

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "prompt-safeguards"
-version = "1.0.0"
+version = "1.1.0"
 description = "Lint AI agent system prompts for 23 written safeguards: injection resistance, human approval, safe stopping, cost caps, audit. Offline and deterministic."
 readme = "SCORER.md"
 requires-python = ">=3.9"

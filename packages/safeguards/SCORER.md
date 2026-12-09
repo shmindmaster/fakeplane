@@ -2,24 +2,38 @@
 
 Lint your agent's system prompt for the 23 written safeguards from the [2026 study of 356 public AI system prompts](https://huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026). It checks prompt-injection resistance, hallucination guardrails, citation, cost limits, human approval, safe stopping, audit trail and compliance, and shows how your prompt compares with the 83 production-agent and 273 GPT Store prompts in the study.
 
-It uses the same rule file that produced the dataset (`prompt-safeguards@0.6.0`), so your prompt gets the score it would have had in the study. It runs offline with no model and no API key, so the same text always gets the same score.
+It uses the same rule file that produced the dataset (ruleset `prompt-safeguards@0.6.0`), so your prompt gets the score it would have had in the study. The package version and the ruleset version are separate: the package (1.1.0) adds features around the rules, and the ruleset version changes only when a score would change. `prompt-safeguards --version` prints both. It runs offline with no model and no API key, so the same text always gets the same score.
 
 **Try it in the browser:** https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer
 
 ## Install
 
 ```text
-pip install prompt-safeguards
+uvx prompt-safeguards system_prompt.md
 ```
+
+Or `pip install prompt-safeguards`.
 
 ## Use
 
 ```text
-prompt-safeguards AGENTS.md prompts/**/*.md
+prompt-safeguards system_prompt.md prompts/**/*.md
 prompt-safeguards system_prompt.md --min-score 20 --require human_gate.approval_required,injection.override_resistance
 cat prompt.txt | prompt-safeguards --format json
 prompt-safeguards --list
 ```
+
+For each safeguard a prompt leaves out, the text report prints one sentence that states it, worded so the rules match it:
+
+```text
+  not stated (study rate in brackets), with a sentence you can add:
+    - A human must approve [human_gate.approval_required] (18/83 production agents, 0/273 GPT Store)
+      add: "A human must approve any refund, payment or account change."
+```
+
+Edit the specifics (amounts, limits, the regulation) to fit your agent. The JSON report carries the same sentence as `fix` on each missing safeguard, and the markdown report lists it too.
+
+Point it at the system prompt your agent runs with. Repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `copilot-instructions.md`, `.cursorrules` and Cursor `.mdc` rules) tell a coding agent how to work in a repository; the 23 safeguards were written for system prompts, so these files usually score near 0. The report labels them (`"genre": "instruction_file"` in JSON) and says so instead of leaving a bare 0. Their score is still computed the same way.
 
 Directories are searched for `.md`, `.mdx`, `.mdc`, `.txt` and `.prompt` files. `--format` takes `text`, `json` or `markdown`. `--markdown-out PATH` appends a markdown report, for example to `$GITHUB_STEP_SUMMARY`. `--no-snippets` stops it from echoing the matched prompt text.
 
@@ -38,29 +52,29 @@ print(result.score, sorted(result.stated_keys))
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: shmindmaster/fakeplane/packages/safeguards@main
+- uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.0.0
   with:
-    files: "prompts/**/*.md AGENTS.md"
+    files: "prompts/**/*.md"
     min-score: "15"
     require: "human_gate.approval_required,injection.override_resistance"
 ```
 
-The action writes a table of results to the job summary. It fails if a gate fails or if any listed target contains no prompt files. The `files` input must contain at least one target. Use the CLI directly to score a prompt from stdin.
+Pin the action to a release tag (`prompt-safeguards-v<version>`), not `@main`. The action writes a table of results to the job summary. It fails if a gate fails or if any listed target contains no prompt files. The `files` input must contain at least one target. Use the CLI directly to score a prompt from stdin.
 
 ## pre-commit
 
-Score prompts on every commit. Add this to `.pre-commit-config.yaml`, using the newest commit SHA or tag of the repository as `rev`:
+Score prompts on every commit. Add this to `.pre-commit-config.yaml`, using the newest `prompt-safeguards-v<version>` tag as `rev`:
 
 ```yaml
 repos:
   - repo: https://github.com/shmindmaster/fakeplane
-    rev: <commit-sha-or-tag>
+    rev: prompt-safeguards-v1.0.0
     hooks:
       - id: prompt-safeguards
         args: [--require, "human_gate.approval_required,injection.override_resistance"]
 ```
 
-The hook runs on `AGENTS.md`, `CLAUDE.md`, `*.prompt` and files under `prompts/`. Without `args` it prints scores and never fails. Change the files with `files:`.
+The hook runs on `*.prompt`, `system_prompt.*` files and files under `prompts/`. Without `args` it prints scores and never fails. Change the files with `files:`.
 
 ## Where to start
 
