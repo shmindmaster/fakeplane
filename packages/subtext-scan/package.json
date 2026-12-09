@@ -27,10 +27,7 @@
     "access": "public",
     "provenance": true
   },
-  "author": {
-    "name": "Sarosh Hussain",
-    "url": "https://saroshhussain.com"
-  },
+  "author": "Sarosh Hussain (https://saroshhussain.com)",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

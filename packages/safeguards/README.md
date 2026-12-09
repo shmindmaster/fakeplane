@@ -2,6 +2,8 @@
 
 **Which safeguards do real AI system prompts write down?** Per-prompt scores for 356 publicly collected system prompts against 23 written safeguards, with the script that re-runs the whole study from pinned sources.
 
+> prompt-safeguards lives in the [fakeplane monorepo](https://github.com/shmindmaster/fakeplane/tree/main/packages/safeguards), alongside fakeplane and the other packages.
+
 ![Share of prompts whose text states each of 23 safeguards: 83 production agents vs 273 GPT Store prompts](figures/controls-by-source.svg)
 
 ## What the data says

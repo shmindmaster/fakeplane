@@ -2,12 +2,13 @@ name: Publish to PyPI
 
 # prompt-safeguards-v<version> publishes packages/safeguards.
 # crewscore-v<version> publishes the final retirement release built by retired/build.py.
+# replyonce-py-v<version> publishes packages/replyonce/python (the npm package uses replyonce-v<version>).
 # PyPI trusted publishing (GitHub Actions OIDC, no stored token). Each PyPI project needs
 # this repository, this workflow file and the environment "pypi" as its publisher.
 
 on:
   push:
-    tags: ['prompt-safeguards-v*', 'crewscore-v*']
+    tags: ['prompt-safeguards-v*', 'crewscore-v*', 'replyonce-py-v*']
 
 permissions:
   contents: read
@@ -32,6 +33,11 @@ jobs:
               grep -qx "version = \"$version\"" packages/safeguards/pyproject.toml
               (cd packages/safeguards && python tests/test_dataset.py && python tests/test_cli.py)
               python -m build --outdir dist packages/safeguards
+              ;;
+            replyonce-py-v*)
+              version="${GITHUB_REF_NAME#replyonce-py-v}"
+              grep -qx "version = \"$version\"" packages/replyonce/python/pyproject.toml
+              python -m build --outdir dist packages/replyonce/python
               ;;
             crewscore-v*)
               python retired/build.py crewscore --out dist
