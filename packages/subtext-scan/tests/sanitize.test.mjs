@@ -18,7 +18,7 @@ for (const fx of fixtures.filter((f) => f.kind === 'malicious')) {
     const file = path.join(ROOT, fx.file);
     const scanned = await scan(file);
     const out = await sanitize(file);
-    const dropped = scanned.findings.filter((f) => !KEPT.has(f.rule));
+    const dropped = scanned.findings.filter((f) => f.location?.attachment || !KEPT.has(f.rule));
     assert.ok(dropped.length > 0 || scanned.findings.every((f) => KEPT.has(f.rule)), 'the scanner found something');
     if (!dropped.length) { assert.equal(out.removed.length, 0, 'visible instructions are kept, not removed'); assert.ok(out.visibleInstructions.length > 0); return; }
     assert.equal(out.removed.length, dropped.length, 'one removal per hidden finding');
