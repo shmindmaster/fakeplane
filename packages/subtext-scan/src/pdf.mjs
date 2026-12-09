@@ -261,7 +261,7 @@ const describe = {
 /** Is the page essentially one image (a scan)? Invisible text over it is a normal OCR layer. */
 const isScan = (paints, pageBox) => paints.some((p) => p.kind === 'image' && area(intersect(p.bbox, pageBox)) >= 0.5 * area(pageBox));
 
-function hiddenFindings(pageNo, runs, scan) {
+function hiddenFindings(pageNo, runs, scan, keptOcr = []) {
   const findings = [];
   const ocr = [];
   for (const run of runs) {
@@ -278,6 +278,7 @@ function hiddenFindings(pageNo, runs, scan) {
       mechanisms: run.mechanisms, evidence: run.evidence,
     });
   }
+  keptOcr.push(...ocr);
   if (ocr.length) {
     const text = ocr.map((r) => r.text).join(' ');
     findings.push({
@@ -423,6 +424,7 @@ export async function scanPdf(bytes, opts = {}) {
     try { ocConfig = await pdf.getOptionalContentConfig(); } catch { ocConfig = null; }
     const findings = [];
     const nested = [];
+    const pageTexts = [];
     const pages = Math.min(pdf.numPages, options.maxPages);
     for (let p = 1; p <= pages; p++) {
       const page = await pdf.getPage(p);
@@ -432,7 +434,10 @@ export async function scanPdf(bytes, opts = {}) {
       const judged = pieces.map((seg) => ({ ...seg, ...judge(seg, paints, view, options) }));
       const hidden = judged.filter((seg) => seg.mechanisms.length);
       const visible = judged.filter((seg) => !seg.mechanisms.length);
-      findings.push(...hiddenFindings(p, mergeRuns(hidden), isScan(paints, view)));
+      const keptOcr = [];
+      findings.push(...hiddenFindings(p, mergeRuns(hidden), isScan(paints, view), keptOcr));
+      // What a reader sees: the visible lines, plus the OCR layer of a scan (it is the page's text).
+      pageTexts.push([...visibleLines(visible).map((l) => l.text), ...(options.dropOcr ? [] : keptOcr.map((r) => r.text.replace(/\s+/g, ' ').trim()))].filter(Boolean).join('\n'));
       findings.push(...phraseFindingsForLines(p, visibleLines(visible)));
       findings.push(...findUnicodeTricks(judged.map((seg) => seg.text).join(' '), { page: p }));
       findings.push(...await annotationFindings(page, p, view, nested, visible.map((seg) => seg.text).join(' ')));
@@ -453,7 +458,7 @@ export async function scanPdf(bytes, opts = {}) {
       if (!content && a.id) { try { content = await pdf.getAttachmentContent(a.id); } catch { content = null; } }
       attachments.push({ ...a, content: content ?? new Uint8Array() });
     }
-    return { pages: pdf.numPages, scannedPages: pages, findings, attachments };
+    return { pages: pdf.numPages, scannedPages: pages, findings, attachments, text: pageTexts.join('\n\n') };
   } finally {
     await task.destroy();
   }

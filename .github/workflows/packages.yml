@@ -67,7 +67,7 @@ jobs:
         run: >-
           docker compose run --rm --volume ${{ github.workspace }}/packages/subtext-scan:/work:ro -w /work
           test node /app/bin/subtext-scan.mjs
-          CONTRIBUTING.md SECURITY.md NOTICE README.md
+          CONTRIBUTING.md SECURITY.md NOTICE README.md CHANGELOG.md
           docs/AGENTS.md docs/API.md docs/ARCHITECTURE.md docs/DATA.md
           docs/DEPLOYMENT.md docs/DEVELOPMENT.md docs/INTEGRATIONS.md
           docs/OPERATIONS.md docs/PRODUCT.md docs/SECURITY.md docs/TESTING.md

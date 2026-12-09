@@ -119,6 +119,9 @@ export function scanHtml(source, opts = {}) {
 
   const findings = [];
   const visible = [];
+  // Everything a reader sees, in order, for sanitize: text nodes (whitespace-only ones too, so inline
+  // elements keep their spacing) and block boundaries (null).
+  const flow = [];
   const walk = (node, ctx) => {
     for (const c of node.children ?? []) {
       if (c.type === 'comment') {
@@ -127,6 +130,7 @@ export function scanHtml(source, opts = {}) {
         continue;
       }
       if (c.type === 'text') {
+        if (!ctx.hidden) flow.push(c.data);
         if (!ctx.hidden && c.data.trim()) visible.push({ line: line(c), text: c.data });
         continue;
       }
@@ -175,7 +179,7 @@ export function scanHtml(source, opts = {}) {
         walk(c, { ...ctx, color, bg, hidden: true });
         continue;
       }
-      if (BLOCK.has(c.name)) visible.push({ line: line(c), text: '\n' });
+      if (BLOCK.has(c.name)) { visible.push({ line: line(c), text: '\n' }); flow.push(null); }
       walk(c, { ...ctx, color, bg });
     }
   };
@@ -193,5 +197,8 @@ export function scanHtml(source, opts = {}) {
     });
   }
   for (const [ln, t] of lines) findings.push(...findUnicodeTricks(t, { location: { line: ln } }));
-  return { pages: null, findings, attachments: [] };
+  // A block boundary is exactly a newline entry; newlines inside a text node are source wrapping and read as spaces.
+  const text = flow.map((v) => (v === null ? '\n' : v.replace(/\s+/g, ' '))).join('')
+    .replace(/ +/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
+  return { pages: null, findings, attachments: [], text };
 }

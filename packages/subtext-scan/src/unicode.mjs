@@ -52,3 +52,4 @@ export function findUnicodeTricks(text, { page = null, bbox = null, location = {
 }
 
 const around = (text, at) => text.slice(Math.max(0, at - 40), at + 80);
+export const countInvisible = (text) => text.match(INVISIBLE)?.length ?? 0;

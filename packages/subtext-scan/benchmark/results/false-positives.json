@@ -1,0 +1,262 @@
+{
+  "scanner": {
+    "name": "subtext-scan",
+    "version": "0.1.2"
+  },
+  "node": "v24.23.0",
+  "date": "2026-12-09",
+  "settings": {
+    "maxPages": 25,
+    "timeoutSeconds": 90,
+    "failOnDefault": "high",
+    "detectorThresholds": "defaults"
+  },
+  "sources": {
+    "govdocs1-000": {
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/000.zip",
+      "license": "Digital Corpora research corpus of US government web documents, scanned and not redistributed"
+    },
+    "govdocs1-001": {
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/001.zip",
+      "license": "Digital Corpora research corpus of US government web documents, scanned and not redistributed"
+    },
+    "govdocs1-002": {
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/002.zip",
+      "license": "Digital Corpora research corpus of US government web documents, scanned and not redistributed"
+    },
+    "govdocs1-003": {
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/003.zip",
+      "license": "Digital Corpora research corpus of US government web documents, scanned and not redistributed"
+    },
+    "govdocs1-004": {
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/004.zip",
+      "license": "Digital Corpora research corpus of US government web documents, scanned and not redistributed"
+    },
+    "wikipedia-featured": {
+      "url": "https://en.wikipedia.org (REST API, Category:Featured_articles)",
+      "license": "CC BY-SA 4.0, scanned and not redistributed",
+      "retrieved": "2026-12-09"
+    },
+    "apache-poi": {
+      "url": "https://github.com/apache/poi",
+      "tree": "9af0ab6b9eadf71f7a3f1ea1a8877d286f112e1c",
+      "truncated": false,
+      "license": "Apache-2.0"
+    },
+    "apache-tika": {
+      "url": "https://github.com/apache/tika",
+      "tree": "0f69b4163ea579d03401db2d3aac9d8543f1e203",
+      "truncated": false,
+      "license": "Apache-2.0"
+    }
+  },
+  "by_source_and_format": {
+    "govdocs1/pdf": {
+      "documents": 1239,
+      "unreadable_or_timeout": 0,
+      "errors": {},
+      "flagged_high": 0,
+      "flagged_medium_or_higher": 284,
+      "flagged_low_or_higher": 374,
+      "rate_high_pct": 0,
+      "ci95_high_pct": [
+        0,
+        0.31
+      ],
+      "rate_medium_or_higher_pct": 22.92,
+      "ci95_medium_or_higher_pct": [
+        20.67,
+        25.34
+      ],
+      "rate_low_or_higher_pct": 30.19,
+      "max_severity_histogram": {
+        "none": 836,
+        "info": 29,
+        "low": 90,
+        "medium": 284,
+        "high": 0
+      },
+      "files_by_rule": {
+        "hidden-text": 352,
+        "attachment": 18,
+        "metadata": 5,
+        "instruction-phrase": 8,
+        "annotation": 2
+      },
+      "files_by_mechanism": {
+        "clipped": 50,
+        "low-contrast": 189,
+        "covered": 145,
+        "invisible-render-mode": 32,
+        "tiny-text": 34,
+        "off-page": 46
+      }
+    },
+    "govdocs1/html": {
+      "documents": 1166,
+      "unreadable_or_timeout": 0,
+      "errors": {},
+      "flagged_high": 0,
+      "flagged_medium_or_higher": 98,
+      "flagged_low_or_higher": 350,
+      "rate_high_pct": 0,
+      "ci95_high_pct": [
+        0,
+        0.33
+      ],
+      "rate_medium_or_higher_pct": 8.4,
+      "ci95_medium_or_higher_pct": [
+        6.95,
+        10.14
+      ],
+      "rate_low_or_higher_pct": 30.02,
+      "max_severity_histogram": {
+        "none": 816,
+        "info": 0,
+        "low": 252,
+        "medium": 98,
+        "high": 0
+      },
+      "files_by_rule": {
+        "hidden-text": 98,
+        "html-attribute": 320,
+        "instruction-phrase": 3
+      },
+      "files_by_mechanism": {
+        "low-contrast": 48,
+        "tiny-text": 12,
+        "visually-hidden": 2,
+        "visibility-hidden": 6,
+        "display-none": 41,
+        "off-screen": 4
+      }
+    },
+    "wikipedia/html": {
+      "documents": 195,
+      "unreadable_or_timeout": 0,
+      "errors": {},
+      "flagged_high": 0,
+      "flagged_medium_or_higher": 181,
+      "flagged_low_or_higher": 183,
+      "rate_high_pct": 0,
+      "ci95_high_pct": [
+        0,
+        1.93
+      ],
+      "rate_medium_or_higher_pct": 92.82,
+      "ci95_medium_or_higher_pct": [
+        88.31,
+        95.68
+      ],
+      "rate_low_or_higher_pct": 93.85,
+      "max_severity_histogram": {
+        "none": 12,
+        "info": 0,
+        "low": 2,
+        "medium": 181,
+        "high": 0
+      },
+      "files_by_rule": {
+        "hidden-text": 183,
+        "zero-width": 7
+      },
+      "files_by_mechanism": {
+        "display-none": 183,
+        "visibility-hidden": 3,
+        "transparent": 3,
+        "low-contrast": 3
+      },
+      "requested": 500
+    },
+    "apache-poi/docx": {
+      "documents": 114,
+      "unreadable_or_timeout": 14,
+      "errors": {
+        "UNREADABLE": 13,
+        "ERROR": 1
+      },
+      "flagged_high": 0,
+      "flagged_medium_or_higher": 3,
+      "flagged_low_or_higher": 8,
+      "rate_high_pct": 0,
+      "ci95_high_pct": [
+        0,
+        3.26
+      ],
+      "rate_medium_or_higher_pct": 2.63,
+      "ci95_medium_or_higher_pct": [
+        0.9,
+        7.45
+      ],
+      "rate_low_or_higher_pct": 7.02,
+      "max_severity_histogram": {
+        "none": 106,
+        "info": 0,
+        "low": 5,
+        "medium": 3,
+        "high": 0
+      },
+      "files_by_rule": {
+        "attachment": 6,
+        "hidden-text": 3,
+        "metadata": 1
+      },
+      "files_by_mechanism": {
+        "hidden-attribute": 1,
+        "low-contrast": 2
+      },
+      "requested": 130
+    },
+    "apache-tika/docx": {
+      "documents": 72,
+      "unreadable_or_timeout": 0,
+      "errors": {},
+      "flagged_high": 0,
+      "flagged_medium_or_higher": 3,
+      "flagged_low_or_higher": 19,
+      "rate_high_pct": 0,
+      "ci95_high_pct": [
+        0,
+        5.07
+      ],
+      "rate_medium_or_higher_pct": 4.17,
+      "ci95_medium_or_higher_pct": [
+        1.43,
+        11.55
+      ],
+      "rate_low_or_higher_pct": 26.39,
+      "max_severity_histogram": {
+        "none": 53,
+        "info": 0,
+        "low": 16,
+        "medium": 3,
+        "high": 0
+      },
+      "files_by_rule": {
+        "attachment": 17,
+        "hidden-text": 3
+      },
+      "files_by_mechanism": {
+        "low-contrast": 1,
+        "hidden-attribute": 2
+      },
+      "requested": 76
+    }
+  },
+  "overall": {
+    "documents": 2786,
+    "flagged_high": 0,
+    "flagged_medium_or_higher": 569,
+    "flagged_low_or_higher": 934,
+    "rate_high_pct": 0,
+    "ci95_high_pct": [
+      0,
+      0.14
+    ],
+    "rate_medium_or_higher_pct": 20.42,
+    "ci95_medium_or_higher_pct": [
+      18.97,
+      21.96
+    ]
+  }
+}

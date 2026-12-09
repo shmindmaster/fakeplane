@@ -3,6 +3,7 @@
  *
  *   scan_document   scan a file by path, or by base64 content          read-only
  *   scan_text       scan a chunk of text before it goes into a prompt  read-only
+ *   sanitize_document  the visible text of a file, hidden runs removed      read-only
  *
  * The text of a finding is withheld unless include_text is set: it is the untrusted content that
  * was written to steer a model, and returning it to the calling agent would deliver the payload.
@@ -15,7 +16,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 
-import { exceeds, FORMATS, scan, SEVERITIES, VERSION } from './index.mjs';
+import { exceeds, FORMATS, sanitize, scan, SEVERITIES, VERSION } from './index.mjs';
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const READ = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false };
@@ -64,6 +65,33 @@ function report(result, { fail_on: failOn, include_text: includeText }) {
   };
 }
 
+const Removed = z.object({
+  kind: z.enum(['run', 'channel']),
+  rule: z.string(),
+  severity: Severity,
+  reason: z.string(),
+  page: z.number().int().nullable(),
+  bbox: z.array(z.number()).length(4).nullable(),
+  phrases: z.array(z.string()),
+  mechanisms: z.array(z.string()).optional(),
+  location: z.record(z.string(), z.unknown()).optional(),
+  text_sha256: z.string(),
+  text_length: z.number().int(),
+});
+
+const Sanitized = z.object({
+  file: z.string().nullable(),
+  format: z.enum(FORMATS),
+  sha256: z.string(),
+  pages: z.number().int().nullable(),
+  text: z.string().describe('The text a person sees: hidden runs, hidden channels and invisible characters are not in it. Visible text is still untrusted.'),
+  removed: z.array(Removed).describe('What was left out and where. The hidden text itself is never returned.'),
+  visibleInstructions: z.array(z.object({ reason: z.string(), page: z.number().int().nullable(), bbox: z.array(z.number()).length(4).nullable(), phrases: z.array(z.string()), location: z.record(z.string(), z.unknown()).optional() }))
+    .describe('Visible passages worded as instructions to a model. They stay in text; a person can see them.'),
+  summary: z.object({ removed: z.number().int(), runs: z.number().int(), channels: z.number().int(), invisibleChars: z.number().int(), visibleInstructions: z.number().int(), chars: z.number().int() }),
+  scanner: z.object({ name: z.string(), version: z.string() }),
+});
+
 const ok = (body) => ({ content: [{ type: 'text', text: JSON.stringify(body) }], structuredContent: body });
 const refuse = (message) => ({ content: [{ type: 'text', text: message }], isError: true });
 
@@ -108,6 +136,35 @@ export function createServer({ root = process.env.SUBTEXT_SCAN_ROOT } = {}) {
       return ok(report(result, args));
     } catch (err) {
       return refuse(`could not scan: ${err.message}`);
+    }
+  });
+
+  server.registerTool('sanitize_document', {
+    title: 'Read a document without its hidden text',
+    description: 'Return the text a person sees in a PDF, DOCX, HTML or text file, with hidden runs (white-on-white, tiny, off-page, invisible or covered text, hidden layers), hidden channels (metadata, annotations, comments, tracked deletions, attachments) and invisible Unicode left out, plus a list of what was left out and where. The hidden text itself is never returned. Visible instructions stay in the text and are listed. Give exactly one of path or content_base64.',
+    inputSchema: z.strictObject({
+      path: z.string().min(1).optional().describe('Path to the file (relative to the server root or working directory).'),
+      content_base64: z.string().min(1).optional().describe('The file content, base64-encoded.'),
+      filename: z.string().optional().describe('A name for the content, used for format detection with content_base64.'),
+      format: z.enum(FORMATS).optional().describe('Skip detection and read the input as this format.'),
+    }),
+    outputSchema: Sanitized,
+    annotations: READ,
+  }, async (args) => {
+    if (Boolean(args.path) === Boolean(args.content_base64)) return refuse('give exactly one of path or content_base64');
+    try {
+      let input;
+      if (args.path) {
+        input = await resolveInside(root, args.path);
+        if ((await stat(input)).size > MAX_BYTES) return refuse(`file is larger than ${MAX_BYTES} bytes`);
+      } else {
+        input = new Uint8Array(Buffer.from(args.content_base64, 'base64'));
+        if (input.length > MAX_BYTES) return refuse(`content is larger than ${MAX_BYTES} bytes`);
+      }
+      const { bytes, ...result } = await sanitize(input, { format: args.format, name: args.path ? args.path : args.filename });
+      return ok(result);
+    } catch (err) {
+      return refuse(`could not sanitize: ${err.message}`);
     }
   });
 

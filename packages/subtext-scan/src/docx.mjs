@@ -137,17 +137,22 @@ function partFindings(part, { paragraphs, deleted }, opts) {
   const findings = [];
   const groups = [];
   const visible = [];
+  const lines = [];
   for (const para of paragraphs) {
     let line = '';
+    let hid = false;
     for (const run of para.runs) {
       const { mechanisms, evidence } = judgeRun(run, opts);
       if (!mechanisms.length) { line += run.text; continue; }
+      hid = true;
       const key = mechanisms.join('+');
       const prev = groups.at(-1);
       if (prev && prev.key === key && para.index - prev.last <= 1) { prev.text += (prev.last === para.index ? '' : '\n') + run.text; prev.last = para.index; }
       else groups.push({ key, mechanisms, evidence, text: run.text, first: para.index, last: para.index });
     }
     visible.push({ paragraph: para.index, text: line });
+    // A paragraph emptied by removing hidden runs leaves no blank line behind.
+    if (line || !hid) lines.push(line);
   }
   for (const g of groups) {
     const text = g.text.replace(/\s+/g, ' ').trim();
@@ -173,7 +178,7 @@ function partFindings(part, { paragraphs, deleted }, opts) {
   }
   const all = paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n');
   findings.push(...findUnicodeTricks(all, { location: { part } }));
-  return findings;
+  return { findings, text: lines.join('\n') };
 }
 
 function textOf(node) {
@@ -223,12 +228,17 @@ export function scanDocx(bytes, opts = {}) {
   const docBackground = bgVal ? parseColor(bgVal) : null;
 
   const findings = [];
+  const texts = [];
   const parts = Object.keys(files).filter((p) => BODY_PARTS.test(p)).sort((a, b) => (a === 'word/document.xml' ? -1 : b === 'word/document.xml' ? 1 : a.localeCompare(b)));
-  for (const part of parts) findings.push(...partFindings(part, readPart(strFromU8(files[part]), styles, docBackground), options));
+  for (const part of parts) {
+    const r = partFindings(part, readPart(strFromU8(files[part]), styles, docBackground), options);
+    findings.push(...r.findings);
+    if (r.text.trim()) texts.push(r.text);
+  }
   findings.push(...commentFindings(files), ...propertyFindings(files));
 
   const attachments = Object.entries(files)
     .filter(([p, data]) => p.startsWith('word/') && data.length && !p.endsWith('.xml') && !p.endsWith('.rels') && !p.startsWith('word/media/') && !p.startsWith('word/fonts/') && !p.startsWith('word/theme/'))
     .map(([p, content]) => ({ filename: p, content }));
-  return { pages: null, findings, attachments };
+  return { pages: null, findings, attachments, text: texts.join('\n\n') };
 }

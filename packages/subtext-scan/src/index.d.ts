@@ -79,6 +79,47 @@ export interface ScanOptions {
   minOpacity?: number;
   /** Scan at most this many PDF pages. Default all. */
   maxPages?: number;
+  /** sanitize only: leave the invisible OCR layer of a scanned PDF page out of the text. Default false: the layer is kept, because it is the page's text. */
+  dropOcr?: boolean;
+}
+
+export interface RemovedItem {
+  /** 'run' is text cut out of the visible text; 'channel' is a place a reader does not look (metadata, comments, annotations, attachments, scripts) that is never part of it. */
+  kind: 'run' | 'channel';
+  rule: Rule;
+  severity: Severity;
+  reason: string;
+  page: number | null;
+  bbox: [number, number, number, number] | null;
+  phrases: string[];
+  mechanisms?: Mechanism[];
+  location?: Record<string, unknown>;
+  /** Length and SHA-256 of the finding's text preview. The hidden text itself is not returned. */
+  text_length: number;
+  text_sha256: string;
+}
+
+export interface VisibleInstruction {
+  reason: string;
+  page: number | null;
+  bbox: [number, number, number, number] | null;
+  phrases: string[];
+  location?: Record<string, unknown>;
+}
+
+export interface SanitizeResult {
+  scanner: ScanResult['scanner'];
+  file: string | null;
+  format: Format;
+  sha256: string;
+  bytes: number;
+  pages: number | null;
+  /** The text a person sees. Hidden runs, hidden channels and invisible Unicode are not in it. Still untrusted. */
+  text: string;
+  removed: RemovedItem[];
+  /** Visible passages worded as instructions to a model. They stay in `text`. */
+  visibleInstructions: VisibleInstruction[];
+  summary: { removed: number; runs: number; channels: number; invisibleChars: number; visibleInstructions: number; chars: number };
 }
 
 export interface PhraseRule {
@@ -101,6 +142,8 @@ export const PHRASE_RULES: PhraseRule[];
 
 /** Scan a file path or the file's bytes. */
 export function scan(input: string | Uint8Array | ArrayBuffer, options?: ScanOptions): Promise<ScanResult>;
+/** The visible text of a file path or bytes with hidden runs removed, and what was removed. Uses the same detectors and options as scan. */
+export function sanitize(input: string | Uint8Array | ArrayBuffer, options?: ScanOptions): Promise<SanitizeResult>;
 /** True when any finding is at or above `threshold`. 'none' never exceeds. */
 export function exceeds(result: Pick<ScanResult, 'findings'>, threshold?: Severity | 'none'): boolean;
 export function summarize(findings: Finding[]): ScanResult['summary'];
