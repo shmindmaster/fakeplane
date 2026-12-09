@@ -51,7 +51,7 @@ The four rows in the table above are cheap to add to your own agent's instructio
 
 ## Score your own prompt
 
-The same rules ship as a command-line linter, a GitHub Action and a browser demo. Your prompt gets the score it would have had in the study and how it ranks against the 356 prompts in it. The CLI and the Action also give a sentence to add for each safeguard it leaves out (from version 1.1.0).
+The same rules ship as a command-line linter, a GitHub Action and a browser demo. Your prompt gets the score it would have had in the study and how it ranks against the 356 prompts in it. From version 1.1.0 the CLI and the Action also give a sentence to add for each safeguard it leaves out; pin the Action to `prompt-safeguards-v1.1.0` or later to get it (the v1.0.0 pin below predates it).
 
 - **CLI:** `uvx prompt-safeguards system_prompt.md --require human_gate.approval_required` (or `pip install prompt-safeguards`)
 - **GitHub Action:** `uses: shmindmaster/fakeplane/packages/safeguards@prompt-safeguards-v1.0.0` with `files: "prompts/**/*.md"`
