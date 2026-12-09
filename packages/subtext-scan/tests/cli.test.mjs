@@ -127,3 +127,12 @@ test('sanitize errors exit 2 and --output is refused for scan', () => {
   assert.equal(run(['scan', '-o', 'x', fx('pdf/clean-invoice.pdf')]).status, 2);
   assert.equal(run(['sanitize', fx('pdf/clean-invoice.pdf'), fx('pdf/off-page.pdf')]).status, 2, 'several files need --json');
 });
+
+test('--profile resume gates at medium: hidden words with no instruction in them fail it', () => {
+  const f = fx('pdf/keyword-stuffing.pdf');
+  assert.equal(run(['-q', f]).status, 0, 'the default high gate passes hidden words that are not phrased as an instruction');
+  assert.equal(run(['-q', '--profile', 'resume', f]).status, 1);
+  assert.equal(run(['-q', '--profile', 'resume', '--fail-on', 'high', f]).status, 0, 'an explicit --fail-on wins over the profile');
+  assert.equal(run(['--profile', 'constructor', f]).status, 2);
+  assert.equal(run(['--profile', 'nope', f]).status, 2);
+});

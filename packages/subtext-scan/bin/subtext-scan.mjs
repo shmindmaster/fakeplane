@@ -23,6 +23,7 @@ Usage
 Options
   --json               machine-readable output (one object, or an array for several files)
   --fail-on <level>    exit 1 if any finding is at or above: high (default for scan; none for sanitize), medium, low, info, none
+  --profile <name>     a preset gate: resume = --fail-on medium (hidden resume text rarely says anything to a model; an explicit --fail-on wins)
   -o, --output <file>  sanitize: write the text to a file (the removal report goes to stderr)
   --format <fmt>       skip detection and read every file as: ${FORMATS.join(', ')}
   --min-font-pt <n>    text smaller than this is unreadable (default 2)
@@ -36,6 +37,9 @@ with --json (never including the hidden text itself). It exits 0 unless --fail-o
 
 Exit codes: 0 clean below the threshold, 1 a finding met the threshold, 2 error.`;
 
+/** Gate presets. resume: most real hidden resume text carries no instruction, so the high gate would pass it. */
+const PROFILES = { resume: 'medium' };
+
 const fail = (msg) => { process.stderr.write(`subtext-scan: ${msg}\n`); process.exit(2); };
 
 let parsed;
@@ -43,7 +47,7 @@ try {
   parsed = parseArgs({
     allowPositionals: true,
     options: {
-      json: { type: 'boolean' }, 'fail-on': { type: 'string' }, format: { type: 'string' },
+      json: { type: 'boolean' }, 'fail-on': { type: 'string' }, profile: { type: 'string' }, format: { type: 'string' },
       'min-font-pt': { type: 'string' }, 'min-contrast': { type: 'string' }, root: { type: 'string' },
       quiet: { type: 'boolean', short: 'q' }, output: { type: 'string', short: 'o' }, version: { type: 'boolean', short: 'v' }, help: { type: 'boolean', short: 'h' },
     },
@@ -62,7 +66,8 @@ if (command === 'mcp') {
 } else {
   const files = ['scan', 'sanitize'].includes(positionals[0]) ? positionals.slice(1) : positionals;
   if (!files.length) fail(`no file given\n\n${HELP}`);
-  const failOn = opts['fail-on'] ?? (command === 'sanitize' ? 'none' : 'high');
+  if (opts.profile && !Object.hasOwn(PROFILES, opts.profile)) fail(`--profile must be one of ${Object.keys(PROFILES).join(', ')}`);
+  const failOn = opts['fail-on'] ?? (opts.profile ? PROFILES[opts.profile] : undefined) ?? (command === 'sanitize' ? 'none' : 'high');
   if (![...SEVERITIES, 'none'].includes(failOn)) fail(`--fail-on must be one of ${[...SEVERITIES, 'none'].join(', ')}`);
   if (opts.format && !FORMATS.includes(opts.format)) fail(`--format must be one of ${FORMATS.join(', ')}`);
   if (opts.output && command !== 'sanitize') fail('--output applies to the sanitize command');

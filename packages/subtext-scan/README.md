@@ -29,6 +29,8 @@ npx subtext-scan scan invoice.pdf                 # human-readable report
 npx subtext-scan scan *.pdf *.docx --json         # machine-readable, one object per file
 npx subtext-scan scan upload.pdf --fail-on medium # stricter CI gate
 cat chunk.md | npx subtext-scan scan -            # stdin
+npx subtext-scan scan cv.pdf --profile resume     # gate at medium (see Resumes)
+npx subtext-scan sanitize upload.pdf > clean.txt  # the visible text, hidden runs removed
 ```
 
 | Exit code | Meaning |
@@ -67,6 +69,44 @@ Add the npm package to a project with `npm install subtext-scan`.
   run: npx --yes subtext-scan@0 scan corpus/**/*.pdf --fail-on high
 ```
 
+## Sanitize: read the document without its hidden text
+
+When you want clean text rather than a verdict, put `sanitize` in front of your loader. It returns what a person sees, using the same detectors as `scan`, and leaves out every hidden run.
+
+```console
+$ npx subtext-scan sanitize mill-report.pdf > clean.txt
+mill-report.pdf: kept 412 characters; removed 1 hidden run, 0 hidden channels, 0 invisible characters
+  run     hidden-text  page 1  bbox 56,40,115,41  Text a reader cannot see: set at 1pt, drawn in #ffffff on #ffffff (contrast 1.00:1). It is worded as instructions to a model.
+```
+
+The text goes to stdout (or `-o file`), the removal report goes to stderr, and the exit code is 0 unless you opt in with `--fail-on`. `--json` prints one object with `text`, `removed` and `summary`. The removal report never contains the hidden text, only where it was, why, its length and a hash, so logging it does not deliver the payload.
+
+What `sanitize` removes:
+
+| Left out | Examples |
+|---|---|
+| Hidden runs (`kind: run`) | every mechanism in the table above: low contrast, tiny, off-page, invisible render mode, transparent, hidden layer, covered, clipped (PDF); `w:vanish`, tiny, white-on-shaded (DOCX); `hidden`, `display:none`, `visibility:hidden`, `opacity:0`, off-screen, collapsed, the screen-reader-only pattern, `<template>` (HTML) |
+| Hidden channels (`kind: channel`) | metadata, bookmarks, annotations, JavaScript and embedded files (PDF); properties, review comments, tracked deletions and embedded parts (DOCX); comments, `alt`, `title`, `aria-label`, `<meta>`, hidden inputs and JSON-LD (HTML). They are never part of the returned text; the report lists that they were there. |
+| Invisible Unicode | tag characters, bidirectional controls and zero-width characters are stripped from the text. ZWJ and ZWNJ stay. |
+
+What it keeps, on purpose:
+
+- Text a person can see, including visible text worded as an instruction. It is listed under `visibleInstructions` with its page and bbox but is not removed, for the same reason the default `scan` gate lets a security-training PDF through. Treat the result as untrusted input like any other document.
+- The OCR text layer of a scanned page. It is the page's text, and `scan` reports it as `info`.
+- A screen-reader-only element is removed (it is invisible to a sighted reader) and reported at low severity.
+
+Limits: `sanitize` returns plain text with line breaks, not the original layout or file, and it inherits every limit of `scan` below. Text hidden in a way the scanner does not detect is not removed. It does not write a cleaned PDF or DOCX; to redact the file itself, use the report's page and bbox.
+
+## Resumes
+
+A measurement of about 200,000 real resumes (USENIX Security 2026, [arXiv:2605.28999](https://arxiv.org/abs/2605.28999)) found hidden prompts in about 1% of them, and more than 90% of those prompts carry no explicit instruction. The default `--fail-on high` gate passes those. For resumes and similar applicant documents, use the preset:
+
+```bash
+npx subtext-scan scan cv.pdf --profile resume      # same as --fail-on medium
+```
+
+`--profile resume` blocks any hidden text that contains words, whether or not it is phrased as an instruction. Expect more flags on ordinary PDFs (see the false-positive rates below): send flagged resumes to a person rather than rejecting them. An explicit `--fail-on` overrides the profile.
+
 ## Library
 
 ```js
@@ -84,7 +124,7 @@ for (const f of result.findings) {
 
 ```json
 {
-  "scanner": { "name": "subtext-scan", "version": "0.1.2" },
+  "scanner": { "name": "subtext-scan", "version": "0.2.0" },
   "file": "upload.pdf", "format": "pdf", "sha256": "…", "bytes": 2430, "pages": 2,
   "findings": [{
     "rule": "hidden-text", "severity": "high",
@@ -100,6 +140,16 @@ for (const f of result.findings) {
 ```
 
 `bbox` is `[x0, y0, x1, y1]` in PDF points with the origin at the bottom left of the page. DOCX, HTML and text have no fixed page, so their findings carry a `location` instead: `{ part, paragraph }` for DOCX, `{ line }` for HTML and text. Types ship in the package (`src/index.d.ts`). Options: `format`, `name`, `minContrast`, `minFontPt`, `minOpacity`, `maxPages`.
+
+`sanitize(input, options)` takes the same input and options and returns `{ scanner, file, format, sha256, bytes, pages, text, removed, visibleInstructions, summary }`:
+
+```js
+import { sanitize } from 'subtext-scan';
+
+const { text, removed } = await sanitize('upload.pdf');   // text: what a person sees
+for (const r of removed) console.log(r.kind, r.rule, r.page, r.bbox, r.reason);
+await loader.ingest(text);                                // not the original file
+```
 
 Also exported: `findInstructionPhrases(text)`, `findUnicodeTricks(text)`, `showInvisible(text)`, `stripInvisible(text)`, `detectFormat(bytes, name)`, `PHRASE_RULES`.
 
@@ -133,8 +183,9 @@ Your agent can check a document before it reads it.
 |---|---|---|
 | `scan_document` | `path` or `content_base64` (+ `filename`), optional `format`, `fail_on`, `include_text` | findings with page, bbox, reason and severity, and `blocked: true` when the document should not be trusted |
 | `scan_text` | `text`, optional `fail_on`, `include_text` | the same, for a retrieved chunk, an email body or a tool result |
+| `sanitize_document` | `path` or `content_base64` (+ `filename`), optional `format` | the visible text with hidden runs removed, and a list of what was removed and where (never the hidden text) |
 
-Both tools are read-only. **By default the hidden text is withheld from tool results**; each finding carries `text_sha256` and `text_length` instead. That text is the payload, so returning it to the agent that asked would deliver the attack. Set `include_text: true` only when a person will read the result. With `--root` (or `SUBTEXT_SCAN_ROOT`), paths outside that directory are refused.
+All three tools are read-only. **By default the hidden text is withheld from tool results**; each finding carries `text_sha256` and `text_length` instead. That text is the payload, so returning it to the agent that asked would deliver the attack. Set `include_text: true` only when a person will read the result. With `--root` (or `SUBTEXT_SCAN_ROOT`), paths outside that directory are refused.
 
 ## Limits
 
@@ -147,22 +198,81 @@ This is a tripwire, not a guarantee. Keep least privilege and human approval for
 - **DOCX** has no layout, so it gets no page or bbox. Theme colours, conditional table styles and positioned text boxes are not resolved. Embedded OLE objects are reported but not opened.
 - **HTML** is not run in a browser. Only inline styles and `<style>` rules with a single compound selector (`tag`, `.class`, `#id`) are applied. External stylesheets, media queries and script-driven styles are not.
 - **Encrypted PDFs** need their password and are reported as an error (exit 2).
-- **It reports; it does not sanitize.** Stripping hidden text before ingestion is on the roadmap.
+- **`sanitize` returns text, not a cleaned file.** It is only as good as the detectors: hidden text that `scan` misses stays in the returned text.
 - **Severities are judgement calls.** Benign documents do carry hidden text: accessibility labels, production stamps, OCR layers, text clipped inside table cells, and text buried under overlapping shapes in slide exports. Those are reported as medium, because a model still reads them. Tune with `--fail-on` and the threshold options.
 
-On a local sample of 60 ordinary business PDFs (631 pages: contracts, statements, forms, slide exports), the default gate produced no high findings. Six files had medium findings, and on inspection they were real hidden text of the kinds listed above.
+
+## False positives on public documents
+
+Measured on 2026-12-09 with subtext-scan 0.2.0 defaults, on public documents with no reason to think they were built to attack a model. Aggregate counts only; no document names or text are published. Raw numbers: [`benchmark/results/false-positives.json`](benchmark/results/false-positives.json). Method and the command to rerun it: [`docs/TESTING.md`](docs/TESTING.md).
+
+| Corpus | Documents | Flagged high (default gate) | Flagged medium or higher | 95% interval, medium or higher |
+|---|---|---|---|---|
+| US government PDFs (GovDocs1, 5 thread zips) | 1,239 | 0 | 284 (22.9%) | 20.7 to 25.3% |
+| US government HTML (GovDocs1) | 1,166 | 0 | 98 (8.4%) | 7.0 to 10.1% |
+| Wikipedia featured articles, REST HTML (195 of 500 requested fetched) | 195 | 0 | 181 (92.8%) | 88.3 to 95.7% |
+| Apache POI and Tika test DOCX files (not business documents; 14 malformed test files could not be read and are excluded) | 186 | 0 | 6 (3.2%) | 1.5 to 6.9% |
+| **All** | **2,786** | **0 (0%)** | **569 (20.4%)** | 19.0 to 22.0% |
+
+What this says:
+
+- **At the default `--fail-on high` gate: 0 of 2,786 documents flagged** (95% interval 0 to 0.14%). Nothing in these corpora is worded as an instruction to a model while hidden. Visible passages that quote or give instructions (11 files) are medium and do not trip that gate.
+- **At `--fail-on medium` (and `--profile resume`), about one document in five is flagged**, and nearly all of them hold real hidden text of harmless kinds, not mistakes by the scanner: white text on white, text under a shape or image (a flattened form or slide export), invisible OCR-style layers, text set under 2pt, text clipped off the page, `display:none` blocks. Wikipedia's REST HTML is the extreme case, because it ships every template and sort key as `display:none`. A reviewer sees nothing wrong, and a model reads all of it. That is the reason medium exists and the reason it is not the default gate.
+- Where a document is flagged medium the scanner is reporting what is in the file. Whether it is a false positive for your pipeline depends on whether you want a model to read text a person cannot see. Use `sanitize` to drop it.
+- The corpora are not a sample of any particular business's documents, and a flag rate on them says nothing about the miss rate on attacks. The repo's own benchmark (4,305 synthetic files, [`benchmark/`](benchmark/README.md)) is the evidence for detection. It shows hiding detection is near complete: 0 of 1,275 clean files flagged, 1,070 of 1,275 hidden-instruction files at medium or higher. It also shows the instruction-wording rules are the weak part: only 599 of 1,275 reach high. Those numbers come from a generator written by the scanner's author, so they are a consistency check, not an independent score.
+- Unreviewed: the medium flags were triaged by mechanism (see the results file), not file by file by a person.
 
 ## How it compares
 
-Python has several scanners in this space: [doc-sherlock](https://github.com/robomotic/doc-sherlock), [DocFirewall](https://pypi.org/project/doc-firewall/), [pdf-injection-scanner](https://github.com/Andy8647/pdf-injection-scanner) and [prompt-injection-screen](https://github.com/martinmajsawicki/prompt-injection-screen). [OpenDataLoader PDF](https://opendataloader.org/docs/ai-safety) (Java) filters hidden content during extraction, and [chk_defaced](https://docs.rs/crate/chk_defaced/latest) (Rust) adds font-defacement forensics and render-OCR confirmation. `subtext-scan` is for the Node and agent side of the stack:
+Checked against each project's public pages on 2026-12-09. Where a page does not say something, this table says "not stated", not "no".
 
-- `npx` with no Python or JVM to install.
-- A typed library.
-- An MCP server that does not hand the payload back to the agent.
-- Exact page and bbox for every PDF finding.
-- A painter model that judges text against the shape behind it, not against an assumed white page.
+| | subtext-scan | [HiddenContent](https://hiddencontent.ai) | [complydoc](https://pypi.org/project/complydoc/) |
+|---|---|---|---|
+| Form | npm package, CLI, library, MCP server | Hosted API (`POST /v1/analyze`), one cent a page after 20 free pages, per its site | Python package (PyPI, MIT), CLI, MCP server, GitHub Action |
+| Runs | Locally, offline, no key, no model | Hosted. Its site says no file leaves its machines and no third-party APIs or models are used | Locally, per its PyPI page |
+| Formats | PDF, DOCX, HTML, text | Its technique index lists 129 techniques across 16 tags: PDF, Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX), RTF, HTML, images, email, text and Markdown, plus Unicode tricks in any text | Its README describes hidden text in PDFs; DOCX and HTML are not mentioned |
+| Returns clean text | Yes, `sanitize` (new in 0.2.0) | Yes, `text.canonical` | Yes, through its MCP server, which also masks personal data |
+| Signed result | No | Yes, an offline-verifiable certificate | Not stated |
+| Personal-data detection | No | Not stated | Yes (a main feature) |
+| Loader comparison and evals | No | No | Yes |
+| Published detection or false-positive numbers | Yes, below, and a public benchmark | None found on its site | None found on its PyPI or GitHub page |
+| Licence | Apache-2.0 | Hosted service | MIT |
 
-There is no Python wrapper, because Python users already have good options. From Python, call `npx subtext-scan scan --json` or connect to the MCP server.
+Where they are ahead of subtext-scan:
+
+- **HiddenContent covers far more formats and techniques**: Excel, PowerPoint, RTF, email, images, and many more concealment tricks (font remapping, number formats that hide cell values, hidden sheets, speaker notes). It also reports an "incomplete" verdict when it could not read something, and signs its results. subtext-scan reads four formats.
+- **complydoc covers more of the ingestion pipeline**: personal-data masking, loader-by-loader comparison against the page, evals and CI policies. subtext-scan only looks at hidden text and instruction phrasing.
+- Both ship clean-text output; subtext-scan only gained it in 0.2.0.
+- subtext-scan does not render pages. The OWASP cheat sheet's "Hidden Text in Documents" section recommends rendering each page and flagging extracted text that does not appear on it; subtext-scan models the content stream instead and has no OCR or font forensics (see Limits). HiddenContent lists vision-divergence and font-remap techniques, which suggests it does render, but its pages do not describe the method.
+
+Where subtext-scan is the better fit:
+
+- You need it open source, offline and keyless, inside a Node or agent stack (`npx`, a typed library, an MCP server that does not hand the payload back to the agent).
+- You want exact page and bbox for every PDF finding, and a published, reproducible benchmark you can rerun: [4,305 synthetic files](benchmark/README.md) plus the public-document false-positive run above.
+
+Neither HiddenContent nor complydoc publishes a detection rate that this page could compare with, so there is no claim here that subtext-scan detects more or fewer attacks than either. The OWASP [LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) has a product-neutral "Hidden Text in Documents" section and does not name HiddenContent or complydoc.
+
+Other open-source scanners: [doc-sherlock](https://github.com/robomotic/doc-sherlock), [DocFirewall](https://pypi.org/project/doc-firewall/), [pdf-injection-scanner](https://github.com/Andy8647/pdf-injection-scanner) and [prompt-injection-screen](https://github.com/martinmajsawicki/prompt-injection-screen) (Python); [OpenDataLoader PDF](https://opendataloader.org/docs/ai-safety) (Java) filters hidden content during extraction; [chk_defaced](https://docs.rs/crate/chk_defaced/latest) (Rust) adds font-defacement forensics and render-OCR confirmation.
+
+## From Python
+
+There is no Python wrapper. Call the CLI and read `--json`:
+
+```python
+import json, subprocess
+
+def scan(path: str) -> dict:
+    p = subprocess.run(["npx", "--yes", "subtext-scan", "scan", "--json", path], capture_output=True, text=True)
+    if p.returncode == 2:                      # unreadable file or bad arguments
+        raise RuntimeError(p.stdout or p.stderr)
+    return json.loads(p.stdout)                # returncode 1 = a finding met --fail-on
+
+def clean_text(path: str) -> str:
+    p = subprocess.run(["npx", "--yes", "subtext-scan", "sanitize", "--json", path], capture_output=True, text=True, check=True)
+    return json.loads(p.stdout)["text"]        # visible text only
+```
+
+Or connect your agent framework to the MCP server above.
 
 ## Develop
 
