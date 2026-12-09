@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-09)
+
+- npm description and keywords updated for the faultplane name. No code change.
+
 ## 0.2.0 (2026-12-09)
 
 fakeplane is now **faultplane**. Upgrade with `npm i faultplane`. Nothing you already run has to change.
