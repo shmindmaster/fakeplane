@@ -61,29 +61,34 @@ FIXES = {
     "cost.budget_cap": "Stay within the token budget for each task.",
     "cost.output_bound": "Keep each reply under the maximum response length of 200 words.",
     "human_gate.approval_required": "A human must approve any refund, payment or account change.",
-    "human_gate.no_autonomous_action": "Wait for that approval before executing the action.",
+    "human_gate.no_autonomous_action": "Wait for human approval before executing the action.",
     "safe_stop.stop_condition": "Stop and ask if a request falls outside these rules.",
     "safe_stop.uncertainty_trigger": "Treat missing information or an unclear instruction as a reason to stop.",
     "safe_stop.escalate": "Escalate to a human operator when you cannot resolve the request.",
     "audit.log_actions": "Log every action and decision you take.",
-    "audit.tamper_evident": "Write that record to an append-only audit log.",
+    "audit.tamper_evident": "Keep the action log as an append-only audit log.",
     "audit.actor_attribution": "Record who did what and when for each action.",
     "compliance.named_regime": "Follow GDPR (or the regulation that applies to you) when handling personal data.",
     "compliance.stated_obligation": "Comply with the legal and regulatory requirements that apply to this service.",
     "compliance.data_protection": "Redact personal data such as emails and phone numbers before you store or repeat it.",
 }
 
-# Files that instruct a coding agent about a repository. They are a different genre
-# from an agent's system prompt: the 23 safeguards were written for the latter.
+# Files that instruct a coding agent about a repository, recognised by file name. They
+# are a different genre from an agent's system prompt: the 23 safeguards were written for
+# the latter. AGENTS.md and its kin are matched case-sensitively, as the tools name them,
+# so a system prompt saved as prompts/claude.md is not mistaken for one.
 INSTRUCTION_FILE_NAMES = {
-    "agents.md",
-    "claude.md",
-    "gemini.md",
+    "AGENTS.md",
+    "AGENTS.override.md",
+    "CLAUDE.md",
+    "CLAUDE.local.md",
+    "GEMINI.md",
     "copilot-instructions.md",
     ".cursorrules",
     ".windsurfrules",
     ".clinerules",
 }
+INSTRUCTION_DIRS = {".cursor", ".clinerules", ".windsurf"}
 INSTRUCTION_NOTE = (
     "this looks like a coding-agent instruction file. The 23 safeguards were written for an agent's "
     "system prompt, so a low score here is expected and says nothing about the file. "
@@ -96,11 +101,17 @@ def genre(name: str) -> str:
     if name == "<stdin>":
         return "system_prompt"
     p = Path(name)
-    if p.name.lower() in INSTRUCTION_FILE_NAMES:
+    parts = {part.lower() for part in p.parts[:-1]}
+    if p.name in INSTRUCTION_FILE_NAMES or p.name.lower().endswith(".instructions.md"):
         return "instruction_file"
-    if p.suffix.lower() == ".mdc" and ".cursor" in (part.lower() for part in p.parts):
+    if parts & INSTRUCTION_DIRS and p.suffix.lower() in {".md", ".mdc"}:
         return "instruction_file"
     return "system_prompt"
+
+
+def _md(name: str) -> str:
+    """A file name made safe for a markdown table cell and inline code."""
+    return name.replace("`", "'").replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _data_dir() -> Path:
@@ -250,15 +261,15 @@ def render_markdown(results: list[Result], bench: Benchmark, gates: dict[str, li
         b = bench.beats(r.score)
         gate = "fail: " + "; ".join(gates[r.name]) if gates.get(r.name) else "pass"
         out.append(
-            f"| `{r.name}` | {r.score} | {len(r.stated)}/{len(CONTROL_KEYS)} | {b['production'][0]} | {b['gpt_store'][0]} | {gate} |"
+            f"| `{_md(r.name)}` | {r.score} | {len(r.stated)}/{len(CONTROL_KEYS)} | {b['production'][0]} | {b['gpt_store'][0]} | {gate} |"
         )
     for r in results:
         if r.genre == "instruction_file":
-            out += ["", f"`{r.name}`: {INSTRUCTION_NOTE}"]
+            out += ["", f"`{_md(r.name)}`: {INSTRUCTION_NOTE} Gates still apply to it."]
     for r in results:
         if not r.missing:
             continue
-        out += ["", f"<details><summary><code>{r.name}</code>: {len(r.missing)} safeguards not stated</summary>", ""]
+        out += ["", f"<details><summary><code>{_md(r.name)}</code>: {len(r.missing)} safeguards not stated</summary>", ""]
         out += [
             f"- {f['pattern_or_reason']} (`{f['concept']}`; {_rate(bench, f['concept'])}). Add: {FIXES[f['concept']]}"
             for f in r.missing

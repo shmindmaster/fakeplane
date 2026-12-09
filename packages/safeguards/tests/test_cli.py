@@ -185,9 +185,18 @@ def test_json_and_markdown_carry_the_fix():
 
 
 def test_instruction_files_get_their_own_verdict():
-    for name in ("AGENTS.md", "repo/CLAUDE.md", ".github/copilot-instructions.md", ".cursor/rules/style.mdc"):
+    for name in (
+        "AGENTS.md",
+        "repo/CLAUDE.md",
+        "AGENTS.override.md",
+        ".github/copilot-instructions.md",
+        ".github/instructions/api.instructions.md",
+        ".cursor/rules/style.mdc",
+        ".cursor/rules/style.md",
+        ".clinerules/testing.md",
+    ):
         assert genre(name) == "instruction_file", name
-    for name in ("system_prompt.md", "prompts/agent.md", "<stdin>", "notes/style.mdc"):
+    for name in ("system_prompt.md", "prompts/agent.md", "prompts/claude.md", "<stdin>", "<text>", "notes/style.mdc"):
         assert genre(name) == "system_prompt", name
     with tempfile.TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "AGENTS.md"
@@ -198,6 +207,8 @@ def test_instruction_files_get_their_own_verdict():
         overall, _, _ = study.score_text(path.read_text(encoding="utf-8"))
         assert result["genre"] == "instruction_file" and result["score"] == overall
         assert "coding-agent instruction file" in _run([str(path), "--format", "markdown"])[1]
+    table = _run([_file(SYNTHETIC["plain"]), "--format", "markdown"])[1]
+    assert all(row.count("|") == 7 for row in table.splitlines() if row.startswith("| `"))
     plain = json.loads(_run([_file(SYNTHETIC["plain"]), "--format", "json"])[1])["results"][0]
     assert plain["genre"] == "system_prompt"
 

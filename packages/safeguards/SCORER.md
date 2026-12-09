@@ -33,7 +33,7 @@ For each safeguard a prompt leaves out, the text report prints one sentence that
 
 Edit the specifics (amounts, limits, the regulation) to fit your agent. The JSON report carries the same sentence as `fix` on each missing safeguard, and the markdown report lists it too.
 
-Point it at the system prompt your agent runs with. Repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `copilot-instructions.md`, `.cursorrules` and Cursor `.mdc` rules) tell a coding agent how to work in a repository; the 23 safeguards were written for system prompts, so these files usually score near 0. The report labels them (`"genre": "instruction_file"` in JSON) and says so instead of leaving a bare 0. Their score is still computed the same way.
+Point it at the system prompt your agent runs with. Repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `copilot-instructions.md`, `.cursorrules` and Cursor `.mdc` rules) tell a coding agent how to work in a repository; the 23 safeguards were written for system prompts, so these files usually score near 0. The report recognises them by file name, labels them (`"genre": "instruction_file"` in JSON) and says so instead of leaving a bare 0. Their score is computed the same way, and `--min-score` and `--require` still apply. Fix sentences and the instruction-file label arrive in 1.1.0.
 
 Directories are searched for `.md`, `.mdx`, `.mdc`, `.txt` and `.prompt` files. `--format` takes `text`, `json` or `markdown`. `--markdown-out PATH` appends a markdown report, for example to `$GITHUB_STEP_SUMMARY`. `--no-snippets` stops it from echoing the matched prompt text.
 
