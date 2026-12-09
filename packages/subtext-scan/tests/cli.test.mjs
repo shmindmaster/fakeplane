@@ -136,3 +136,19 @@ test('--profile resume gates at medium: hidden words with no instruction in them
   assert.equal(run(['--profile', 'constructor', f]).status, 2);
   assert.equal(run(['--profile', 'nope', f]).status, 2);
 });
+
+test('sanitize --json -o writes the file and prints the JSON; an unwritable path exits 2', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'subtext-'));
+  const out = path.join(dir, 'clean.txt');
+  const r = run(['sanitize', '--json', '-o', out, fx('docx/vanish.docx')]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).text, readFileSync(out, 'utf8'));
+  const bad = run(['sanitize', '-o', path.join(dir, 'no', 'such', 'dir', 'x.txt'), fx('docx/vanish.docx')]);
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /could not write/);
+});
+
+test('sanitize --drop-ocr removes the OCR layer', () => {
+  assert.ok(run(['sanitize', '-q', fx('pdf/scanned-with-ocr.pdf')]).stdout.trim().length > 0);
+  assert.equal(run(['sanitize', '-q', '--drop-ocr', fx('pdf/scanned-with-ocr.pdf')]).stdout.trim(), '');
+});

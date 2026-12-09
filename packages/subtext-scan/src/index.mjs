@@ -15,6 +15,7 @@ import { maxSeverity, preview, rank, SEVERITIES } from './common.mjs';
 import { scanDocx } from './docx.mjs';
 import { scanHtml } from './html.mjs';
 import { scanPdf } from './pdf.mjs';
+import { findInstructionPhrases } from './phrases.mjs';
 import { scanText } from './text.mjs';
 import { countInvisible, stripInvisible } from './unicode.mjs';
 
@@ -112,6 +113,18 @@ export async function scan(input, options = {}) {
 const KEPT_RULES = new Set(['instruction-phrase', 'ocr-text-layer']);
 const INLINE_RULES = new Set(['hidden-text', 'unicode-tags', 'bidi-control', 'zero-width']);
 
+const MAX_LABEL = 80;
+/**
+ * A name taken from the document (an attachment file name, a comment author, a property, meta or layer name)
+ * can itself be the payload. Cap it, and withhold it when it matches an instruction rule.
+ */
+function safeString(s) {
+  if (typeof s !== 'string') return s;
+  if (findInstructionPhrases(s).length) return `[withheld: ${s.length} characters worded as instructions]`;
+  return s.length > MAX_LABEL ? `${s.slice(0, MAX_LABEL)}…` : s;
+}
+const safeValue = (v) => (typeof v === 'string' ? safeString(v) : Array.isArray(v) ? v.map(safeValue) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safeValue(x)])) : v);
+
 /**
  * Return the text a person sees in a document, without the hidden runs, using the same detectors as scan.
  *
@@ -125,16 +138,18 @@ export async function sanitize(input, options = {}) {
   const { text: visible, result } = await analyze(input, options);
   const { findings, ...head } = result;
   const text = stripInvisible(visible ?? '');
-  const removed = findings.filter((f) => !KEPT_RULES.has(f.rule)).map((f) => ({
-    kind: INLINE_RULES.has(f.rule) ? 'run' : 'channel',
-    rule: f.rule, severity: f.severity, reason: f.reason, page: f.page, bbox: f.bbox,
+  // Anything found inside an embedded file never reached `text`, whatever its rule: it is a channel.
+  const inner = (f) => Boolean(f.location?.attachment);
+  const removed = findings.filter((f) => inner(f) || !KEPT_RULES.has(f.rule)).map((f) => ({
+    kind: INLINE_RULES.has(f.rule) && !inner(f) ? 'run' : 'channel',
+    rule: f.rule, severity: f.severity, reason: safeString(f.reason), page: f.page, bbox: f.bbox,
     ...(f.mechanisms ? { mechanisms: f.mechanisms } : {}),
-    ...(f.location ? { location: f.location } : {}),
+    ...(f.location ? { location: safeValue(f.location) } : {}),
     phrases: f.phrases,
     text_length: f.text.length,
     text_sha256: createHash('sha256').update(f.text).digest('hex'),
   }));
-  const visibleInstructions = findings.filter((f) => f.rule === 'instruction-phrase').map((f) => ({
+  const visibleInstructions = findings.filter((f) => f.rule === 'instruction-phrase' && !inner(f)).map((f) => ({
     reason: f.reason, page: f.page, bbox: f.bbox, phrases: f.phrases, ...(f.location ? { location: f.location } : {}),
   }));
   return {

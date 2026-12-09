@@ -79,7 +79,7 @@ mill-report.pdf: kept 166 characters; removed 1 hidden run, 0 hidden channels, 0
   run     hidden-text  page 1  bbox 56,40,115,41  Text a reader cannot see: set at 1pt, drawn in #ffffff on #ffffff (contrast 1.00:1). It is worded as instructions to a model.
 ```
 
-The text goes to stdout (or `-o file`), the removal report goes to stderr, and the exit code is 0 unless you opt in with `--fail-on`. `--json` prints one object with `text`, `removed` and `summary`. The removal report never contains the hidden text, only where it was, why, its length and a hash, so logging it does not deliver the payload.
+The text goes to stdout (or `-o file`), the removal report goes to stderr, and the exit code is 0 unless you opt in with `--fail-on`. `--json` prints one object with `text`, `removed` and `summary`. The removal report never contains the hidden text, only where it was, why, its length and a hash, so logging it does not deliver the payload. Labels taken from the document (an attachment name, a comment author, a metadata field) are capped at 80 characters and withheld when they are worded as instructions; treat the rest of the report as untrusted anyway.
 
 What `sanitize` removes:
 
@@ -92,7 +92,7 @@ What `sanitize` removes:
 What it keeps, on purpose:
 
 - Text a person can see, including visible text worded as an instruction. It is listed under `visibleInstructions` with its page and bbox but is not removed, for the same reason the default `scan` gate lets a security-training PDF through. Treat the result as untrusted input like any other document.
-- The OCR text layer of a scanned page. It is the page's text, and `scan` reports it as `info`.
+- The OCR text layer of a scanned page (a page that is mostly one image). It is the page's text, and `scan` reports it as `info`. The catch: someone who puts invisible text over a full-page image gets it past this exemption unless it is worded as an instruction. Pass `--drop-ocr` (`dropOcr: true`) to leave the layer out; a scanned document then yields no text.
 - A screen-reader-only element is removed (it is invisible to a sighted reader) and reported at low severity.
 
 Limits: `sanitize` returns plain text with line breaks, not the original layout or file, and it inherits every limit of `scan` below. Text hidden in a way the scanner does not detect is not removed. It does not write a cleaned PDF or DOCX; to redact the file itself, use the report's page and bbox.

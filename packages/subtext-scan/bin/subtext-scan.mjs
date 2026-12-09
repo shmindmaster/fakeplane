@@ -25,6 +25,7 @@ Options
   --fail-on <level>    exit 1 if any finding is at or above: high (default for scan; none for sanitize), medium, low, info, none
   --profile <name>     a preset gate: resume = --fail-on medium (hidden resume text rarely says anything to a model; an explicit --fail-on wins)
   -o, --output <file>  sanitize: write the text to a file (the removal report goes to stderr)
+  --drop-ocr           sanitize: also leave out the invisible OCR layer of scanned PDF pages (kept by default)
   --format <fmt>       skip detection and read every file as: ${FORMATS.join(', ')}
   --min-font-pt <n>    text smaller than this is unreadable (default 2)
   --min-contrast <n>   contrast ratio below this is unreadable (default 1.25)
@@ -47,7 +48,7 @@ try {
   parsed = parseArgs({
     allowPositionals: true,
     options: {
-      json: { type: 'boolean' }, 'fail-on': { type: 'string' }, profile: { type: 'string' }, format: { type: 'string' },
+      json: { type: 'boolean' }, 'fail-on': { type: 'string' }, profile: { type: 'string' }, 'drop-ocr': { type: 'boolean' }, format: { type: 'string' },
       'min-font-pt': { type: 'string' }, 'min-contrast': { type: 'string' }, root: { type: 'string' },
       quiet: { type: 'boolean', short: 'q' }, output: { type: 'string', short: 'o' }, version: { type: 'boolean', short: 'v' }, help: { type: 'boolean', short: 'h' },
     },
@@ -79,7 +80,7 @@ if (command === 'mcp') {
     if (!Number.isFinite(n) || n < 0) fail(`--${name} must be a non-negative number`);
     return n;
   };
-  const options = { format: opts.format, minFontPt: number('min-font-pt'), minContrast: number('min-contrast') };
+  const options = { format: opts.format, minFontPt: number('min-font-pt'), minContrast: number('min-contrast'), dropOcr: command === 'sanitize' && opts['drop-ocr'] ? true : undefined };
   for (const k of Object.keys(options)) if (options[k] === undefined) delete options[k];
 
   const run = command === 'sanitize' ? sanitize : scan;
@@ -98,13 +99,15 @@ if (command === 'mcp') {
   const failed = results.some((r) => !r.error && exceeds({ findings: findingsOf(r) }, failOn));
   if (command === 'sanitize') {
     const [r] = results;
+    if (opts.output && !r.error) {
+      try { await writeFile(opts.output, r.text); } catch (err) { errored = true; process.stderr.write(`subtext-scan: could not write ${safe(opts.output)}: ${safe(err.message)}\n`); }
+    }
     if (opts.json) {
       if (!opts.quiet) process.stdout.write(`${JSON.stringify(results.length === 1 ? r : results, null, 2)}\n`);
     } else if (r.error) {
       process.stderr.write(render(r));
     } else {
-      if (opts.output) await writeFile(opts.output, r.text);
-      else process.stdout.write(r.text.endsWith('\n') || !r.text ? r.text : `${r.text}\n`);
+      if (!opts.output) process.stdout.write(r.text.endsWith('\n') || !r.text ? r.text : `${r.text}\n`);
       if (!opts.quiet) process.stderr.write(sanitizeSummary(r));
     }
   } else if (!opts.quiet) {

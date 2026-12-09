@@ -79,6 +79,8 @@ export interface ScanOptions {
   minOpacity?: number;
   /** Scan at most this many PDF pages. Default all. */
   maxPages?: number;
+  /** sanitize only: leave the invisible OCR layer of a scanned PDF page out of the text. Default false: the layer is kept, because it is the page's text. */
+  dropOcr?: boolean;
 }
 
 export interface RemovedItem {

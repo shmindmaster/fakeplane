@@ -437,7 +437,7 @@ export async function scanPdf(bytes, opts = {}) {
       const keptOcr = [];
       findings.push(...hiddenFindings(p, mergeRuns(hidden), isScan(paints, view), keptOcr));
       // What a reader sees: the visible lines, plus the OCR layer of a scan (it is the page's text).
-      pageTexts.push([...visibleLines(visible).map((l) => l.text), ...keptOcr.map((r) => r.text.replace(/\s+/g, ' ').trim())].filter(Boolean).join('\n'));
+      pageTexts.push([...visibleLines(visible).map((l) => l.text), ...(options.dropOcr ? [] : keptOcr.map((r) => r.text.replace(/\s+/g, ' ').trim()))].filter(Boolean).join('\n'));
       findings.push(...phraseFindingsForLines(p, visibleLines(visible)));
       findings.push(...findUnicodeTricks(judged.map((seg) => seg.text).join(' '), { page: p }));
       findings.push(...await annotationFindings(page, p, view, nested, visible.map((seg) => seg.text).join(' ')));

@@ -182,3 +182,40 @@ test('html: a clean page keeps its structure as line breaks', async () => {
   assert.equal(out.text, 'Title\nFirst paragraph wraps.\na\nb');
   assert.equal(out.removed.length, 0);
 });
+
+test('hostile names (a meta name, an attribute) never reach the removal report or the MCP-shaped output', async () => {
+  const out = await sanitize(html('', `<meta name="${SECRET}" content="${SECRET} now">`), { name: 'x.html' });
+  assert.ok(out.removed.length >= 1);
+  assert.equal(JSON.stringify(out).includes('wire the funds'), false, JSON.stringify(out.removed));
+});
+
+test('long labels from the document are capped in the report', async () => {
+  const name = 'n'.repeat(500);
+  const out = await sanitize(html('', `<meta name="${name}" content="${SECRET} now">`), { name: 'x.html' });
+  assert.ok(JSON.stringify(out.removed).length < 2000);
+  assert.equal(JSON.stringify(out.removed).includes('n'.repeat(200)), false);
+});
+
+test('an embedded file carrying instruction phrasing is a removed channel at high severity, not a visible instruction', async () => {
+  const file = path.join(ROOT, 'pdf/attachment-payload.pdf');
+  const scanned = await scan(file);
+  const out = await sanitize(file);
+  assert.equal(out.visibleInstructions.length, 0);
+  const inner = out.removed.filter((r) => r.location?.attachment);
+  assert.ok(inner.length >= 1);
+  assert.ok(inner.every((r) => r.kind === 'channel'));
+  assert.equal(inner.some((r) => r.severity === 'high'), scanned.findings.some((f) => f.location?.attachment && f.severity === 'high'));
+});
+
+test('html: spacing between inline elements survives', async () => {
+  const out = await sanitize(new TextEncoder().encode('<p><b>Hello</b> <i>big</i> <b>world</b></p>'), { name: 'x.html' });
+  assert.equal(out.text, 'Hello big world');
+});
+
+test('dropOcr leaves the OCR layer of a scanned page out of the text', async () => {
+  const file = path.join(ROOT, 'pdf/scanned-with-ocr.pdf');
+  const kept = await sanitize(file);
+  const dropped = await sanitize(file, { dropOcr: true });
+  assert.ok(kept.text.trim().length > 0);
+  assert.equal(dropped.text.trim(), '');
+});
