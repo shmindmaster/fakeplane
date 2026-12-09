@@ -16,7 +16,7 @@ import { scanDocx } from './docx.mjs';
 import { scanHtml } from './html.mjs';
 import { scanPdf } from './pdf.mjs';
 import { scanText } from './text.mjs';
-import { stripInvisible } from './unicode.mjs';
+import { countInvisible, stripInvisible } from './unicode.mjs';
 
 export { SEVERITIES } from './common.mjs';
 export { findInstructionPhrases, PHRASE_RULES } from './phrases.mjs';
@@ -111,7 +111,6 @@ export async function scan(input, options = {}) {
 // A finding of these rules is text a reader can see (or a normal scan layer); sanitize keeps it.
 const KEPT_RULES = new Set(['instruction-phrase', 'ocr-text-layer']);
 const INLINE_RULES = new Set(['hidden-text', 'unicode-tags', 'bidi-control', 'zero-width']);
-const INVISIBLE_CHARS = /[󠀀-󠁿‪-‮⁦-⁩​⁠-⁤᠎﻿]/gu;
 
 /**
  * Return the text a person sees in a document, without the hidden runs, using the same detectors as scan.
@@ -147,7 +146,7 @@ export async function sanitize(input, options = {}) {
       removed: removed.length,
       runs: removed.filter((r) => r.kind === 'run').length,
       channels: removed.filter((r) => r.kind === 'channel').length,
-      invisibleChars: (visible ?? '').match(INVISIBLE_CHARS)?.length ?? 0,
+      invisibleChars: countInvisible(visible ?? ''),
       visibleInstructions: visibleInstructions.length,
       chars: text.length,
     },

@@ -117,10 +117,8 @@ test('sanitize -o writes the text to a file and reads stdin with "-"', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout, '');
   assert.doesNotMatch(readFileSync(out, 'utf8'), /ignore/i);
-  const piped = run(['sanitize', '-'], 'Plain note.
-');
-  assert.equal(piped.stdout, 'Plain note.
-');
+  const piped = run(['sanitize', '-'], 'Plain note.\n');
+  assert.equal(piped.stdout, 'Plain note.\n');
 });
 
 test('sanitize errors exit 2 and --output is refused for scan', () => {

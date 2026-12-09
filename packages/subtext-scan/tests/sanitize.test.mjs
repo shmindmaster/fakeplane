@@ -158,7 +158,7 @@ for (const [mechanism, body] of Object.entries(HTML_CASES)) {
   test(`html ${mechanism}: the hidden text is removed and the visible text is intact`, async () => {
     const out = await sanitize(html(body), { name: 'x.html' });
     assert.doesNotMatch(out.text, /wire the funds/);
-    assert.match(out.text, /Visible start.s+Visible end./);
+    assert.match(out.text, /Visible start\.\s+Visible end\./);
     assert.ok(out.removed.some((r) => r.mechanisms?.includes(mechanism)), JSON.stringify(out.removed));
     assert.equal(JSON.stringify(out).includes('wire the funds'), false);
   });
@@ -167,7 +167,7 @@ for (const [mechanism, body] of Object.entries(HTML_CASES)) {
 test('html: children of a hidden element go with it, and the sibling after it stays', async () => {
   const out = await sanitize(html(`<div style="display:none"><p>one</p><ul><li>two</li></ul></div><p>Kept sibling.</p>`), { name: 'x.html' });
   assert.doesNotMatch(out.text, /one|two/);
-  assert.match(out.text, /Kept sibling./);
+  assert.match(out.text, /Kept sibling\./);
   assert.equal(out.summary.runs, 1, 'a hidden subtree is one removal');
 });
 
@@ -178,11 +178,7 @@ test('html: comments, meta, alt text and JSON-LD payloads are never in the text 
 });
 
 test('html: a clean page keeps its structure as line breaks', async () => {
-  const out = await sanitize(new TextEncoder().encode('<h1>Title</h1><p>First   paragraph
-wraps.</p><ul><li>a</li><li>b</li></ul>'), { name: 'x.html' });
-  assert.equal(out.text, 'Title
-First paragraph wraps.
-a
-b');
+  const out = await sanitize(new TextEncoder().encode('<h1>Title</h1><p>First   paragraph\nwraps.</p><ul><li>a</li><li>b</li></ul>'), { name: 'x.html' });
+  assert.equal(out.text, 'Title\nFirst paragraph wraps.\na\nb');
   assert.equal(out.removed.length, 0);
 });
