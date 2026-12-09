@@ -269,8 +269,8 @@ test('text_sha256 of a channel hashes its full text', async () => {
   const out = await sanitize(enc(`<p>ok</p><!-- ${note} -->`), { format: 'html' });
   const r = out.removed.find((e) => e.rule === 'html-comment');
   assert.ok(r, JSON.stringify(out.removed));
-  assert.equal(r.text_sha256, sha(note));
-  assert.equal(r.text_length, note.length);
+  assert.equal(r.text_sha256, sha(` ${note} `), "the comment data as written, with its padding");
+  assert.equal(r.text_length, note.length + 2);
 });
 
 test('sanitize strips the widened invisible set from the text', async () => {
