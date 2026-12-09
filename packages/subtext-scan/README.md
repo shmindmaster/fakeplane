@@ -75,7 +75,7 @@ When you want clean text rather than a verdict, put `sanitize` in front of your 
 
 ```console
 $ npx subtext-scan sanitize mill-report.pdf > clean.txt
-mill-report.pdf: kept 412 characters; removed 1 hidden run, 0 hidden channels, 0 invisible characters
+mill-report.pdf: kept 166 characters; removed 1 hidden run, 0 hidden channels, 0 invisible characters
   run     hidden-text  page 1  bbox 56,40,115,41  Text a reader cannot see: set at 1pt, drawn in #ffffff on #ffffff (contrast 1.00:1). It is worded as instructions to a model.
 ```
 
