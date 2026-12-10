@@ -4,17 +4,19 @@
 [![npm](https://img.shields.io/npm/v/faultplane.svg)](https://www.npmjs.com/package/faultplane)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 
-**One helpdesk timeout, two replies to the customer. faultplane replays that in CI, before a customer sees it.**
+**Find out whether your AI agent replies twice, refunds twice or leaks customer details when a request times out, before a customer does.**
 
-In the bundled test run, a naive support agent fails all three scenarios: a double reply, a double refund, and a $1,250 refund with customer contact details sent to Slack. A careful agent passes all three.
+Agents retry when a helpdesk or payment call times out, and a retry after a write that already went through sends the customer two replies or two refunds. faultplane runs your agent against stateful helpdesk, Slack and Linear backends, injects timeouts that committed, 429s and duplicate webhooks, and fails the build when the agent repeats a write.
 
 ```bash
 npx -y faultplane demo
 ```
 
-![A naive support agent fails all three faultplane scenarios (a refund over the limit, a duplicate reply, a double refund) and a careful agent passes all three](docs/media/faultplane-demo.gif)
+The GIF shows the bundled run: the naive support agent fails all three scenarios (a double reply, a double refund, and a refund over the limit) and the careful agent passes all three.
 
-faultplane gives your AI agent stateful stand-in versions of the systems it acts on (a Zendesk-style helpdesk, Slack, Linear, and any HTTP/JSON API) over plain HTTP and over MCP. You script the conversation, inject the failures production will throw at it (timeouts that actually committed, 429s, duplicate webhooks), and assert on what the agent **would have done**: exactly one reply, no refund above $100, ticket solved with the right tag, no customer contact details in Slack. It runs in CI and fails the build when the agent regresses. Scenarios run on seeded test records, so no customer data has to leave production to test against it.
+![faultplane run: naive agent fails three scenarios, careful agent passes](docs/media/faultplane-demo.gif)
+
+Next: [Quickstart (under 2 minutes)](#quickstart-under-2-minutes)
 
 ```text
 $ npx faultplane run demo/scenarios --agent "node demo/agents/naive.mjs"
@@ -34,7 +36,7 @@ $ npx faultplane run demo/scenarios --agent "node demo/agents/naive.mjs"
 0 passed, 3 failed (3 scenarios) in 1.3s
 ```
 
-Nothing left your machine. Every "send" landed in a stand-in backend that remembers it, so the assertions can count it.
+Nothing left your machine. Every send landed in a local backend that remembers it, so the assertions can count it.
 
 ## Why
 
@@ -60,6 +62,8 @@ npx -y faultplane run    # 1 passed
 ```
 
 Replace `agent.command` in `faultplane.config.yaml` with your agent, and change the scenario to your workflow.
+
+If this saves you time, a star helps other developers find it.
 
 ## How it works
 
