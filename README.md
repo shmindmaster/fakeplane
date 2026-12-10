@@ -4,19 +4,21 @@
 [![npm](https://img.shields.io/npm/v/faultplane.svg)](https://www.npmjs.com/package/faultplane)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 
-**Find out whether your AI agent replies twice, refunds twice or leaks customer details when a request times out, before a customer does.**
+**Your agent hit a timeout, retried, and the customer got two refunds. faultplane makes that happen in CI, so it fails your build instead of your Monday.**
 
-Agents retry when a helpdesk or payment call times out, and a retry after a write that already went through sends the customer two replies or two refunds. faultplane runs your agent against stateful helpdesk, Slack and Linear backends, injects timeouts that committed, 429s and duplicate webhooks, and fails the build when the agent repeats a write.
+The write went through, the response didn't come back, and your agent did the reasonable thing: it tried again. faultplane runs your agent against stateful helpdesk, Slack and refund backends, throws the timeouts, 429s and duplicate webhooks at it that production will, and fails the run if anything happens twice.
 
 ```bash
 npx -y faultplane demo
 ```
 
-The GIF shows the bundled run: the naive support agent fails all three scenarios (a double reply, a double refund, and a refund over the limit) and the careful agent passes all three.
+![The careless support agent fails three scenarios (refund over the limit, customer details in Slack, double reply and double refund); the careful agent passes all three](docs/media/faultplane-demo.gif)
 
-![faultplane run: naive agent fails three scenarios, careful agent passes](docs/media/faultplane-demo.gif)
+Then point it at your own agent: `npx -y faultplane init`, edit one line in `faultplane.config.yaml`, and add the GitHub Action so every PR runs the same scenarios. Next: [Quickstart](#quickstart-under-2-minutes)
 
-Next: [Quickstart (under 2 minutes)](#quickstart-under-2-minutes)
+If faultplane catches one double refund for you, a star helps the next person find it.
+
+What a failing run prints (trimmed):
 
 ```text
 $ npx faultplane run demo/scenarios --agent "node demo/agents/naive.mjs"
@@ -62,8 +64,6 @@ npx -y faultplane run    # 1 passed
 ```
 
 Replace `agent.command` in `faultplane.config.yaml` with your agent, and change the scenario to your workflow.
-
-If this saves you time, a star helps other developers find it.
 
 ## How it works
 
@@ -257,3 +257,14 @@ Standalone OSS tools live under `packages/` after the 2026-11-27 portfolio conso
 - `packages/agent-eval-playbook`: eval playbook + golden-set harness
 
 Each package keeps its own license and README. See `packages/README.md`.
+
+---
+
+**More tools for agents that act on real systems** (all Apache-2.0):
+[AgentHub](https://github.com/shmindmaster/agenthub) keeps your coding agents on one standard ·
+[faultplane](https://github.com/shmindmaster/faultplane) replays retries and timeouts in CI ·
+[Heatlot](https://github.com/shmindmaster/heatlot) checks supplier certs with cited verdicts ·
+[Torq](https://github.com/shmindmaster/torq) keeps SAP and Maximo in step with human approval ·
+[ask-before-write](https://github.com/shmindmaster/agenthub/tree/main/packages/security/ask-before-write) ·
+[replyonce](https://www.npmjs.com/package/replyonce) · [approval-capsule](https://www.npmjs.com/package/approval-capsule) ·
+[subtext-scan](https://www.npmjs.com/package/subtext-scan) · [prompt-safeguards](https://pypi.org/project/prompt-safeguards/)
