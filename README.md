@@ -55,7 +55,7 @@ The demo runs three scenarios against two bundled support agents. The naive one 
 Then start your own project:
 
 ```bash
-npx -y faultplane init   # writes scenarios/, faultplane.config.yaml, example-agent.mjs
+npx -y faultplane init   # writes scenarios/, faultplane.config.yaml, starter-agent.mjs
 npx -y faultplane run    # 1 passed
 ```
 
