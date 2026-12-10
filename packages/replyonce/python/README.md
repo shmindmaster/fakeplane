@@ -11,7 +11,7 @@ guarantees and limits are in the [main README](https://github.com/shmindmaster/f
 pip install replyonce            # memory store
 pip install "replyonce[postgres]" # + psycopg 3
 pip install "replyonce[redis]"    # + redis-py
-replyonce demo                    # chaos simulation: duplicates without vs with replyonce
+replyonce demo                    # fault-injection run: duplicates without vs with replyonce
 ```
 
 ## 30-second quickstart

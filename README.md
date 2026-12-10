@@ -81,7 +81,7 @@ Point the agent's API base URLs at the stand-in backends, or connect its MCP cli
 | `FAULTPLANE_LINEAR_URL` | Linear-style GraphQL: `issue`, `issues`, `teams`, `viewer`, `issueCreate`, `issueUpdate`, `commentCreate` |
 | `FAULTPLANE_GENERIC_URL` | JSON collections (`GET/POST /orders`, `GET/PATCH/DELETE /orders/{id}`) and custom routes |
 
-Every variable is also set under its older `FAKEPLANE_*` name, so agents written for fakeplane 0.1.x run unchanged.
+Every variable is also available under the name used before the rename, so agents written for 0.1.x run unchanged. See [docs/naming.md](docs/naming.md).
 
 Examples for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM examples pull tools from faultplane's MCP server, so the model sees the same tool surface as in production.
 
@@ -204,10 +204,10 @@ npx faultplane report --assert scenarios/refund.yaml  # what was called, what wo
 ## Library
 
 ```ts
-import { createWorld, FakeServer, loadScenarios, runScenarios, toJUnit } from "faultplane";
+import { createWorld, FaultplaneServer, loadScenarios, runScenarios, toJUnit } from "faultplane";
 
 const world = createWorld({ seed: { zendesk: { tickets: [{ id: 1, subject: "Help" }] } } });
-const server = new FakeServer(world);
+const server = new FaultplaneServer(world);
 const urls = await server.start(); // urls.mcp, urls.zendesk, ...
 // drive your agent, then inspect world.calls, world.effects, world.snapshot()
 await server.stop();
@@ -229,7 +229,7 @@ await server.stop();
 
 `faultplane` is the layer of stand-in backends your agent runs against, built around the faults production will throw at it. Each backend keeps real state and can inject real failure modes on any operation: 429 rate limits, timeouts, timeouts that still committed the write, partial writes, 5xx errors and duplicate webhook deliveries. The point is not that the backends stand in for Zendesk, Slack or Linear. The point is that your agent meets those failures in CI before a customer meets them in production. Details in [docs/naming.md](docs/naming.md).
 
-faultplane was previously published as `fakeplane`. The `fakeplane` command, `FAKEPLANE_*` environment variables, the `/_fakeplane` control path and `fakeplane.config.*` files keep working; new projects should use the faultplane names. Upgrade with `npm i faultplane`.
+The command, environment variables, control path and config file names from the 0.1.x release keep working as aliases; new projects should use the faultplane names. The old names are listed in [docs/naming.md](docs/naming.md). Upgrade with `npm i faultplane`.
 
 ## Contributing, security, license
 
