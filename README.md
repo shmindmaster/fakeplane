@@ -251,9 +251,9 @@ Where the project is going is in [ROADMAP.md](ROADMAP.md); who decides is in [GO
 
 Standalone OSS tools live under `packages/` after the 2026-11-27 portfolio consolidation:
 
-- `packages/replyonce`: idempotency / effect ledger for tool-calling agents
-- `packages/subtext-scan`: hidden-instruction scanner for PDF/DOCX/HTML
-- `packages/safeguards`: system-prompt safeguard scoring corpus
+- [`packages/replyonce`](packages/replyonce): idempotency / effect ledger for tool-calling agents
+- [`packages/subtext-scan`](packages/subtext-scan): hidden-instruction scanner for PDF/DOCX/HTML
+- [`packages/safeguards`](packages/safeguards) (prompt-safeguards): system-prompt safeguard scoring corpus
 - `packages/agent-eval-playbook`: eval playbook + golden-set harness
 
 Each package keeps its own license and README. See `packages/README.md`.
@@ -266,5 +266,7 @@ Each package keeps its own license and README. See `packages/README.md`.
 [Heatlot](https://github.com/shmindmaster/heatlot) checks supplier certs with cited verdicts ·
 [Torq](https://github.com/shmindmaster/torq) keeps SAP and Maximo in step with human approval ·
 [ask-before-write](https://github.com/shmindmaster/agenthub/tree/main/packages/security/ask-before-write) ·
-[replyonce](https://www.npmjs.com/package/replyonce) · [approval-capsule](https://www.npmjs.com/package/approval-capsule) ·
-[subtext-scan](https://www.npmjs.com/package/subtext-scan) · [prompt-safeguards](https://pypi.org/project/prompt-safeguards/)
+[approval-capsule](https://github.com/shmindmaster/agenthub/tree/main/packages/product/kits/execution-controls) ·
+[replyonce](https://github.com/shmindmaster/faultplane/tree/main/packages/replyonce) ·
+[subtext-scan](https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan) ·
+[prompt-safeguards](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards)
