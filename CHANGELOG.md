@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-10)
+
+- npm README matches the repository: the library example uses `FaultplaneServer`, and docs call the backends stand-in backends. The `fakeplane` keyword is dropped; the `fakeplane` command, environment variables, control path and config files keep working. No code change.
+
 ## 0.2.1 (2026-12-09)
 
 - npm description and keywords updated for the faultplane name. No code change.

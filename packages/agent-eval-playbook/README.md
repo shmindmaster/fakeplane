@@ -1,13 +1,13 @@
 # Agent Evaluation Playbook
 
-How production AI agents actually get judged — a short playbook plus a runnable,
+How production AI agents actually get judged: a short playbook plus a runnable,
 dependency-free eval harness. Methodology distilled from production agent
 platforms running tens of thousands of tickets and 90,000+ agent runs per
 30-day window; all example data here is production-shaped, with no client content.
 
 **The thesis:** demo quality is not evidence. An agent earns the right to ship
 past a gate made of measured things: golden sets, outcome labels, shadow-mode
-comparisons, and run-completion — not vibes.
+comparisons, and run-completion, not vibes.
 
 ## Contents
 
@@ -34,15 +34,15 @@ set OPENAI_API_KEY=***
 python harness/run_evals.py examples/ --target openai --model <model>
 ```
 
-You get per-case pass/fail, **run completion** (did the run finish validly —
+You get per-case pass/fail, **run completion** (did the run finish validly,
 distinct from task success), check-type breakdown, and a machine-readable
 `results.json`.
 
 ## Checks included
 
-- `exact`, `contains_any`, `contains_all`, `regex` — text outcomes
-- `json_valid` + `json_field` — tool-call shape and field correctness
-- `max_len` — output discipline
+- `exact`, `contains_any`, `contains_all`, `regex`: text outcomes
+- `json_valid` + `json_field`: tool-call shape and field correctness
+- `max_len`: output discipline
 
 ## What the gate looks like in practice
 

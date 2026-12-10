@@ -15,7 +15,7 @@ memory, plus Postgres when `REPLYONCE_PG_URL` is set and Redis when
 | `once.test.ts` | The ledger: replay, `NotApplied`, ambiguous, reconcile, resolve |
 | `runs.test.ts` | Runs: supersede, exclusive leases, redelivery, the conversation fence |
 | `race.test.ts` | Parallel workers, redelivery storms, concurrent runs on one scope |
-| `demo.test.ts` | The chaos demo on every store: no duplicate, none unanswered. Same counts per seed is checked on the simulated-time memory demo only |
+| `demo.test.ts` | The chaos demo on every store: no duplicate, none unanswered. Same counts per seed is checked on the virtual-clock memory demo only |
 | `adapters.test.ts` | Tools, webhooks, BullMQ |
 | `key.test.ts`, `migrate.test.ts` | Key hashing, concurrent `migrate()` |
 | `cli.test.ts` | The built CLI. Skipped until `dist/` exists. |

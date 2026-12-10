@@ -56,7 +56,7 @@ The four rows in the table above are cheap to add to your own agent's instructio
 The same rules ship as a command-line linter, a GitHub Action and a browser demo. Your prompt gets the score it would have had in the study and how it ranks against the 356 prompts in it. From version 1.1.0 the CLI and the Action also give a sentence to add for each safeguard it leaves out; pin the Action to `prompt-safeguards-v1.1.0` or later to get it, as the example below does.
 
 - **CLI:** `uvx prompt-safeguards system_prompt.md --require human_gate.approval_required` (or `pip install prompt-safeguards`)
-- **GitHub Action:** `uses: shmindmaster/faultplane/packages/safeguards@prompt-safeguards-v1.1.0` with `files: "prompts/**/*.md"`
+- **GitHub Action:** `uses: shmindmaster/faultplane/packages/safeguards@prompt-safeguards-v1.1.1` with `files: "prompts/**/*.md"`
 - **Browser:** https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer
 
 Point it at the system prompt your agent runs with. Repository instruction files such as `AGENTS.md` and `CLAUDE.md` are a different genre: the linter labels them by file name and says a low score there is expected. `--min-score` and `--require` still apply to them.

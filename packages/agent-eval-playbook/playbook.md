@@ -5,7 +5,7 @@
 **Run completion** measures whether a run finished in a valid, well-formed
 state (no crash, no timeout, schema-valid output). **Task success** measures
 whether the outcome was right. Conflating them hides reliability problems
-inside quality scores — a 90% "success" number means nothing if 8% of runs
+inside quality scores. A 90% "success" number means nothing if 8% of runs
 never completed and were silently scored as failures by a different pipeline.
 
 Report both, always. They have different owners and different fixes.
@@ -53,7 +53,7 @@ themselves a finding the harness should surface.
 
 Scores govern read paths and suggestions. Anything that refunds, tickets,
 replies, or mutates state stays behind an idempotency key plus (where the
-domain demands it) a human gate — no matter how the evals scored. Evals bound
+domain demands it) a human gate, no matter how the evals scored. Evals bound
 confidence; they do not confer permission.
 
 ## 8. Regressions become permanent fixtures

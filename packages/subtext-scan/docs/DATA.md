@@ -9,4 +9,4 @@ finding list. Nothing is written next to the input file. The CLI prints
 text or JSON to stdout.
 
 Do not commit a document that contains someone else's real customer data.
-Fixtures are synthetic.
+Fixtures are generated examples, not real documents.

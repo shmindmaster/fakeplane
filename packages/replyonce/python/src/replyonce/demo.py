@@ -1,4 +1,4 @@
-"""Chaos simulation of a support agent, with and without replyonce. Port of ``src/demo.ts``."""
+"""Seeded chaos run of a support agent, with and without replyonce. Port of ``src/demo.ts``."""
 
 from __future__ import annotations
 
@@ -285,7 +285,7 @@ def format_report(without: Stats, with_: Stats) -> str:
     else:
         verdict = "  Duplicates remained with replyonce. Please report this: https://github.com/shmindmaster/faultplane/issues"
     return "\n".join([
-        f"replyonce demo: {without.conversations} simulated support conversations under injected faults",
+        f"replyonce demo: {without.conversations} seeded support conversations under injected faults",
         f"  without: {faults(without.faults)}",
         f"  with:    {faults(with_.faults)}",
         "",

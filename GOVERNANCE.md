@@ -10,13 +10,13 @@ maintainer and decides scope, releases and merges.
 
 ## How decisions are made
 
-- **Bug fixes and docs** — a pull request that passes CI and does not change
+- **Bug fixes and docs**: a pull request that passes CI and does not change
   behaviour. Review is the CI run plus a read of the diff.
-- **Behaviour changes** — needs a written reason in the pull request: what
+- **Behaviour changes**: needs a written reason in the pull request: what
   breaks, what it costs an existing user, and why the new behaviour is worth it.
   Anything that changes a scenario file's meaning gets a CHANGELOG entry under
   `### Changed`.
-- **New systems faked (Jira, Stripe, …)** — a proposal issue first. Each one is a
+- **New stand-in systems (Jira, Stripe, and so on)**: a proposal issue first. Each one is a
   state model and an idempotency story, not a route handler.
 - **Anything that would make faultplane leave the machine** is out of scope by
   design; see [ROADMAP.md](./ROADMAP.md).

@@ -10,7 +10,7 @@ from .demo import format_report, run_demo
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="replyonce", description="replyonce command line")
     sub = parser.add_subparsers(dest="command")
-    demo = sub.add_parser("demo", help="chaos simulation of a support agent with and without replyonce")
+    demo = sub.add_parser("demo", help="seeded chaos run of a support agent with and without replyonce")
     demo.add_argument("--conversations", type=int, default=100)
     demo.add_argument("--seed", type=int, default=7)
     args = parser.parse_args(argv)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- npm README and package links point at the `shmindmaster/faultplane` monorepo, and the docs describe the benchmark and fixtures as generated examples. No change to detectors, severities or exit codes.
+
 ## 0.2.0
 
 - **`subtext-scan sanitize <file>`**, the library function `sanitize(input, options)` and the MCP tool `sanitize_document`: return the text a person sees with the hidden runs removed, using the same detectors as `scan`, and report what was removed (kind, rule, severity, reason, page, bbox or location, length and hash). The hidden text itself is never returned. Invisible Unicode (tag characters, bidirectional controls, zero-width characters) is stripped. Visible text worded as instructions stays and is listed under `visibleInstructions`.

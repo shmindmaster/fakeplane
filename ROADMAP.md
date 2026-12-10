@@ -7,7 +7,7 @@ below.
 ## Next
 
 - **Adapters so other eval toolchains can depend on faultplane.** A provider for
-  promptfoo, a solver for `inspect_ai`, and a documented way to use the fakes
+  promptfoo, a solver for `inspect_ai`, and a documented way to use the stand-in backends
   from the Vercel AI SDK. Trigger: a request from someone already running one of
   those, so the adapter matches the shape they need instead of a guess.
 - **A scenario gallery.** One small, real scenario per failure mode already
