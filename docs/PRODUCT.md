@@ -1,6 +1,6 @@
 # Product
 
-Stateful fakes of the systems an agent acts on: a Zendesk-style helpdesk,
+Stateful stand-in backends for the systems an agent acts on: a Zendesk-style helpdesk,
 Slack, Linear, and any HTTP/JSON API. You script the conversation, inject
 faults (timeouts that actually committed, 429s, duplicate webhooks), and
 assert on the side effects: one reply, no refund above a limit, no customer
@@ -11,7 +11,7 @@ update stays updated. A reply that timed out is still on the ticket when
 the agent reads it back.
 
 The name was chosen on 2026-10-23 because `faultplane` was free on npm, PyPI,
-and GitHub. The backends are fakes, and the name says so. "Plane" is the
+and GitHub. It says what the tool does: inject faults. "Plane" is the
 layer the agent operates in. The name stays out of the record/replay space
 on purpose.
 

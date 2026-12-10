@@ -1,13 +1,13 @@
 # faultplane
 
-Stateful fakes of Zendesk, Slack, Linear, and HTTP/JSON for testing agents.
+Stateful stand-in backends for Zendesk, Slack, Linear, and HTTP/JSON for testing agents.
 TypeScript package under `src/`. Scenarios live in YAML. There is no
 application server and no `apps/` tree.
 
 ## Mission
 
 Let a team prove what its agent would have done to a system that remembers,
-before a customer finds out. A fake here is not a canned response: it keeps
+before a customer finds out. A stand-in backend here is not a canned response: it keeps
 state, so a retry sees the write that committed during a timeout.
 
 Authority: the code and the tests are the source of truth. When this file drifts
@@ -16,7 +16,7 @@ from them, they win and this file is corrected in the same pull request.
 ## Start here
 
 `README.md` for what the tool does and how to run the demo. `docs/API.md` for the
-scenario language. `docs/ARCHITECTURE.md` before changing how a fake stores
+scenario language. `docs/ARCHITECTURE.md` before changing how a stand-in backend stores
 state.
 
 ## Tracker
@@ -37,7 +37,7 @@ Node 22. Dependencies stay in the image. Do not create `node_modules` or
 
 ## Rules
 
-- Fakes keep state. A retry must see the write that committed during a timeout.
+- Stand-in backends keep state. A retry must see the write that committed during a timeout.
 - Assertions count effects. A scenario with no assertions fails.
 - `no_pii` redacts customer emails and phones in failure output.
 - The scenario language is `docs/API.md`. Change it there when the parser changes.
@@ -63,18 +63,18 @@ Codex leads security review and becomes the primary PR reviewer after the transi
 
 ### Product invariants (flag even when tests pass)
 - Keep fixture state isolated per scenario. A retry must observe effects already committed by a timed-out call.
-- Exercise provider behavior with fakes and synthetic inputs.
+- Exercise provider behavior with stand-in backends and generated inputs.
 - Require assertions on observable effects and redact customer email addresses and phone numbers from `no_pii` failures.
 
 ## Safety
 
 - No real credentials, tokens or customer data in fixtures, scenarios, docs or
-  failure output. Synthetic values only; `no_pii` exists to keep it that way.
-- No outbound calls to a real vendor endpoint from a test. A fake that phones
+  failure output. Generated values only; `no_pii` exists to keep it that way.
+- No outbound calls to a real vendor endpoint from a test. A stand-in backend that phones
   home is a bug, not a feature.
 - A scenario that passes without asserting anything is treated as a failure, not
   a success.
 
 ## Cloud setup
 
-Use the Node 22 container commands above for Codex Cloud work. When the local Docker daemon is unavailable, run the same commands against an available remote Docker context. Use synthetic scenarios and leave provider credentials unset. Run the GitHub Action check on the runner.
+Use the Node 22 container commands above for Codex Cloud work. When the local Docker daemon is unavailable, run the same commands against an available remote Docker context. Use generated scenarios and leave provider credentials unset. Run the GitHub Action check on the runner.

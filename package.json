@@ -1,7 +1,7 @@
 {
   "name": "faultplane",
   "mcpName": "io.github.shmindmaster/faultplane",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Replay timeouts that committed, 429s and duplicate webhooks against your agent. Fail the build when it replies twice.",
   "license": "Apache-2.0",
   "author": "Sarosh Hussain (https://saroshhussain.com)",
@@ -26,8 +26,7 @@
     "linear",
     "regression-testing",
     "ci",
-    "faultplane",
-    "fakeplane"
+    "faultplane"
   ],
   "type": "module",
   "main": "./dist/index.js",

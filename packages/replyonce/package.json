@@ -1,6 +1,6 @@
 {
   "name": "replyonce",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Stop your agent from replying, refunding or ticketing twice. Idempotency keys, per-conversation write fencing and an effect ledger for tool-calling agents, webhook handlers and queue workers.",
   "license": "Apache-2.0",
   "author": "Sarosh Hussain (https://saroshhussain.com)",

@@ -7,7 +7,7 @@ Last reviewed 2026-11-28.
 
 ## Works
 
-- **Four fakes**: Zendesk-style helpdesk, Slack, Linear and generic HTTP/JSON
+- **Four stand-in backends**: Zendesk-style helpdesk, Slack, Linear and generic HTTP/JSON
   collections. All stateful: a write that lands stays visible to the next read.
 - **Scenario runner**: seed, turns, faults, assertions, `--repeat`, JUnit and
   JSON reports. Exit code is the verdict.
@@ -21,8 +21,8 @@ Last reviewed 2026-11-28.
 
 ## Partial
 
-- Linear fake covers issues and comments; projects and cycles are thin.
-- Slack fake covers messages, threads and reactions; files are not modelled.
+- The Linear backend covers issues and comments; projects and cycles are thin.
+- The Slack backend covers messages, threads and reactions; files are not modelled.
 - Failure output is good for one assertion; a long scenario failure needs the
   JSON report to read comfortably.
 
@@ -30,10 +30,10 @@ Last reviewed 2026-11-28.
 
 - Systems beyond the four above. See [../ROADMAP.md](../ROADMAP.md) for the order
   and the trigger for each.
-- Any hosted component. Running a fake is a local process; there is no service.
+- Any hosted component. Running a backend is a local process; there is no service.
 
 ## Known limits
 
 Documented in the README's [honest limits](../README.md#honest-limits) section:
-a fake imitates the public shape of an API, not its every edge, and a scenario
+a stand-in backend imitates the public shape of an API, not its every edge, and a scenario
 only covers the failures someone thought to write.

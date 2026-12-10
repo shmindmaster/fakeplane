@@ -6,7 +6,7 @@ not an archive.
 
 ## When a plan is worth writing
 
-- The change touches more than one fake, or the scenario parser.
+- The change touches more than one stand-in backend, or the scenario parser.
 - A release depends on it.
 - Someone else might pick it up mid-way.
 

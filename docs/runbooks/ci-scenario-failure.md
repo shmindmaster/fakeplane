@@ -13,22 +13,22 @@ expected, with counts:
   expected exactly 1 zendesk.ticket.reply effect(s), found 2
 ```
 
-Two effects with one turn means the agent did the work twice — usually a retry
+Two effects with one turn means the agent did the work twice, usually a retry
 after a timeout that had already committed. That is the failure the scenario was
 written for, and the fix belongs in the agent.
 
 ## 2. Is it the scenario?
 
-- **Passes locally, fails in CI** — check `--repeat` and concurrency. A scenario
+- **Passes locally, fails in CI**: check `--repeat` and concurrency. A scenario
   that reads state set by another scenario is order-dependent.
-- **Assertion counts look off by one** — the seed may create the row the
+- **Assertion counts look off by one**: the seed may create the row the
   assertion is counting. Assert on the delta, or seed an empty collection.
-- **Only fails on a different Node minor** — record it; that is a bug in the
-  fake, not the scenario.
+- **Only fails on a different Node minor**: record it; that is a bug in the
+  stand-in backend, not the scenario.
 
-## 3. Is it the fake?
+## 3. Is it the stand-in backend?
 
-A fake that lost state between calls, or returned a different shape than the real
+A stand-in backend that lost state between calls, or returned a different shape than the real
 API, is a faultplane bug. Reduce it to two curl calls against `faultplane up` and
 open an issue with both.
 

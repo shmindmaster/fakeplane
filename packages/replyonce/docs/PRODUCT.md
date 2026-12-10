@@ -9,10 +9,10 @@ redelivered webhooks, queue jobs, or overlapping runs hit the same customer.
   refused with what happened.
 - An unknown outcome is not retried blindly.
 
-The demo simulates 100 support conversations under injected faults
+The demo runs 100 seeded support conversations under injected faults
 (worker crash, duplicate delivery, customer burst, timeout before send,
 timeout after send). With replyonce, no customer message is answered twice.
-The demo runs on simulated time, so a seed always gives the same counts. The
+The demo runs on a virtual clock, so a seed always gives the same counts. The
 default seed is 7, and `--seed N` picks another run. The Node suite runs the
 demo against memory, Postgres, and Redis, the Python suite runs it in memory,
 and both fail on a single duplicate.

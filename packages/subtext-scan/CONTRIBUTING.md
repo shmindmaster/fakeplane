@@ -4,7 +4,7 @@ The most useful contributions are new hiding techniques with a fixture that prov
 
 ## Before opening a change
 
-For a new detector, a changed severity rule or a new output field, open an issue first. Small fixes can go straight to a pull request. Keep every example synthetic. Do not commit real documents, customer data, third-party copyrighted files or secrets.
+For a new detector, a changed severity rule or a new output field, open an issue first. Small fixes can go straight to a pull request. Keep every example generated, never a real document. Do not commit real documents, customer data, third-party copyrighted files or secrets.
 
 ## Local verification
 

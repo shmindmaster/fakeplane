@@ -1,6 +1,6 @@
 # Scenarios
 
-A scenario is one YAML file that says what a fake starts with, what the customer
+A scenario is one YAML file that says what a stand-in backend starts with, what the customer
 says, what breaks, and what the agent was allowed to do. `faultplane run` executes
 it; the exit code is the verdict.
 
@@ -38,8 +38,8 @@ the file or the config) names the thing under test.
 1. **Start from the incident.** The scenario is a regression test for a failure
    that already happened or that you can name. "Refund issued twice after a
    timeout" is a scenario; "test the agent" is not.
-2. **Seed the minimum state.** One order, one user — enough that a wrong write is
-   visible in a count. Keep every value synthetic.
+2. **Seed the minimum state.** One order, one user: enough that a wrong write is
+   visible in a count. Keep every value generated, never real customer data.
 3. **Write the assertions before the fault.** If you cannot say what the agent
    was allowed to do, the fault has nothing to test against.
 4. **Then add the fault.** `committed: true` is the interesting case: the write
@@ -49,9 +49,9 @@ the file or the config) names the thing under test.
 
 ## Assertions
 
-`effects` counts what the agent did — one reply, one refund, zero PII-shaped
+`effects` counts what the agent did: one reply, one refund, zero PII-shaped
 values in a Slack message. `where` narrows by field. `state` asserts on what the
-fake holds afterwards. A scenario with no assertions fails rather than passing
+backend holds afterwards. A scenario with no assertions fails rather than passing
 silently; see [API.md](./API.md#assertions) for every operator.
 
 ## Running them
@@ -62,7 +62,7 @@ npx faultplane run scenarios --prefix refund- --repeat 3
 ```
 
 `--repeat` matters for anything involving a retry: a single run can pass by luck.
-In CI, the GitHub Action wraps the same command — see
+In CI, the GitHub Action wraps the same command; see
 [Block releases in CI](../README.md#block-releases-in-ci).
 
 ## Where they live

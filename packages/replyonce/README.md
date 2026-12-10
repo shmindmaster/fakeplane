@@ -33,7 +33,7 @@ suites in Docker against Postgres and Redis.
 
 ```text
 $ npx replyonce demo
-replyonce demo: 100 simulated support conversations under injected faults
+replyonce demo: 100 seeded support conversations under injected faults
   without: workerCrash=12, duplicateDelivery=16, customerBurst=22, timeoutBeforeSend=14, timeoutAfterSend=20
   with:    workerCrash=10, duplicateDelivery=15, customerBurst=22, timeoutBeforeSend=10, timeoutAfterSend=21
 

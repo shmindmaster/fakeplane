@@ -14,7 +14,6 @@ tags:
   - rag
   - document-ai
   - pdf
-  - synthetic
 configs:
   - config_name: default
     data_files:

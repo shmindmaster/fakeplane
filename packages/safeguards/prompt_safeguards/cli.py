@@ -27,7 +27,7 @@ except ImportError:  # source checkout: rules.py lives in ../scoring
     sys.path.insert(0, str(_HERE.parent / "scoring"))
     import rules  # type: ignore[no-redef]
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 DATASET_URL = "https://huggingface.co/datasets/shmindmaster/agent-prompt-safeguards-2026"
 PROMPT_SUFFIXES = {".md", ".mdx", ".mdc", ".txt", ".prompt"}

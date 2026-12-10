@@ -15,5 +15,5 @@ State paths the assertions read:
 path, the agent command, and assertions appended to every scenario.
 
 Nothing in the repository is customer data. The demo tickets and people are
-synthetic. Trace fixtures under `test/fixtures/` are recorded shapes, not
+generated examples. Trace fixtures under `test/fixtures/` are recorded shapes, not
 live accounts.

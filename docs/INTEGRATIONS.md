@@ -1,6 +1,6 @@
 # Integrations
 
-The fakes speak the subset of each vendor's API that an agent uses to
+The stand-in backends speak the subset of each vendor's API that an agent uses to
 read and to write. The full operation tables are in `API.md`.
 
 | Surface | Notes |

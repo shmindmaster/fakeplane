@@ -2,7 +2,7 @@ import { formatReport, runDemo, shouldColor } from './demo.js';
 
 const HELP = `Usage: replyonce demo [--conversations N] [--seed N]
 
-Runs a chaos simulation of a support agent with and without replyonce and prints
+Runs a seeded chaos run of a support agent with and without replyonce and prints
 how many customer messages were answered twice. The same --seed always gives the
 same counts. Set FORCE_COLOR=1 for colour when output is piped or recorded.`;
 

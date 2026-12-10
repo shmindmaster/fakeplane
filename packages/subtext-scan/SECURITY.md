@@ -8,7 +8,7 @@ Security fixes target `main` and the latest release. The project is pre-1.0 and 
 
 Use GitHub's private vulnerability reporting for this repository. Do not open a public issue for a suspected vulnerability.
 
-Include a synthetic document that reproduces the problem (never a real one), the command or API call, the expected result and the observed result.
+Include a generated document that reproduces the problem (never a real one), the command or API call, the expected result and the observed result.
 
 ## In scope
 

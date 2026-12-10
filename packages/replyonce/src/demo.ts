@@ -338,7 +338,7 @@ export function formatReport(r: DemoReport, options: FormatOptions = {}): string
       .map(([k, v]) => `${k}=${v}`)
       .join(', ');
   return [
-    bold(`replyonce demo: ${r.without.conversations} simulated support conversations under injected faults`),
+    bold(`replyonce demo: ${r.without.conversations} seeded support conversations under injected faults`),
     `  without: ${faults(r.faults.without)}`,
     `  with:    ${faults(r.faults.with)}`,
     '',

@@ -17,7 +17,7 @@ node dist/cli.js demo
 | Path | What |
 |---|---|
 | `src/world.ts` | Call/effect recorder, fault injection, idempotency, virtual clock |
-| `src/backends/` | One file per fake. Each exports operations (shared by HTTP and MCP) and HTTP routes |
+| `src/backends/` | One file per stand-in backend. Each exports operations (shared by HTTP and MCP) and HTTP routes |
 | `src/server.ts`, `src/mcp.ts` | HTTP server and MCP (Streamable HTTP + stdio) |
 | `src/scenario.ts`, `src/assertions.ts`, `src/runner.ts` | Scenario format, assertions, agent runs |
 | `src/trace.ts` | `from-trace` |
@@ -33,6 +33,6 @@ node dist/cli.js demo
 
 ## Ground rules
 
-- Fixtures must be synthetic: example domains, 555-01xx phone numbers, invented names. No real tickets, transcripts or customer data.
+- Fixtures must be generated: example domains, 555-01xx phone numbers, invented names. No real tickets, transcripts or customer data.
 - Keep runtime dependencies minimal (currently `yaml` and `zod`).
 - By contributing you agree your work is licensed under Apache-2.0.

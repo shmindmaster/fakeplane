@@ -5,17 +5,27 @@ All notable changes to this project are documented here. This project follows
 
 ## Unreleased
 
-## 0.2.1 - 2026-12-09
+## 0.2.2 (npm) and 0.2.1 (PyPI) - 2026-12-10
+
+No behavior or public API change.
+
+- The `demo` report header reads "seeded support conversations", and the CLI help describes the
+  demo as a seeded chaos run. The counts and the exit code are unchanged.
+- Docs describe the demo clock as a virtual clock.
+- PyPI 0.2.1 carries the `shmindmaster/faultplane` repository, homepage and issue links that npm
+  got in 0.2.1.
+
+## 0.2.1 (npm) - 2026-12-09
 
 - Repository, homepage and issue links point to `shmindmaster/faultplane` (the repository was
   renamed; the old URLs redirect). No behavior or public API change.
 - Documentation wording updates.
 
-- npm version 0.2.0 (not yet published): aligns the npm package with PyPI 0.2.0. No behavior
-  or public API change. The npm package already derived ECMAScript number keys, so it is the
-  reference the Python fix in 0.2.0 matches. Publish by pushing the tag `replyonce-v0.2.0`.
-- The demo failure message and the contributing and security guides link to the
-  `shmindmaster/fakeplane` repository.
+## 0.2.0 (npm) - 2026-12-09
+
+- Aligns the npm package with PyPI 0.2.0. No behavior or public API change. The npm package
+  already derived ECMAScript number keys, so it is the reference the Python fix in 0.2.0 matches.
+- The demo failure message and the contributing and security guides link to the monorepo.
 
 ## 0.2.0 - 2026-11-30
 

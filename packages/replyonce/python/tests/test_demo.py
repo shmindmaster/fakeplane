@@ -32,4 +32,4 @@ def test_cli_prints_the_same_report_in_separate_processes():
 
 def test_report_shape_is_unchanged():
     without, with_ = asyncio.run(run_demo(conversations=20, seed=3))
-    assert format_report(without, with_).splitlines()[0] == "replyonce demo: 20 simulated support conversations under injected faults"
+    assert format_report(without, with_).splitlines()[0] == "replyonce demo: 20 seeded support conversations under injected faults"
