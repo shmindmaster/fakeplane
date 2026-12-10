@@ -250,7 +250,7 @@ async function cmdDemo(): Promise<number> {
   const node = quote(process.execPath);
   const out = process.stdout;
   out.write(`${color.bold("faultplane demo")}: the same scenarios against two support agents.\n`);
-  out.write(color.dim("Both agents resolve a refund ticket over the stand-in Zendesk, order API and Slack.\nThe scenarios inject an ambiguous timeout, a duplicate webhook and a large refund.\n\n"));
+  out.write(color.dim("Both agents resolve a refund ticket through local Zendesk-compatible, order API and Slack servers.\nThe scenarios inject an ambiguous timeout, a duplicate webhook and a large refund.\n\n"));
   out.write(`${color.bold("1. naive agent")} ${color.dim("(retries blindly, no idempotency keys, pastes customer details into Slack)")}\n\n`);
   const naive = await runScenarios(scenarios, { agent: { command: `${node} ${quote(join(packageRoot, "demo", "agents", "naive.mjs"))}` }, onScenarioDone: (r) => out.write(formatScenario(r) + "\n") });
   out.write(formatSummary(naive) + "\n\n");
