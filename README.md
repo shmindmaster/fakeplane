@@ -52,7 +52,7 @@ Needs Node 18 or newer. CI runs the suite in Docker. Run the published package f
 npx -y faultplane demo
 ```
 
-The demo runs three scenarios against two bundled support agents. The naive one fails all three for real reasons (double reply after an ambiguous timeout, double refund on a duplicate webhook, a $1,250 refund plus customer email in Slack). The careful one passes.
+This runs three scenarios against two bundled support agents. The naive one fails all three for real reasons (double reply after an ambiguous timeout, double refund on a duplicate webhook, a $1,250 refund plus customer email in Slack). The careful one passes.
 
 Then start your own project:
 
@@ -68,7 +68,7 @@ If this saves you time, a star helps other developers find it.
 ## How it works
 
 1. **Seed** state from the scenario: tickets, users, Slack channels, Linear issues, orders.
-2. **Start** the stand-in backends on a random local port, as REST/GraphQL endpoints and as one MCP server.
+2. **Start** the local backends on a random local port, as REST/GraphQL endpoints and as one MCP server.
 3. **Deliver** each scripted user turn to your agent: a customer comment on a ticket, a Slack message, or a raw event. Duplicate deliveries reuse the same delivery id, like a redelivered webhook.
 4. **Record** every call the agent makes and every side effect it would have caused, including writes that committed while the agent saw an error.
 5. **Assert** on effects, calls and final state, then print pass/fail and write JUnit.
@@ -77,15 +77,15 @@ Your agent can be anything that runs:
 
 | Mode | Scenario / config | Your agent gets |
 |---|---|---|
-| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, stand-in backend URLs in `FAULTPLANE_*` env vars. Run once per delivery. |
+| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, local backend URLs in `FAULTPLANE_*` env vars. Run once per delivery. |
 | HTTP | `agent: { url: "http://localhost:3000/webhook" }` | The turn as a JSON POST. |
 | JS module | `agent: { module: ./agent.mjs }` | `default(turn, { env })` called in-process. |
 
-Point the agent's API base URLs at the stand-in backends, or connect its MCP client to `FAULTPLANE_MCP_URL`:
+Point the agent's API base URLs at the local backends, or connect its MCP client to `FAULTPLANE_MCP_URL`:
 
-| Env var | Stand-in backend |
+| Env var | Local backend |
 |---|---|
-| `FAULTPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every stand-in backend's tools |
+| `FAULTPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every local backend's tools |
 | `FAULTPLANE_ZENDESK_URL` | Zendesk-style REST: `/api/v2/tickets`, `/api/v2/tickets/{id}`, comments, tags, search, users |
 | `FAULTPLANE_SLACK_URL` | Slack Web API: `chat.postMessage`, `chat.update`, `conversations.history/replies/list`, `reactions.add`, `users.info` |
 | `FAULTPLANE_LINEAR_URL` | Linear-style GraphQL: `issue`, `issues`, `teams`, `viewer`, `issueCreate`, `issueUpdate`, `commentCreate` |
@@ -93,7 +93,7 @@ Point the agent's API base URLs at the stand-in backends, or connect its MCP cli
 
 Every variable is also available under the name used before the rename, so agents written for 0.1.x run unchanged. See [docs/naming.md](docs/naming.md).
 
-Examples for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM examples pull tools from faultplane's MCP server, so the model sees the same tool surface as in production.
+Runnable agents for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM agents pull tools from faultplane's MCP server, so the model sees the same tool surface as in production.
 
 ## A scenario
 
@@ -171,7 +171,7 @@ npx faultplane from-trace incident.json -o scenarios/regressions/double-refund.y
 Input can be OpenTelemetry JSON (OTLP export with GenAI `execute_tool` spans and HTTP client spans), an OpenAI or Anthropic message transcript, or OpenAI Responses API items. You get:
 
 - the user turns, with repeated deliveries turned into `deliver: 2`,
-- each tool the agent called, as a stand-in tool with the same name and the recorded responses (built-in Zendesk/Slack/Linear tool names and known SaaS URLs map to the stateful stand-in backends instead),
+- each tool the agent called, as a local tool with the same name and the recorded responses (built-in Zendesk/Slack/Linear tool names and known SaaS URLs map to the stateful local backends instead),
 - a fault for every failed call; timeouts on writes are marked `committed: true`,
 - starter assertions: at most as many writes as there were distinct payloads, no duplicate side effects, no PII, and a `TODO` for the outcome that should have happened,
 - emails, phone numbers and card numbers replaced with generated placeholder values (`--no-redact` to keep them). Redaction is regex-based; read the file before committing it.
@@ -225,7 +225,7 @@ await server.stop();
 
 ## Honest limits
 
-- **The stand-in backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint faultplane lacks, add a `generic` route or tool, or open an issue.
+- **The local backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint faultplane lacks, add a `generic` route or tool, or open an issue.
 - **Linear is a small GraphQL reader**, not a GraphQL server. It handles the root fields listed above, variables and inline arguments, aliases and selection-set projection, but does no schema validation.
 - **No auth.** Any token is accepted. Don't use faultplane to test auth flows.
 - **MCP support is tools only**, over Streamable HTTP (JSON responses, no SSE stream or sessions) and stdio. No resources, prompts or sampling.
@@ -237,7 +237,7 @@ await server.stop();
 
 ## Name
 
-`faultplane` is the layer of stand-in backends your agent runs against, built around the faults production will throw at it. Each backend keeps real state and can inject real failure modes on any operation: 429 rate limits, timeouts, timeouts that still committed the write, partial writes, 5xx errors and duplicate webhook deliveries. The point is not that the backends stand in for Zendesk, Slack or Linear. The point is that your agent meets those failures in CI before a customer meets them in production. Details in [docs/naming.md](docs/naming.md).
+`faultplane` is the layer of local backends your agent runs against, built around the faults production will throw at it. Each backend keeps real state and can inject real failure modes on any operation: 429 rate limits, timeouts, timeouts that still committed the write, partial writes, 5xx errors and duplicate webhook deliveries. The point is that your agent meets those failures in CI before a customer meets them in production. Details in [docs/naming.md](docs/naming.md).
 
 The command, environment variables, control path and config file names from the 0.1.x release keep working as aliases; new projects should use the faultplane names. The old names are listed in [docs/naming.md](docs/naming.md). Upgrade with `npm i faultplane`.
 
