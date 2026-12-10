@@ -4,7 +4,13 @@
 [![npm](https://img.shields.io/npm/v/faultplane.svg)](https://www.npmjs.com/package/faultplane)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 
-**Know your agent works before your customers find out it doesn't.**
+**One helpdesk timeout, two replies to the customer. faultplane replays that in CI, before a customer sees it.**
+
+In the bundled test run, a naive support agent fails all three scenarios: a double reply, a double refund, and a $1,250 refund with customer contact details sent to Slack. A careful agent passes all three.
+
+```bash
+npx -y faultplane demo
+```
 
 ![A naive support agent fails all three faultplane scenarios (a refund over the limit, a duplicate reply, a double refund) and a careful agent passes all three](docs/media/faultplane-demo.gif)
 
