@@ -5,6 +5,12 @@ All notable changes to this project are documented here. This project follows
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-09
+
+- Repository, homepage and issue links point to `shmindmaster/faultplane` (the repository was
+  renamed; the old URLs redirect). No behavior or public API change.
+- Documentation wording updates.
+
 - npm version 0.2.0 (not yet published): aligns the npm package with PyPI 0.2.0. No behavior
   or public API change. The npm package already derived ECMAScript number keys, so it is the
   reference the Python fix in 0.2.0 matches. Publish by pushing the tag `replyonce-v0.2.0`.
