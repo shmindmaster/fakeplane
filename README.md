@@ -4,17 +4,21 @@
 [![npm](https://img.shields.io/npm/v/faultplane.svg)](https://www.npmjs.com/package/faultplane)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 
-**One helpdesk timeout, two replies to the customer. faultplane replays that in CI, before a customer sees it.**
+**Your agent hit a timeout, retried, and the customer got two refunds. faultplane makes that happen in CI, so it fails your build instead of your Monday.**
 
-In the bundled test run, a naive support agent fails all three scenarios: a double reply, a double refund, and a $1,250 refund with customer contact details sent to Slack. A careful agent passes all three.
+The write went through, the response didn't come back, and your agent did the reasonable thing: it tried again. faultplane runs your agent against stateful helpdesk, Slack and refund backends, throws the timeouts, 429s and duplicate webhooks at it that production will, and fails the run if anything happens twice.
 
 ```bash
 npx -y faultplane demo
 ```
 
-![A naive support agent fails all three faultplane scenarios (a refund over the limit, a duplicate reply, a double refund) and a careful agent passes all three](docs/media/faultplane-demo.gif)
+![The careless support agent fails three scenarios (refund over the limit, customer details in Slack, double reply and double refund); the careful agent passes all three](docs/media/faultplane-demo.gif)
 
-faultplane gives your AI agent stateful stand-in versions of the systems it acts on (a Zendesk-style helpdesk, Slack, Linear, and any HTTP/JSON API) over plain HTTP and over MCP. You script the conversation, inject the failures production will throw at it (timeouts that actually committed, 429s, duplicate webhooks), and assert on what the agent **would have done**: exactly one reply, no refund above $100, ticket solved with the right tag, no customer contact details in Slack. It runs in CI and fails the build when the agent regresses. Scenarios run on seeded test records, so no customer data has to leave production to test against it.
+Then point it at your own agent: `npx -y faultplane init`, edit one line in `faultplane.config.yaml`, and add the GitHub Action so every PR runs the same scenarios. Next: [Quickstart](#quickstart-under-2-minutes)
+
+If faultplane catches one double refund for you, a star helps the next person find it.
+
+What a failing run prints (trimmed):
 
 ```text
 $ npx faultplane run demo/scenarios --agent "node demo/agents/naive.mjs"
@@ -34,7 +38,7 @@ $ npx faultplane run demo/scenarios --agent "node demo/agents/naive.mjs"
 0 passed, 3 failed (3 scenarios) in 1.3s
 ```
 
-Nothing left your machine. Every "send" landed in a stand-in backend that remembers it, so the assertions can count it.
+Nothing left your machine. Every send landed in a local backend that remembers it, so the assertions can count it.
 
 ## Why
 
@@ -50,7 +54,7 @@ Needs Node 18 or newer. CI runs the suite in Docker. Run the published package f
 npx -y faultplane demo
 ```
 
-The demo runs three scenarios against two bundled support agents. The naive one fails all three for real reasons (double reply after an ambiguous timeout, double refund on a duplicate webhook, a $1,250 refund plus customer email in Slack). The careful one passes.
+This runs three scenarios against two bundled support agents. The naive one fails all three for real reasons (double reply after an ambiguous timeout, double refund on a duplicate webhook, a $1,250 refund plus customer email in Slack). The careful one passes.
 
 Then start your own project:
 
@@ -64,7 +68,7 @@ Replace `agent.command` in `faultplane.config.yaml` with your agent, and change 
 ## How it works
 
 1. **Seed** state from the scenario: tickets, users, Slack channels, Linear issues, orders.
-2. **Start** the stand-in backends on a random local port, as REST/GraphQL endpoints and as one MCP server.
+2. **Start** the local backends on a random local port, as REST/GraphQL endpoints and as one MCP server.
 3. **Deliver** each scripted user turn to your agent: a customer comment on a ticket, a Slack message, or a raw event. Duplicate deliveries reuse the same delivery id, like a redelivered webhook.
 4. **Record** every call the agent makes and every side effect it would have caused, including writes that committed while the agent saw an error.
 5. **Assert** on effects, calls and final state, then print pass/fail and write JUnit.
@@ -73,15 +77,15 @@ Your agent can be anything that runs:
 
 | Mode | Scenario / config | Your agent gets |
 |---|---|---|
-| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, stand-in backend URLs in `FAULTPLANE_*` env vars. Run once per delivery. |
+| Command | `agent: { command: "python agent.py" }` | The turn as JSON on stdin, local backend URLs in `FAULTPLANE_*` env vars. Run once per delivery. |
 | HTTP | `agent: { url: "http://localhost:3000/webhook" }` | The turn as a JSON POST. |
 | JS module | `agent: { module: ./agent.mjs }` | `default(turn, { env })` called in-process. |
 
-Point the agent's API base URLs at the stand-in backends, or connect its MCP client to `FAULTPLANE_MCP_URL`:
+Point the agent's API base URLs at the local backends, or connect its MCP client to `FAULTPLANE_MCP_URL`:
 
-| Env var | Stand-in backend |
+| Env var | Local backend |
 |---|---|
-| `FAULTPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every stand-in backend's tools |
+| `FAULTPLANE_MCP_URL` | MCP server (Streamable HTTP) exposing every local backend's tools |
 | `FAULTPLANE_ZENDESK_URL` | Zendesk-style REST: `/api/v2/tickets`, `/api/v2/tickets/{id}`, comments, tags, search, users |
 | `FAULTPLANE_SLACK_URL` | Slack Web API: `chat.postMessage`, `chat.update`, `conversations.history/replies/list`, `reactions.add`, `users.info` |
 | `FAULTPLANE_LINEAR_URL` | Linear-style GraphQL: `issue`, `issues`, `teams`, `viewer`, `issueCreate`, `issueUpdate`, `commentCreate` |
@@ -89,7 +93,7 @@ Point the agent's API base URLs at the stand-in backends, or connect its MCP cli
 
 Every variable is also available under the name used before the rename, so agents written for 0.1.x run unchanged. See [docs/naming.md](docs/naming.md).
 
-Examples for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM examples pull tools from faultplane's MCP server, so the model sees the same tool surface as in production.
+Runnable agents for an [OpenAI tool-calling loop](examples/openai/agent.mjs), an [Anthropic tool-use loop](examples/anthropic/agent.mjs) and an [MCP SDK client](examples/mcp-client/agent.mjs) are in [`examples/`](examples/README.md). The LLM agents pull tools from faultplane's MCP server, so the model sees the same tool surface as in production.
 
 ## A scenario
 
@@ -167,7 +171,7 @@ npx faultplane from-trace incident.json -o scenarios/regressions/double-refund.y
 Input can be OpenTelemetry JSON (OTLP export with GenAI `execute_tool` spans and HTTP client spans), an OpenAI or Anthropic message transcript, or OpenAI Responses API items. You get:
 
 - the user turns, with repeated deliveries turned into `deliver: 2`,
-- each tool the agent called, as a stand-in tool with the same name and the recorded responses (built-in Zendesk/Slack/Linear tool names and known SaaS URLs map to the stateful stand-in backends instead),
+- each tool the agent called, as a local tool with the same name and the recorded responses (built-in Zendesk/Slack/Linear tool names and known SaaS URLs map to the stateful local backends instead),
 - a fault for every failed call; timeouts on writes are marked `committed: true`,
 - starter assertions: at most as many writes as there were distinct payloads, no duplicate side effects, no PII, and a `TODO` for the outcome that should have happened,
 - emails, phone numbers and card numbers replaced with generated placeholder values (`--no-redact` to keep them). Redaction is regex-based; read the file before committing it.
@@ -221,7 +225,7 @@ await server.stop();
 
 ## Honest limits
 
-- **The stand-in backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint faultplane lacks, add a `generic` route or tool, or open an issue.
+- **The local backends are a subset.** They cover the endpoints agents use most, with realistic shapes and errors (closed tickets reject updates, Slack returns `ok: false`, unknown Linear states fail). They are not contract-tested against the real APIs and skip pagination, permissions, rate-limit headers you didn't inject, and most fields. If your agent depends on an endpoint faultplane lacks, add a `generic` route or tool, or open an issue.
 - **Linear is a small GraphQL reader**, not a GraphQL server. It handles the root fields listed above, variables and inline arguments, aliases and selection-set projection, but does no schema validation.
 - **No auth.** Any token is accepted. Don't use faultplane to test auth flows.
 - **MCP support is tools only**, over Streamable HTTP (JSON responses, no SSE stream or sessions) and stdio. No resources, prompts or sampling.
@@ -233,7 +237,7 @@ await server.stop();
 
 ## Name
 
-`faultplane` is the layer of stand-in backends your agent runs against, built around the faults production will throw at it. Each backend keeps real state and can inject real failure modes on any operation: 429 rate limits, timeouts, timeouts that still committed the write, partial writes, 5xx errors and duplicate webhook deliveries. The point is not that the backends stand in for Zendesk, Slack or Linear. The point is that your agent meets those failures in CI before a customer meets them in production. Details in [docs/naming.md](docs/naming.md).
+`faultplane` is the layer of local backends your agent runs against, built around the faults production will throw at it. Each backend keeps real state and can inject real failure modes on any operation: 429 rate limits, timeouts, timeouts that still committed the write, partial writes, 5xx errors and duplicate webhook deliveries. The point is that your agent meets those failures in CI before a customer meets them in production. Details in [docs/naming.md](docs/naming.md).
 
 The command, environment variables, control path and config file names from the 0.1.x release keep working as aliases; new projects should use the faultplane names. The old names are listed in [docs/naming.md](docs/naming.md). Upgrade with `npm i faultplane`.
 
@@ -247,9 +251,22 @@ Where the project is going is in [ROADMAP.md](ROADMAP.md); who decides is in [GO
 
 Standalone OSS tools live under `packages/` after the 2026-11-27 portfolio consolidation:
 
-- `packages/replyonce`: idempotency / effect ledger for tool-calling agents
-- `packages/subtext-scan`: hidden-instruction scanner for PDF/DOCX/HTML
-- `packages/safeguards`: system-prompt safeguard scoring corpus
+- [`packages/replyonce`](packages/replyonce): idempotency / effect ledger for tool-calling agents
+- [`packages/subtext-scan`](packages/subtext-scan): hidden-instruction scanner for PDF/DOCX/HTML
+- [`packages/safeguards`](packages/safeguards) (prompt-safeguards): system-prompt safeguard scoring corpus
 - `packages/agent-eval-playbook`: eval playbook + golden-set harness
 
 Each package keeps its own license and README. See `packages/README.md`.
+
+---
+
+**More tools for agents that act on real systems** (all Apache-2.0):
+[AgentHub](https://github.com/shmindmaster/agenthub) keeps your coding agents on one standard ·
+[faultplane](https://github.com/shmindmaster/faultplane) replays retries and timeouts in CI ·
+[Heatlot](https://github.com/shmindmaster/heatlot) checks supplier certs with cited verdicts ·
+[Torq](https://github.com/shmindmaster/torq) keeps SAP and Maximo in step with human approval ·
+[ask-before-write](https://github.com/shmindmaster/agenthub/tree/main/packages/security/ask-before-write) ·
+[approval-capsule](https://github.com/shmindmaster/agenthub/tree/main/packages/product/kits/execution-controls) ·
+[replyonce](https://github.com/shmindmaster/faultplane/tree/main/packages/replyonce) ·
+[subtext-scan](https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan) ·
+[prompt-safeguards](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards)
