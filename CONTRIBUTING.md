@@ -2,6 +2,8 @@
 
 Thanks for helping. Bug reports with a failing scenario file are the most useful thing you can send.
 
+If faultplane saves you time, a star helps other developers find it.
+
 ## Setup
 
 ```bash
@@ -21,7 +23,7 @@ node dist/cli.js demo
 | `src/server.ts`, `src/mcp.ts` | HTTP server and MCP (Streamable HTTP + stdio) |
 | `src/scenario.ts`, `src/assertions.ts`, `src/runner.ts` | Scenario format, assertions, agent runs |
 | `src/trace.ts` | `from-trace` |
-| `demo/`, `examples/` | Bundled demo and agent examples |
+| `demo/`, `examples/` | Bundled scenarios and agents |
 
 ## Adding an operation or backend
 
