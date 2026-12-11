@@ -2,7 +2,7 @@
 
 **Stop your agent from replying, refunding or ticketing twice.**
 
-![Across 100 seeded support conversations with injected faults: 72 duplicate replies without replyonce, 0 with it](https://raw.githubusercontent.com/shmindmaster/faultplane/main/packages/replyonce/docs/media/replyonce-demo.gif)
+![80 duplicate customer replies without replyonce, 0 with it, across 100 support conversations replayed under injected faults](https://raw.githubusercontent.com/shmindmaster/faultplane/main/packages/replyonce/docs/media/replyonce-demo.gif)
 
 The Python port of [replyonce](https://github.com/shmindmaster/faultplane/tree/main/packages/replyonce). It uses the same
 state machine and stores the same JSON state as the TypeScript package, so Python and

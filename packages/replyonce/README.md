@@ -8,7 +8,7 @@ replyonce sits between your agent and anything it does to the outside world. Eac
 npx -y replyonce demo
 ```
 
-![Across 100 seeded support conversations with injected faults: 72 duplicate replies without replyonce, 0 with it](docs/media/replyonce-demo.gif)
+![80 duplicate customer replies without replyonce, 0 with it, across 100 support conversations replayed under injected faults](docs/media/replyonce-demo.gif)
 
 Next: [30-second quickstart](#30-second-quickstart). Prove it with [faultplane](https://github.com/shmindmaster/faultplane), which replays the same faults in CI. If it saves you one apology email, a star helps.
 
