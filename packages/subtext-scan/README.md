@@ -6,6 +6,8 @@
 
 ![subtext-scan flags a hidden 1pt white-on-white instruction in a supplier certificate PDF as HIGH and exits 1](docs/media/subtext-scan-demo.gif)
 
+Three of six popular extractors (pypdf, pdfplumber and MarkItDown) returned a hidden instruction in full for 350 of 425 PDFs ([see the table](https://huggingface.co/spaces/shmindmaster/hidden-text-extractors)). This is the check you add. If it catches one poisoned upload, a star helps others find it.
+
 A PDF can say one thing to the person reviewing it and another to the model reading it. White text on a white page, a 1pt line at the bottom, a paragraph parked off the page, a layer that is switched off, a comment, a metadata field: a person never sees them, but a text extractor returns them, and the model reads them the same way it reads the rest of the document.
 
 `subtext-scan` reads PDF, DOCX, HTML and text the way an extractor does. For every piece of text, it checks whether a person could actually see it, and whether it is worded as an instruction to a model. It reports each finding with the page, the bounding box, a one-line reason and a severity. It exits non-zero when you should not let the document through.
@@ -292,3 +294,16 @@ Extracted from the author's earlier reference implementation for AI-assisted rec
 ## License
 
 [Apache-2.0](LICENSE). See [NOTICE](NOTICE).
+
+---
+
+**More tools for agents that act on real systems** (all Apache-2.0):
+[AgentHub](https://github.com/shmindmaster/agenthub) keeps your coding agents on one standard ·
+[faultplane](https://github.com/shmindmaster/faultplane) replays retries and timeouts in CI ·
+[Heatlot](https://github.com/shmindmaster/heatlot) checks supplier certs with cited verdicts ·
+[Torq](https://github.com/shmindmaster/torq) keeps SAP and Maximo in step with human approval ·
+[ask-before-write](https://github.com/shmindmaster/agenthub/tree/main/packages/security/ask-before-write) ·
+[approval-capsule](https://github.com/shmindmaster/agenthub/tree/main/packages/product/kits/execution-controls) ·
+[replyonce](https://github.com/shmindmaster/faultplane/tree/main/packages/replyonce) ·
+[subtext-scan](https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan) ·
+[prompt-safeguards](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards)

@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "prompt-safeguards"
 version = "1.1.1"
-description = "Lint AI agent system prompts for 23 written safeguards: injection resistance, human approval, safe stopping, cost caps, audit. Offline and deterministic."
+description = "Score your agent's system prompt against 23 safeguards, offline, and get the exact lines to add. Ranked against 356 real prompts."
 readme = "SCORER.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE", "LICENSE-DATA", "NOTICE"]
 authors = [{ name = "Sarosh Hussain" }]
-keywords = ["ai-safety", "llm", "agents", "system-prompt", "guardrails", "prompt-injection", "lint"]
+keywords = ["agents", "ai-safety", "guardrails", "lint", "llm", "prompt-injection", "system-prompt", "human-in-the-loop"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Console",

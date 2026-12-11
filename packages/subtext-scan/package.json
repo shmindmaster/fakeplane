@@ -2,7 +2,7 @@
   "name": "subtext-scan",
   "mcpName": "io.github.shmindmaster/subtext-scan",
   "version": "0.2.1",
-  "description": "Catch the instructions hidden in a document before your agent follows them. Finds text a model reads but a person cannot see in PDF, DOCX and HTML (white-on-white, tiny, off-page, invisible render mode, hidden layers, covered text, metadata and annotation payloads) and flags prompt-injection phrasing. CLI, library and MCP server.",
+  "description": "Catch instructions hidden in a PDF, DOCX or HTML file before your agent follows them. Local CLI and MCP server, no API key.",
   "type": "module",
   "bin": {
     "subtext-scan": "bin/subtext-scan.mjs"

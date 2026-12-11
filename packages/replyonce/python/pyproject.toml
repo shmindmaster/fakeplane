@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "replyonce"
 version = "0.2.1"
-description = "Stop your agent from replying, refunding or ticketing twice. Idempotency keys, per-conversation write fencing and an effect ledger for tool-calling agents, webhooks and workers."
+description = "Stop your AI agent from replying, refunding or ticketing twice when retries, redeliveries and timeouts hit. Node and Python."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

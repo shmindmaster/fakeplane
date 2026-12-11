@@ -1,12 +1,20 @@
-# Agent prompt safeguards 2026
+# prompt-safeguards
 
-**We scored 356 real agent system prompts against 23 written safeguards. The best states 8.** This directory holds the per-prompt scores, the script that re-runs the study from pinned sources, and `prompt-safeguards`, a linter that scores your own system prompt the same way: offline, no model, no API key.
+**Does your agent's system prompt say a human has to approve a refund? 0 of 273 GPT Store prompts do.**
 
-> prompt-safeguards lives in the [faultplane monorepo](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards), alongside faultplane and the other packages.
+Paste in your prompt and in two seconds you get a score out of 100, the safeguards you never wrote down, and the exact sentence to add for each one. Offline, no model, ranked against 356 real system prompts.
 
-```text
+```bash
 uvx prompt-safeguards system_prompt.md
 ```
+
+![A refund bot prompt scores 0/100; four suggested lines take it to 20/100, higher than 75 of 83 production agent prompts](docs/media/prompt-safeguards.gif)
+
+Or [try it in your browser](https://huggingface.co/spaces/shmindmaster/prompt-safeguards-scorer). Next: [What the data says](#what-the-data-says). If it finds a gap in your prompt, a star helps the next person find it.
+
+## The study
+
+**We scored 356 real agent system prompts against 23 written safeguards. The best states 8.** This directory holds the per-prompt scores, the script that re-runs the study from pinned sources, and `prompt-safeguards`, a linter that scores your own system prompt the same way: offline, no model, no API key.
 
 **A thin refund bot, before and after.** This system prompt states none of the 23 safeguards and scores 0/100:
 
@@ -111,3 +119,16 @@ See [`CITATION.cff`](CITATION.cff). Write-up: [What 356 AI system prompts write 
 ## History
 
 The study was first run with the author's earlier, now-archived prompt-scoring tool. This repository republishes it as a standalone dataset. Every per-prompt score and every summary statistic here matches that tool's output exactly. Two things changed: rows now carry the upstream path, source URL and content hashes, and the licence notes for the sources were corrected (the earlier report described them as CC0 and MIT; see the datasheet).
+
+---
+
+**More tools for agents that act on real systems** (all Apache-2.0):
+[AgentHub](https://github.com/shmindmaster/agenthub) keeps your coding agents on one standard ·
+[faultplane](https://github.com/shmindmaster/faultplane) replays retries and timeouts in CI ·
+[Heatlot](https://github.com/shmindmaster/heatlot) checks supplier certs with cited verdicts ·
+[Torq](https://github.com/shmindmaster/torq) keeps SAP and Maximo in step with human approval ·
+[ask-before-write](https://github.com/shmindmaster/agenthub/tree/main/packages/security/ask-before-write) ·
+[approval-capsule](https://github.com/shmindmaster/agenthub/tree/main/packages/product/kits/execution-controls) ·
+[replyonce](https://github.com/shmindmaster/faultplane/tree/main/packages/replyonce) ·
+[subtext-scan](https://github.com/shmindmaster/faultplane/tree/main/packages/subtext-scan) ·
+[prompt-safeguards](https://github.com/shmindmaster/faultplane/tree/main/packages/safeguards)
