@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -56,6 +56,34 @@ describe("cli", () => {
     const r = cli(["run"], dir);
     expect(r.stdout).toContain("1 passed");
     expect(r.status).toBe(0);
+    expect(existsSync(join(dir, "starter-agent.mjs"))).toBe(true);
+    expect(existsSync(join(dir, "example-agent.mjs"))).toBe(false);
+    expect(readFileSync(join(dir, "faultplane.config.yaml"), "utf8")).toContain("command: node starter-agent.mjs");
+  });
+
+  it("init keeps example-agent.mjs in a project created by an older release", () => {
+    const dir = mkdtempSync(join(tmpdir(), "faultplane-init-legacy-"));
+    expect(cli(["init", dir]).status).toBe(0);
+    // Turn it into the layout 0.2.x wrote: the agent was example-agent.mjs and the config ran it.
+    renameSync(join(dir, "starter-agent.mjs"), join(dir, "example-agent.mjs"));
+    const config = join(dir, "faultplane.config.yaml");
+    writeFileSync(config, readFileSync(config, "utf8").replace("starter-agent.mjs", "example-agent.mjs"));
+    expect(cli(["init", dir]).status).toBe(0);
+    expect(existsSync(join(dir, "starter-agent.mjs"))).toBe(false);
+    expect(readFileSync(config, "utf8")).toContain("command: node example-agent.mjs");
+    const r = cli(["run"], dir);
+    expect(r.stdout).toContain("1 passed");
+    expect(r.status).toBe(0);
+  });
+
+  it("init in a fresh old-style directory without a config still points the new config at example-agent.mjs", () => {
+    const dir = mkdtempSync(join(tmpdir(), "faultplane-init-legacy2-"));
+    expect(cli(["init", dir]).status).toBe(0);
+    renameSync(join(dir, "starter-agent.mjs"), join(dir, "example-agent.mjs"));
+    rmSync(join(dir, "faultplane.config.yaml"));
+    expect(cli(["init", dir]).status).toBe(0);
+    expect(readFileSync(join(dir, "faultplane.config.yaml"), "utf8")).toContain("command: node example-agent.mjs");
+    expect(cli(["run"], dir).status).toBe(0);
   });
 
   it("runs the MCP SDK example agent against the example scenarios", () => {

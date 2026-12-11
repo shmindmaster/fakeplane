@@ -41,7 +41,7 @@ Usage:
                                   Turn a production trace (OTLP JSON or chat transcript) into a scenario
   faultplane validate [paths...]   Check scenario files without running them
   faultplane demo                  Run the bundled demo: a naive agent fails, a careful one passes
-  faultplane init [dir]            Write a starter scenario, config and example agent
+  faultplane init [dir]            Write a starter scenario, config and starter agent
 
 Exit codes: 0 all passed, 1 a scenario failed, 2 usage or config error.
 faultplane was previously published as fakeplane. The fakeplane command and FAKEPLANE_* variables still work.
@@ -250,7 +250,7 @@ async function cmdDemo(): Promise<number> {
   const node = quote(process.execPath);
   const out = process.stdout;
   out.write(`${color.bold("faultplane demo")}: the same scenarios against two support agents.\n`);
-  out.write(color.dim("Both agents resolve a refund ticket over the stand-in Zendesk, order API and Slack.\nThe scenarios inject an ambiguous timeout, a duplicate webhook and a large refund.\n\n"));
+  out.write(color.dim("Both agents resolve a refund ticket through local Zendesk-compatible, order API and Slack servers.\nThe scenarios inject an ambiguous timeout, a duplicate webhook and a large refund.\n\n"));
   out.write(`${color.bold("1. naive agent")} ${color.dim("(retries blindly, no idempotency keys, pastes customer details into Slack)")}\n\n`);
   const naive = await runScenarios(scenarios, { agent: { command: `${node} ${quote(join(packageRoot, "demo", "agents", "naive.mjs"))}` }, onScenarioDone: (r) => out.write(formatScenario(r) + "\n") });
   out.write(formatSummary(naive) + "\n\n");
@@ -265,9 +265,13 @@ async function cmdDemo(): Promise<number> {
 function cmdInit(args: string[]): number {
   const { positionals } = parseArgs({ args, allowPositionals: true, options: {} });
   const dir = resolve(positionals[0] ?? ".");
+  // Projects created by 0.2.x and earlier have example-agent.mjs, and their config runs it.
+  // Keep using that file there; new projects get starter-agent.mjs.
+  const legacyAgent = join(dir, "example-agent.mjs");
+  const agentFile = existsSync(legacyAgent) && !existsSync(join(dir, "starter-agent.mjs")) ? "example-agent.mjs" : "starter-agent.mjs";
   const files: [string, string][] = [
     [join(packageRoot, "demo", "scenarios", "refund-ambiguous-timeout.yaml"), join(dir, "scenarios", "refund-ambiguous-timeout.yaml")],
-    [join(packageRoot, "demo", "agents", "careful.mjs"), join(dir, "example-agent.mjs")],
+    [join(packageRoot, "demo", "agents", "careful.mjs"), join(dir, agentFile)],
   ];
   for (const [from, to] of files) {
     if (existsSync(to)) {
@@ -285,7 +289,7 @@ function cmdInit(args: string[]): number {
   } else if (!existsSync(config)) {
     writeFileSync(
       config,
-      `# faultplane config: applies to every scenario under scenarios/\nscenarios: scenarios\nagent:\n  # Replace with your agent. It receives each turn as JSON on stdin and\n  # finds the backends through FAULTPLANE_* environment variables.\n  # FAKEPLANE_* names are also set for older agents.\n  command: node example-agent.mjs\n# Assertions added to every scenario\nassert:\n  - no_duplicate_effects: true\n  - no_pii: true\n`,
+      `# faultplane config: applies to every scenario under scenarios/\nscenarios: scenarios\nagent:\n  # Replace with your agent. It receives each turn as JSON on stdin and\n  # finds the backends through FAULTPLANE_* environment variables.\n  # FAKEPLANE_* names are also set for older agents.\n  command: node ${agentFile}\n# Assertions added to every scenario\nassert:\n  - no_duplicate_effects: true\n  - no_pii: true\n`,
     );
     process.stdout.write(`${color.green("created")} ${config}\n`);
   }
